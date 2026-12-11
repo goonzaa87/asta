@@ -35,7 +35,14 @@ self.addEventListener('activate', (evento) => {
   evento.waitUntil(
     caches
       .keys()
-      .then((claves) => Promise.all(claves.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Solo borra copias antiguas de esta web (otras webs de goonzaa87.github.io comparten el almacén).
+      .then((claves) =>
+        Promise.all(
+          claves
+            .filter((k) => k !== CACHE && (k.startsWith('asta-') || k.startsWith('plangrv-')))
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
