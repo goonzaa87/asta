@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T18:36:00",
+  "actualizado": "2026-12-11T19:51:00",
   "ejemplo": false,
   "gastos": {
     "categorias": [],
@@ -125,17 +125,26 @@
   "judo": {
     "eventos": []
   },
-  "mensaje_del_dia": "Hoy: envía el Polo de Vinted y prepara la presentación de GEFE del domingo.",
+  "mensaje_del_dia": "Hoy: confirma el pedido KAWS de Vinted antes de las 21:58 y prepara la presentación de GEFE del domingo. El Polo y el Funko ya están enviados.",
   "personal": {
     "tareas": [
       {
         "fecha": "2026-12-11",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "per-1",
-        "notas": "Hoy vence el plazo o se cancela el pedido. Comprador cavi11.",
+        "notas": "Enviado el 11 de diciembre. Entrega estimada: del 22 al 29 de diciembre. Comprador cavi11.",
         "prioridad": "alta",
         "titulo": "Enviar el Polo Largo Zara de Vinted"
+      },
+      {
+        "fecha": "2026-12-11",
+        "hecho": true,
+        "hora": null,
+        "id": "per-9",
+        "notas": "Enviado el 11 de diciembre. Entrega estimada: del 18 al 22 de diciembre.",
+        "prioridad": "media",
+        "titulo": "Envío del Funko Pop Luka Dončić"
       },
       {
         "fecha": "2026-12-11",
