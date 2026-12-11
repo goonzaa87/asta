@@ -156,6 +156,7 @@ function htmlTarea(t, s, hoy, conSeccion = false, serie = null) {
     const atrasada = !t.hecho && diasHasta(t.fecha, hoy) < 0;
     meta.push(`<span class="fecha${atrasada ? ' atrasada' : ''}">${icono('calendario')}${esc(textoFecha(t.fecha, hoy))}</span>`);
   }
+  if (t.hora) meta.push(`<span class="hora">${icono('reloj')}${esc(t.hora)}</span>`);
   const repite = textoSerie(t, serie, hoy);
   if (repite) meta.push(`<span class="serie">${icono('recargar')}${esc(repite)}</span>`);
   if (t.asignatura) meta.push(`<span>${esc(t.asignatura)}</span>`);

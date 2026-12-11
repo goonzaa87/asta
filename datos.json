@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T00:36:10",
+  "actualizado": "2026-12-12T00:59:14",
   "ejemplo": false,
   "gastos": {
     "categorias": [],
@@ -376,6 +376,24 @@
         "notas": "",
         "prioridad": "media",
         "titulo": "Hablar con Manuel, el de la empresa del cole de Fuenlabrada"
+      },
+      {
+        "fecha": "2026-12-12",
+        "hecho": false,
+        "hora": null,
+        "id": "per-stage-cantabria",
+        "notas": "",
+        "prioridad": "alta",
+        "titulo": "Decirle a mis padres lo de pagar el stage de Cantabria"
+      },
+      {
+        "fecha": "2026-12-15",
+        "hecho": false,
+        "hora": "16:20",
+        "id": "per-dentista-15dic",
+        "notas": "Se solapa con tu clase de Embajadores de 16:00 a 17:00. Mover el dentista o buscar sustituto para la clase.",
+        "prioridad": "alta",
+        "titulo": "Dentista"
       }
     ]
   },

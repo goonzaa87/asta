@@ -117,7 +117,7 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 | `actualizado` | Fecha y hora en que generas el archivo. La web muestra siempre los datos con la fecha más reciente. |
 | `mensaje_del_dia` | Frase que aparece en la portada. |
 | `instituto.tareas[]` | `id`, `titulo`, `asignatura`, `tipo`, `fecha`, `prioridad`, `hecho`, `notas`. |
-| `personal.tareas[]` | `id`, `titulo`, `fecha`, `prioridad`, `hecho`, `notas`. |
+| `personal.tareas[]` | `id`, `titulo`, `fecha`, `prioridad`, `hecho`, `notas` y, si tiene hora, `hora` (`"HH:MM"`; si no, `null`). |
 | `judo.club` | Nombre del club donde entreno. |
 | `judo.clases[]` | Las clases que doy: `dia` (lunes…domingo, una entrada por día), `hora` y `hasta` (HH:MM), `grupo`, `lugar`, `direccion` y `edades` (solo la edad del grupo, sin datos de alumnos). |
 | `judo.entrenamientos[]` | Mi semana tipo: `dia`, `hora`, `hasta` (puede ir vacío), `aprox` (`true` si la hora es aproximada), `titulo`, `lugar`, `notas`. |

@@ -268,6 +268,7 @@ function itemTarea(t, hoy, conFecha = true) {
     const d = diasHasta(t.fecha, hoy);
     detalle.push(d < 0 && !t.hecho ? `Atrasada, ${fechaRelativa(t.fecha, hoy)}` : capital(fechaRelativa(t.fecha, hoy)));
   }
+  if (t.hora) detalle.push(`a las ${t.hora}`);
   if (t.asignatura) detalle.push(t.asignatura);
   else detalle.push(NOMBRES[t.seccion]);
   return { id: t.id, titulo: t.titulo, seccion: t.seccion, detalle: detalle.join(' · '), hecho: !!t.hecho, alta: t.prioridad === 'alta' };

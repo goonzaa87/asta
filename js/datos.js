@@ -102,6 +102,13 @@ export function marcaTiempo(datos) {
 
 /* ---------- validación y normalización ---------- */
 
+/** «9:05», «09:05» o «9.05» → «09:05»; cualquier otra cosa → null. */
+function horaTarea(v) {
+  const m = /^(\d{1,2})[:.](\d{2})$/.exec(texto(v).trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
 export function normalizarTarea(t, s, i, avisos = [], usados = new Set()) {
   if (!esObjeto(t)) {
     avisos.push(`En "${s}" hay un elemento que no es una tarea; se ha ignorado.`);
@@ -138,6 +145,8 @@ export function normalizarTarea(t, s, i, avisos = [], usados = new Set()) {
     hecho: t.hecho === true || t.hecho === 'true',
     notas: texto(t.notas).trim(),
   };
+  // Hora opcional («16:20»); si no se entiende queda en null.
+  if ('hora' in t) tarea.hora = horaTarea(t.hora);
   if (s === 'instituto') {
     tarea.asignatura = texto(t.asignatura).trim();
     tarea.tipo = texto(t.tipo).trim().toLowerCase();
@@ -681,12 +690,14 @@ export function eventosDelDia(vista, fecha) {
   for (const s of SECCIONES_TAREAS) {
     for (const t of vista[s].tareas) {
       if (t.fecha === fecha) {
-        tareas.push({ tipo: 'tarea', seccion: s, hora: '', titulo: t.titulo, sub: t.asignatura || '', hecho: t.hecho, id: t.id });
+        tareas.push({ tipo: 'tarea', seccion: s, hora: t.hora || '', titulo: t.titulo, sub: t.asignatura || '', hecho: t.hecho, id: t.id });
       }
     }
   }
   tareas.sort((a, b) => Number(a.hecho) - Number(b.hecho) || a.titulo.localeCompare(b.titulo, 'es'));
-  return [...deJudo, ...tareas];
+  // Lo que tiene hora va junto y por orden (así se ve si una tarea choca con una clase); después, lo que no tiene hora.
+  const conHora = [...deJudo, ...tareas.filter((t) => t.hora)].sort(porHora);
+  return [...conHora, ...tareas.filter((t) => !t.hora)];
 }
 
 export function resumenGastos(g) {
