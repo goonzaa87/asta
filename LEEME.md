@@ -48,6 +48,20 @@ La web siempre muestra **los datos más recientes** (según el campo `actualizad
 - los que pegaste en Datos, y
 - el archivo `datos.json` publicado con la web.
 
+## Sincronización entre dispositivos
+
+Si la activas, lo que marques como hecho, añadas o borres en un dispositivo aparece solo en los demás (en unos segundos si tienes la web abierta, o al volver a abrirla). También los datos que pegues de la IA: los pegas en uno y llegan a todos.
+
+Se guarda en un **repositorio privado** de tu GitHub (`asta-datos`), en el archivo `asta-sync.json`. En el código de la web no hay ninguna clave: cada dispositivo usa un token tuyo que solo puede tocar ese repositorio privado y que se guarda únicamente en ese dispositivo.
+
+Para activarla (una vez):
+
+1. En GitHub, crea un repositorio **privado** llamado `asta-datos` (marca «Add a README file»).
+2. **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Nombre: *Asta*. Caducidad: la más larga. **Repository access → Only select repositories →** `asta-datos`. **Permissions → Repository permissions → Contents: Read and write**. Genera el token y cópialo.
+3. En cada dispositivo (en el iPhone, desde la app instalada): **Datos → Sincronización**, pega el token y pulsa **Activar sincronización**.
+
+Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
+
 ## Privacidad
 
 La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita un repositorio **público**. Por eso el `datos.json` del repositorio solo tiene **datos de ejemplo**. **No subas ahí tus datos reales**: pégalos en Datos y se quedarán solo en tu dispositivo.
@@ -66,6 +80,7 @@ La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita
 | `js/asta.js` | Asta animado: su foto, los párpados para parpadear y su estado de ánimo. |
 | `js/cerebro.js` | Lo que entiende Asta y cómo responde. |
 | `js/asistente.js` | El chat con Asta y el botón para preguntar a Claude. |
+| `js/sincronizar.js` | Sincronización entre dispositivos con un repositorio privado de GitHub. |
 | `fondos/`, `imagenes/` | Fondos desenfocados (móvil y ordenador) y las fotos de Asta. |
 | `fuentes/` | Letra Inter (la más parecida a la de Apple) para Windows y Android. En iPhone y Mac se usa la del sistema. |
 | `datos.json` | Datos de ejemplo. |
@@ -86,5 +101,5 @@ Después abre <http://localhost:8080/>.
 - No hace falta compilar nada: HTML, CSS y JavaScript normales.
 - Si cambias archivos, sube el número de `CACHE` en `sw.js` (`asta-v2` → `asta-v3`…) y añade los archivos nuevos a `ARCHIVOS`.
 - Las imágenes de los fondos y de Asta son ilustraciones de anime con derechos de sus autores; están en el repositorio público solo para uso personal.
-- Los cambios del dispositivo se guardan en `localStorage`, con las claves `asta.*`. Antes la web se llamaba PlanGRV: si encuentra claves `plangrv.*`, las pasa a `asta.*` la primera vez.
+- Los cambios del dispositivo se guardan en `localStorage`, con las claves `asta.*` (el token de la sincronización, en `asta.sync`, nunca en el código). Antes la web se llamaba PlanGRV: si encuentra claves `plangrv.*`, las pasa a `asta.*` la primera vez.
 - La letra Inter tiene licencia SIL Open Font License (ver `fuentes/LICENCIA-Inter.txt`).

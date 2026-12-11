@@ -10,6 +10,7 @@ export const CLAVES = {
   importado: 'asta.importado',
   cambios: 'asta.cambios',
   url: 'asta.url',
+  importadoT: 'asta.importadoT',
 };
 // Antes la web se llamaba PlanGRV: se copian sus datos guardados la primera vez.
 const PREFIJO_ANTIGUO = 'plangrv.';
@@ -294,8 +295,17 @@ export function elegirBase(remoto, importado) {
 
 /* ---------- cambios locales (lo que se marca, añade o borra en el móvil) ---------- */
 
+// "tiempos" guarda cuándo se tocó por última vez cada tarea en este dispositivo (milisegundos).
+// Sirve para la sincronización: si dos dispositivos cambian la misma tarea, gana el cambio más reciente.
 export function cambiosVacios() {
-  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [] };
+  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], tiempos: {} };
+}
+
+/** Los id de las tareas que tienen algún cambio guardado (marcada, añadida o borrada). */
+export function idsConCambios(c) {
+  const ids = new Set([...Object.keys(c.hechos), ...c.borradas]);
+  for (const s of SECCIONES_TAREAS) for (const t of c.anadidas[s]) ids.add(t.id);
+  return ids;
 }
 
 export function normalizarCambios(c) {
@@ -316,6 +326,11 @@ export function normalizarCambios(c) {
   if (Array.isArray(c.borradas)) {
     r.borradas = [...new Set(c.borradas.filter((id) => typeof id === 'string'))];
   }
+  if (esObjeto(c.tiempos)) {
+    for (const [id, t] of Object.entries(c.tiempos)) {
+      if (id !== '__proto__' && typeof t === 'number' && Number.isFinite(t) && t > 0) r.tiempos[id] = t;
+    }
+  }
   return r;
 }
 
@@ -333,8 +348,10 @@ export function aplicarCambios(base, cambios) {
   return v;
 }
 
+const DIAS_TIEMPOS = 90;
+
 /** Quita de los cambios locales lo que ya no hace falta porque los datos base ya lo incluyen. */
-export function limpiarCambios(base, cambios) {
+export function limpiarCambios(base, cambios, ahora = Date.now()) {
   const c = clonar(cambios);
   const enBase = new Map();
   for (const s of SECCIONES_TAREAS) for (const t of base[s].tareas) enBase.set(t.id, t);
@@ -346,6 +363,11 @@ export function limpiarCambios(base, cambios) {
     if (sobra) delete c.hechos[id];
   }
   c.borradas = c.borradas.filter((id) => enBase.has(id));
+  // Las horas de tareas sin cambios se olvidan pasados unos meses para que no crezca sin fin.
+  const conCambios = idsConCambios(c);
+  for (const [id, t] of Object.entries(c.tiempos)) {
+    if (!conCambios.has(id) && ahora - t > DIAS_TIEMPOS * 86400000) delete c.tiempos[id];
+  }
   return c;
 }
 
@@ -515,7 +537,11 @@ export function migrarClavesAntiguas() {
   }
 }
 
-export function crearAlmacen(alCambiar = () => {}) {
+/**
+ * @param alCambiar se llama cada vez que cambia lo que hay que mostrar
+ * @param alEditar se llama cuando cambias algo en este dispositivo (para sincronizarlo)
+ */
+export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
   migrarClavesAntiguas();
   const imp = leer(CLAVES.importado, null);
   const impDatos = esObjeto(imp) ? datosGuardados(imp.datos) : null;
@@ -524,6 +550,7 @@ export function crearAlmacen(alCambiar = () => {}) {
     importado: impDatos ? { datos: impDatos, cuando: texto(imp.cuando) } : null,
     cambios: normalizarCambios(leer(CLAVES.cambios, null)),
     url: texto(leer(CLAVES.url, '')).trim(),
+    importadoT: Number(leer(CLAVES.importadoT, 0)) || 0,
     base: null,
     origen: 'ninguno',
     vista: datosVacios(),
@@ -547,6 +574,16 @@ export function crearAlmacen(alCambiar = () => {}) {
     }
     est.vista = aplicarCambios(datos || datosVacios(), est.cambios);
     alCambiar();
+  }
+
+  /** Apunta la hora del cambio de una tarea. */
+  function tocar(id) {
+    est.cambios.tiempos[id] = Math.max(Date.now(), (est.cambios.tiempos[id] || 0) + 1);
+  }
+
+  function ponerImportadoT() {
+    est.importadoT = Math.max(Date.now(), est.importadoT + 1);
+    guardar(CLAVES.importadoT, est.importadoT);
   }
 
   function buscar(id) {
@@ -586,8 +623,10 @@ export function crearAlmacen(alCambiar = () => {}) {
     const r = buscar(id);
     if (!r) return null;
     est.cambios.hechos[id] = !r.t.hecho;
+    tocar(id);
     persistir();
     recalcular();
+    alEditar();
     return !r.t.hecho;
   }
 
@@ -603,8 +642,10 @@ export function crearAlmacen(alCambiar = () => {}) {
     }
     const tarea = normalizarTarea(nueva, s, 0);
     est.cambios.anadidas[s].push(tarea);
+    tocar(id);
     persistir();
     recalcular();
+    alEditar();
     return { ok: true, tarea };
   }
 
@@ -621,8 +662,10 @@ export function crearAlmacen(alCambiar = () => {}) {
       ultimoBorrado = { tipo: 'base', id, hecho };
       est.cambios.borradas.push(id);
     }
+    tocar(id);
     persistir();
     recalcular();
+    alEditar();
     return r.t;
   }
 
@@ -636,8 +679,10 @@ export function crearAlmacen(alCambiar = () => {}) {
     } else {
       est.cambios.borradas = est.cambios.borradas.filter((x) => x !== u.id);
     }
+    tocar(u.tipo === 'anadida' ? u.tarea.id : u.id);
     persistir();
     recalcular();
+    alEditar();
     return true;
   }
 
@@ -653,7 +698,9 @@ export function crearAlmacen(alCambiar = () => {}) {
     if (!guardar(CLAVES.importado, est.importado)) {
       avisos.push('No se han podido guardar en este dispositivo (¿navegación privada o memoria llena?).');
     }
+    ponerImportadoT();
     recalcular();
+    alEditar();
     return { ok: true, avisos, usado: est.origen === 'importado', datos: r.datos };
   }
 
@@ -672,14 +719,42 @@ export function crearAlmacen(alCambiar = () => {}) {
   function olvidarImportado() {
     est.importado = null;
     guardar(CLAVES.importado, null);
+    ponerImportadoT();
     recalcular();
+    alEditar();
   }
 
+  /** Borra los cambios. Si hay sincronización, el borrado también llega a los demás dispositivos. */
   function borrarCambios() {
-    est.cambios = cambiosVacios();
+    const tiempos = { ...est.cambios.tiempos };
+    const ahora = Date.now();
+    for (const id of idsConCambios(est.cambios)) tiempos[id] = Math.max(ahora, (tiempos[id] || 0) + 1);
+    est.cambios = { ...cambiosVacios(), tiempos };
     ultimoBorrado = null;
     persistir();
     recalcular();
+    alEditar();
+  }
+
+  /** Lo que se sincroniza: los cambios de las tareas y los datos pegados. */
+  function instantanea() {
+    return { cambios: clonar(est.cambios), importado: est.importado ? clonar(est.importado) : null, importadoT: est.importadoT };
+  }
+
+  /** Recibe lo que ha llegado de la sincronización (ya combinado con lo de aquí). Devuelve true si algo ha cambiado. */
+  function adoptar(doc) {
+    const antes = JSON.stringify(instantanea());
+    est.cambios = normalizarCambios(doc.cambios);
+    est.importado = doc.importado && doc.importado.datos ? { datos: doc.importado.datos, cuando: texto(doc.importado.cuando) } : null;
+    est.importadoT = Number(doc.importadoT) || 0;
+    const despues = JSON.stringify(instantanea());
+    if (antes === despues) return false;
+    guardar(CLAVES.importado, est.importado);
+    guardar(CLAVES.importadoT, est.importadoT || null);
+    ultimoBorrado = null;
+    persistir();
+    recalcular();
+    return true;
   }
 
   function cambiarUrl(nueva) {
@@ -716,5 +791,7 @@ export function crearAlmacen(alCambiar = () => {}) {
     olvidarImportado,
     borrarCambios,
     cambiarUrl,
+    instantanea,
+    adoptar,
   };
 }

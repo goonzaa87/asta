@@ -14,6 +14,7 @@ import {
   textoActualizado,
 } from './vistas.js';
 import { crearAsistente } from './asistente.js';
+import { crearSync, repoPorDefecto } from './sincronizar.js';
 
 const contenido = document.getElementById('contenido');
 const lateral = document.getElementById('lateral');
@@ -31,9 +32,30 @@ const ui = {
   semana: 0,
   diaSel: null,
   enfocarAnadir: null,
+  syncRepo: repoPorDefecto(),
+  mensajeSync: null,
+  activandoSync: false,
 };
 
-const almacen = crearAlmacen(pintar);
+let sync = null;
+let ultimoLateral = '';
+// Cada cambio hecho en este dispositivo se sube (si la sincronización está activada).
+const almacen = crearAlmacen(pintar, () => sync && sync.programar());
+// El estado de la sincronización solo se ve en Datos y en la barra lateral.
+sync = crearSync({
+  almacen,
+  alCambiarEstado: () => {
+    if (ruta() === 'datos') {
+      pintar();
+      return;
+    }
+    const html = vistaLateral(almacen.estado(), ruta(), sync.estado());
+    if (html !== ultimoLateral && !lateral.contains(document.activeElement)) {
+      ultimoLateral = html;
+      lateral.innerHTML = html;
+    }
+  },
+});
 
 function ruta() {
   let r = location.hash.replace(/^#\/?/, '');
@@ -81,6 +103,31 @@ function restaurarFoco(foco) {
   }
 }
 
+/* ---------- mantener lo que estás escribiendo al repintar ---------- */
+// La pantalla se vuelve a dibujar cuando llegan cambios de otros dispositivos: lo escrito no se pierde.
+
+function claveCampo(el) {
+  if (el.id) return `#${el.id}`;
+  if (el.form && el.name) return `${el.form.dataset.form || ''}:${el.form.dataset.seccion || ''}:${el.name}`;
+  return '';
+}
+
+function recordarCampos() {
+  const m = new Map();
+  for (const el of contenido.querySelectorAll('input:not([type="file"]), select, textarea:not([readonly])')) {
+    const k = claveCampo(el);
+    if (k) m.set(k, el.value);
+  }
+  return m;
+}
+
+function restaurarCampos(m) {
+  for (const el of contenido.querySelectorAll('input:not([type="file"]), select, textarea:not([readonly])')) {
+    const k = claveCampo(el);
+    if (k && m.has(k) && el.value !== m.get(k)) el.value = m.get(k);
+  }
+}
+
 /* ---------- animaciones (solo al cambiar de pantalla) ---------- */
 
 let finAnimacion = 0;
@@ -116,17 +163,27 @@ function contarNumeros() {
 
 /* ---------- pintar ---------- */
 
+let rutaPintada = null;
+
 function pintar() {
   const r = ruta();
   const est = almacen.estado();
   const foco = recordarFoco();
+  const campos = rutaPintada === r ? recordarCampos() : null;
+  rutaPintada = r;
   if (r === '') contenido.innerHTML = vistaHall(est, ui);
   else if (r === 'gastos') contenido.innerHTML = vistaGastos(est);
   else if (r === 'datos') {
-    contenido.innerHTML = vistaDatos(est, ui, { cambios: almacen.contarCambios(), exportado: almacen.exportarTexto() });
+    contenido.innerHTML = vistaDatos(est, ui, {
+      cambios: almacen.contarCambios(),
+      exportado: almacen.exportarTexto(),
+      sync: sync ? sync.estado() : null,
+    });
   } else contenido.innerHTML = vistaSeccion(est, r, ui);
-  lateral.innerHTML = vistaLateral(est, r);
+  ultimoLateral = vistaLateral(est, r, sync ? sync.estado() : null);
+  lateral.innerHTML = ultimoLateral;
   pestanas.innerHTML = vistaPestanas(est, r);
+  if (campos) restaurarCampos(campos);
   restaurarFoco(foco);
 
   const animando = performance.now() < finAnimacion;
@@ -320,7 +377,20 @@ document.addEventListener('click', async (e) => {
     case 'borrar-cambios':
       confirmarYHacer(boton, () => {
         almacen.borrarCambios();
-        mostrarAviso('Cambios de este dispositivo borrados');
+        mostrarAviso(sync.estado().activa ? 'Cambios borrados en todos los dispositivos' : 'Cambios de este dispositivo borrados');
+      });
+      break;
+    case 'sync-ahora': {
+      boton.disabled = true;
+      const ok = await sync.sincronizar();
+      mostrarAviso(ok ? '✓ Sincronizado' : sync.estado().error || 'No se pudo sincronizar');
+      break;
+    }
+    case 'sync-desactivar':
+      confirmarYHacer(boton, () => {
+        sync.desactivar();
+        ui.mensajeSync = null;
+        mostrarAviso('Sincronización desactivada en este dispositivo');
       });
       break;
     default:
@@ -328,11 +398,34 @@ document.addEventListener('click', async (e) => {
   }
 });
 
-contenido.addEventListener('submit', (e) => {
+contenido.addEventListener('submit', async (e) => {
+  const formSync = e.target.closest('form[data-form="sync"]');
+  if (formSync) {
+    e.preventDefault();
+    if (ui.activandoSync) return;
+    const { repo, token } = Object.fromEntries(new FormData(formSync));
+    ui.syncRepo = String(repo || '').trim();
+    ui.activandoSync = true;
+    ui.mensajeSync = null;
+    pintar();
+    const r = await sync.activar(token, repo);
+    ui.activandoSync = false;
+    if (r.ok) {
+      ui.mensajeSync = null;
+      mostrarAviso('✓ Sincronización activada');
+    } else if (sync.estado().activa) {
+      mostrarAviso('Activada, pero aún no se ha podido sincronizar');
+    } else {
+      ui.mensajeSync = { tipo: 'error', texto: r.error };
+    }
+    pintar();
+    return;
+  }
   const form = e.target.closest('form[data-form="anadir"]');
   if (!form) return;
   e.preventDefault();
   const campos = Object.fromEntries(new FormData(form));
+  form.reset(); // para que el texto no vuelva al repintar
   const r = almacen.anadir(form.dataset.seccion, campos);
   if (r.ok) mostrarAviso(`Añadida: ${r.tarea.titulo}`);
   else mostrarAviso(r.error);
@@ -386,6 +479,7 @@ document.addEventListener('visibilitychange', () => {
 
 empezarAnimacion();
 almacen.iniciar();
+sync.iniciar();
 
 crearAsistente({
   almacen,

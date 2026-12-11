@@ -380,6 +380,18 @@ code {
   border-radius: 13px;
 }
 
+.lateral-sync {
+  text-decoration: none;
+}
+
+.lateral-sync.ok .ico {
+  color: var(--bien-texto);
+}
+
+.lateral-sync.error {
+  color: var(--pasado);
+}
+
 .lateral-nav {
   display: flex;
   flex-direction: column;
@@ -2386,6 +2398,41 @@ textarea {
 .mensaje.error {
   color: #9b0d22;
   background: rgba(255, 59, 48, 0.14);
+}
+
+/* ---------- sincronización ---------- */
+
+.sync-punto {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--cerca);
+}
+
+.sync-punto.ok {
+  background: #34c759;
+}
+
+.sync-punto.error {
+  background: var(--pasado);
+}
+
+.nota-sync {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+
+.pasos-sync {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 /* ---------- aviso flotante ---------- */

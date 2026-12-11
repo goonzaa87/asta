@@ -1,7 +1,7 @@
 // Service worker de Asta.
 // Siempre intenta la red primero (para tener lo último) y, si no hay conexión,
 // usa la copia guardada. Si cambias archivos, sube el número de CACHE.
-const CACHE = 'asta-v2';
+const CACHE = 'asta-v3';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ const ARCHIVOS = [
   'js/asta.js',
   'js/cerebro.js',
   'js/asistente.js',
+  'js/sincronizar.js',
   'datos.json',
   'manifest.webmanifest',
   'favicon.ico',

@@ -66,6 +66,11 @@ export function textoFecha(fecha, hoy = hoyISO()) {
   return fechaCorta(fecha);
 }
 
+/** "a las 18:40" si es de hoy; si no, con el día. */
+function textoHoraSync(s) {
+  return s ? textoActualizado(s) : 'todavía no';
+}
+
 export function textoActualizado(s) {
   const t = s ? Date.parse(s) : NaN;
   if (!Number.isFinite(t)) return 'sin fecha';
@@ -198,7 +203,7 @@ function htmlInsignia(x, etiqueta) {
 const ETIQUETA_INSIGNIA = (s, x) =>
   s === 'gastos' ? 'Hay que recortar gastos' : `${x.n} para hoy o atrasadas`;
 
-export function vistaLateral(est, r) {
+export function vistaLateral(est, r, sync = null) {
   const ins = insignias(est);
   const enlace = (ruta, nombre, ic, extra = '') =>
     `<a class="lateral-enlace" href="#/${ruta}"${r === ruta ? ' aria-current="page"' : ''}>${icono(ic)}<span>${nombre}</span>${extra}</a>`;
@@ -213,6 +218,7 @@ export function vistaLateral(est, r) {
       <div><strong>Asta</strong><span>Tu organizador</span></div>
     </div>
     <div class="lateral-estado">${icono('reloj')}<span>${esc(estado)}</span></div>
+    ${sync && sync.activa ? `<a class="lateral-estado lateral-sync ${sync.estado}" href="#/datos" title="Sincronización entre dispositivos">${icono('nube')}<span>${esc(TEXTO_SYNC_CORTO[sync.estado] || 'Sincronización')}</span></a>` : ''}
     <nav class="lateral-nav" aria-label="Menú principal">
       <span class="lateral-grupo">General</span>
       ${enlace('', 'Inicio', 'inicio')}
@@ -617,6 +623,63 @@ export function vistaGastos(est) {
 
 /* ---------- datos ---------- */
 
+const TEXTO_SYNC_CORTO = {
+  pendiente: 'Sincronizando…',
+  sincronizando: 'Sincronizando…',
+  ok: 'Sincronizado',
+  error: 'Sincronización con error',
+};
+
+function panelSync(sync, ui) {
+  if (!sync) return '';
+  if (sync.activa) {
+    let estado;
+    if (sync.estado === 'error') estado = `<span class="sync-punto error"></span>Error`;
+    else if (sync.estado === 'ok') estado = `<span class="sync-punto ok"></span>Sincronizado`;
+    else estado = `<span class="sync-punto"></span>Sincronizando…`;
+    return `<section class="panel cristal aparece" style="--i:2" aria-label="Sincronización">
+      <div class="panel-cab"><h2>${icono('nube')}Sincronización</h2></div>
+      <p>Lo que marques, añadas o borres aquí aparece solo en tus otros dispositivos, y al revés. También los datos que pegues de la IA.</p>
+      <dl class="estado">
+        <dt>Estado</dt><dd>${estado}</dd>
+        <dt>Última vez</dt><dd>${esc(textoHoraSync(sync.ultima))}</dd>
+        <dt>Repositorio privado</dt><dd>${esc(sync.repo)}</dd>
+      </dl>
+      ${sync.estado === 'error' && sync.error ? `<p class="mensaje error">${esc(sync.error)}</p>` : ''}
+      <div class="botones">
+        <button type="button" class="boton rojo" data-accion="sync-ahora"${sync.estado === 'sincronizando' ? ' disabled' : ''}>${icono('recargar')}Sincronizar ahora</button>
+        <button type="button" class="boton cristal" data-accion="sync-desactivar">Desactivar en este dispositivo</button>
+      </div>
+    </section>`;
+  }
+  const m = ui.mensajeSync;
+  return `<section class="panel cristal aparece" style="--i:2" aria-label="Sincronización">
+    <div class="panel-cab"><h2>${icono('nube')}Sincronización</h2></div>
+    <p>Activa la sincronización y lo que marques, añadas o borres en un dispositivo aparecerá solo en los demás. Se guarda en un repositorio <strong>privado</strong> de tu GitHub.</p>
+    <form class="formulario" data-form="sync" autocomplete="off">
+      <label>Repositorio privado (usuario/nombre)
+        <input id="sync-repo" name="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required value="${esc(ui.syncRepo)}" placeholder="usuario/asta-datos">
+      </label>
+      <label>Token de GitHub
+        <input id="sync-token" name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="github_pat_…">
+      </label>
+      ${m ? `<p class="mensaje ${m.tipo}" role="status">${esc(m.texto)}</p>` : ''}
+      <div class="botones"><button type="submit" class="boton rojo"${ui.activandoSync ? ' disabled' : ''}>${icono('nube')}${ui.activandoSync ? 'Comprobando…' : 'Activar sincronización'}</button></div>
+    </form>
+    <p class="nota-sync">El token se guarda solo en este dispositivo y solo se envía a GitHub. Hay que ponerlo una vez en cada dispositivo (en el móvil, desde la app instalada).</p>
+    <details class="plegable-simple" data-plegable="sync-ayuda"${ui.abiertos['sync-ayuda'] ? ' open' : ''}>
+      <summary>${icono('derecha', 'flecha-plegable')}Cómo conseguir el token</summary>
+      <ol class="pasos-sync">
+        <li>En GitHub, crea un repositorio <strong>privado</strong> llamado <code>asta-datos</code> (marca «Add a README file»).</li>
+        <li>Ve a <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>.</li>
+        <li>Nombre: <em>Asta</em>. Caducidad: la más larga que te deje. En <strong>Repository access</strong> elige <strong>Only select repositories</strong> y marca solo <code>asta-datos</code>.</li>
+        <li>En <strong>Permissions → Repository permissions</strong>, pon <strong>Contents</strong> en <strong>Read and write</strong>.</li>
+        <li>Pulsa <strong>Generate token</strong>, cópialo y pégalo aquí arriba. No se lo pases a nadie.</li>
+      </ol>
+    </details>
+  </section>`;
+}
+
 function mensajeImportar(m) {
   if (!m) return '';
   const avisos = m.avisos || [];
@@ -654,6 +717,8 @@ export function vistaDatos(est, ui, extra) {
       </dl>
       ${est.errorGuardado ? '<p class="mensaje error">No se pueden guardar cambios en este dispositivo (¿navegación privada o memoria llena?).</p>' : ''}
     </section>
+
+    ${panelSync(extra.sync, ui)}
 
     <section class="panel cristal aparece" style="--i:2" aria-label="Pegar datos nuevos">
       <div class="panel-cab"><h2><span class="paso">1</span>Pegar datos nuevos</h2></div>
@@ -696,7 +761,7 @@ export function vistaDatos(est, ui, extra) {
       <div class="panel-cab"><h2>Restablecer</h2></div>
       <div class="botones">
         ${est.importado ? '<button type="button" class="boton cristal" data-accion="olvidar-importado">Olvidar los datos pegados</button>' : ''}
-        <button type="button" class="boton cristal peligro" data-accion="borrar-cambios">Borrar cambios de este dispositivo</button>
+        <button type="button" class="boton cristal peligro" data-accion="borrar-cambios">${extra.sync && extra.sync.activa ? 'Borrar los cambios (en todos los dispositivos)' : 'Borrar cambios de este dispositivo'}</button>
       </div>
     </section>
     </div>`;
