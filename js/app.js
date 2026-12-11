@@ -1,14 +1,36 @@
-// Arranque de PlanGRV: navegación entre pantallas y respuesta a los botones.
+// Arranque de Asta: navegación entre pantallas y respuesta a los botones.
 
 import { crearAlmacen } from './datos.js';
-import { vistaHall, vistaSeccion, vistaGastos, vistaDatos, SECCIONES, esc, textoActualizado } from './vistas.js';
+import {
+  vistaHall,
+  vistaSeccion,
+  vistaGastos,
+  vistaDatos,
+  vistaLateral,
+  vistaPestanas,
+  SECCIONES,
+  esc,
+  euros,
+  textoActualizado,
+} from './vistas.js';
 
 const contenido = document.getElementById('contenido');
+const lateral = document.getElementById('lateral');
+const pestanas = document.getElementById('pestanas');
 const aviso = document.getElementById('aviso');
+const ZONAS = [contenido, lateral, pestanas];
 const RUTAS = ['instituto', 'personal', 'judo', 'gastos', 'datos'];
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-// Estado de la interfaz que no son datos (qué está desplegado, texto a medio pegar…)
-const ui = { abiertos: {}, textoImportar: '', mensajeImportar: null };
+// Estado de la interfaz que no son datos (qué está desplegado, texto a medio pegar, semana del calendario…)
+const ui = {
+  abiertos: {},
+  textoImportar: '',
+  mensajeImportar: null,
+  semana: 0,
+  diaSel: null,
+  enfocarAnadir: null,
+};
 
 const almacen = crearAlmacen(pintar);
 
@@ -22,10 +44,14 @@ function ruta() {
   return RUTAS.includes(r) ? r : '';
 }
 
+/* ---------- mantener el foco al repintar ---------- */
+
 function recordarFoco() {
   const el = document.activeElement;
-  if (!el || el === document.body || !contenido.contains(el)) return null;
-  const foco = { id: el.id, accion: el.dataset.accion, dataId: el.dataset.id, ini: null, fin: null };
+  if (!el || el === document.body) return null;
+  const zona = ZONAS.find((z) => z.contains(el));
+  if (!zona) return null;
+  const foco = { zona, id: el.id, accion: el.dataset.accion, dataId: el.dataset.id, href: el.getAttribute('href'), ini: null, fin: null };
   try {
     foco.ini = el.selectionStart;
     foco.fin = el.selectionEnd;
@@ -40,8 +66,9 @@ function restaurarFoco(foco) {
   let el = null;
   if (foco.id) el = document.getElementById(foco.id);
   else if (foco.accion && foco.dataId !== undefined) {
-    el = contenido.querySelector(`[data-accion="${foco.accion}"][data-id="${CSS.escape(foco.dataId)}"]`);
-  }
+    el = foco.zona.querySelector(`[data-accion="${foco.accion}"][data-id="${CSS.escape(foco.dataId)}"]`);
+  } else if (foco.accion) el = foco.zona.querySelector(`[data-accion="${foco.accion}"]`);
+  else if (foco.href) el = foco.zona.querySelector(`a[href="${CSS.escape(foco.href)}"]`);
   if (!el) return;
   el.focus({ preventScroll: true });
   if (typeof foco.ini === 'number' && typeof el.setSelectionRange === 'function') {
@@ -53,27 +80,69 @@ function restaurarFoco(foco) {
   }
 }
 
+/* ---------- animaciones (solo al cambiar de pantalla) ---------- */
+
+let finAnimacion = 0;
+let temporizadorAnimacion = 0;
+
+function empezarAnimacion() {
+  if (sinMovimiento.matches) return;
+  finAnimacion = performance.now() + 1000;
+  clearTimeout(temporizadorAnimacion);
+  temporizadorAnimacion = setTimeout(() => contenido.classList.remove('animar'), 1800);
+}
+
+/** Los números grandes suben desde 0 hasta su valor, como un contador. */
+function contarNumeros() {
+  const items = [...contenido.querySelectorAll('[data-contar]')]
+    .map((el) => ({ el, fin: Number(el.dataset.contar), eur: el.dataset.formato === 'euros' }))
+    .filter((x) => Number.isFinite(x.fin) && x.fin !== 0);
+  if (!items.length) return;
+  const inicio = performance.now();
+  const duracion = 900;
+  const paso = (t) => {
+    const p = Math.min(1, (t - inicio) / duracion);
+    const e = 1 - (1 - p) ** 3;
+    for (const x of items) {
+      if (!x.el.isConnected) continue;
+      const v = p < 1 ? Math.round(x.fin * e) : x.fin;
+      x.el.textContent = x.eur ? euros(v) : String(v);
+    }
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+/* ---------- pintar ---------- */
+
 function pintar() {
   const r = ruta();
   const est = almacen.estado();
   const foco = recordarFoco();
-  if (r === '') contenido.innerHTML = vistaHall(est);
+  if (r === '') contenido.innerHTML = vistaHall(est, ui);
   else if (r === 'gastos') contenido.innerHTML = vistaGastos(est);
   else if (r === 'datos') {
     contenido.innerHTML = vistaDatos(est, ui, { cambios: almacen.contarCambios(), exportado: almacen.exportarTexto() });
   } else contenido.innerHTML = vistaSeccion(est, r, ui);
+  lateral.innerHTML = vistaLateral(est, r);
+  pestanas.innerHTML = vistaPestanas(est, r);
   restaurarFoco(foco);
 
-  for (const a of document.querySelectorAll('.navegacion a')) {
-    if (a.dataset.ruta === r) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  const animando = performance.now() < finAnimacion;
+  contenido.classList.toggle('animar', animando);
+  if (animando) contarNumeros();
+
+  if (ui.enfocarAnadir && ui.enfocarAnadir === r) {
+    ui.enfocarAnadir = null;
+    const campo = contenido.querySelector('form[data-form="anadir"] input[name="titulo"]');
+    if (campo) {
+      campo.focus({ preventScroll: true });
+      campo.closest('details').scrollIntoView({ block: 'center', behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+    }
   }
-  const ajustes = document.querySelector('.boton-ajustes');
-  if (r === 'datos') ajustes.setAttribute('aria-current', 'page');
-  else ajustes.removeAttribute('aria-current');
 
   const nombre = r === '' ? '' : r === 'datos' ? 'Datos' : SECCIONES[r].nombre;
-  document.title = nombre ? `${nombre} · PlanGRV` : 'PlanGRV';
+  document.title = nombre ? `${nombre} · Asta` : 'Asta';
 }
 
 /* ---------- avisos flotantes ---------- */
@@ -103,7 +172,7 @@ function importar(texto) {
   if (r.ok) {
     ui.textoImportar = '';
     ui.mensajeImportar = r.usado
-      ? { tipo: 'ok', texto: `✔ Datos importados (actualizados ${textoActualizado(r.datos.actualizado)}).`, avisos: r.avisos }
+      ? { tipo: 'ok', texto: `✓ Datos importados (actualizados ${textoActualizado(r.datos.actualizado)}).`, avisos: r.avisos }
       : {
           tipo: 'advertencia',
           texto: 'Se han guardado, pero son más antiguos que los de la web, así que se siguen mostrando los de la web.',
@@ -168,21 +237,47 @@ function confirmarYHacer(boton, accion) {
   }, 4000);
 }
 
-contenido.addEventListener('click', async (e) => {
+document.addEventListener('click', async (e) => {
   const boton = e.target.closest('[data-accion]');
-  if (!boton || !contenido.contains(boton)) return;
+  if (!boton || !ZONAS.some((z) => z.contains(boton))) return;
   const { accion, id } = boton.dataset;
   switch (accion) {
     case 'alternar': {
       const hecha = almacen.alternar(id);
       if (hecha !== null) {
-        mostrarAviso(hecha ? '✔ Tarea hecha' : 'Tarea pendiente otra vez', 'Deshacer', () => almacen.alternar(id));
+        mostrarAviso(hecha ? '✓ Tarea hecha' : 'Tarea pendiente otra vez', 'Deshacer', () => almacen.alternar(id));
       }
       break;
     }
     case 'borrar': {
       const t = almacen.borrar(id);
       if (t) mostrarAviso(`Borrada: ${t.titulo}`, 'Deshacer', () => almacen.deshacerBorrado());
+      break;
+    }
+    case 'dia':
+      ui.diaSel = id;
+      pintar();
+      break;
+    case 'semana':
+      ui.semana += Number(id) || 0;
+      ui.diaSel = null;
+      pintar();
+      break;
+    case 'ir-hoy': {
+      const bloque = document.getElementById('para-hoy');
+      if (bloque) {
+        bloque.scrollIntoView({ block: 'start', behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+        bloque.focus({ preventScroll: true });
+      }
+      break;
+    }
+    case 'anadir-rapido': {
+      const s = boton.dataset.seccion;
+      if (!SECCIONES[s] || s === 'gastos') break;
+      ui.abiertos[`anadir-${s}`] = true;
+      ui.enfocarAnadir = s;
+      if (ruta() === s) pintar();
+      else location.hash = `#/${s}`;
       break;
     }
     case 'importar': {
@@ -192,7 +287,7 @@ contenido.addEventListener('click', async (e) => {
     }
     case 'copiar': {
       const ok = await copiarTexto(almacen.exportarTexto());
-      mostrarAviso(ok ? '✔ Datos copiados: pégaselos a la IA' : 'No se pudo copiar. Abre "Ver los datos" y cópialos a mano.');
+      mostrarAviso(ok ? '✓ Datos copiados: pégaselos a la IA' : 'No se pudo copiar. Abre "Ver los datos" en Datos y cópialos a mano.');
       break;
     }
     case 'descargar':
@@ -201,7 +296,7 @@ contenido.addEventListener('click', async (e) => {
     case 'recargar':
       boton.disabled = true;
       await almacen.descargar();
-      mostrarAviso(almacen.estado().carga === 'ok' ? '✔ Datos de la web recargados' : 'No se pudieron recargar los datos');
+      mostrarAviso(almacen.estado().carga === 'ok' ? '✓ Datos de la web recargados' : 'No se pudieron recargar los datos');
       break;
     case 'guardar-url': {
       const campo = document.getElementById('url-datos');
@@ -211,7 +306,7 @@ contenido.addEventListener('click', async (e) => {
         break;
       }
       await r.carga;
-      mostrarAviso(almacen.estado().carga === 'ok' ? '✔ Dirección guardada y datos cargados' : 'Dirección guardada, pero no se pudieron cargar los datos');
+      mostrarAviso(almacen.estado().carga === 'ok' ? '✓ Dirección guardada y datos cargados' : 'Dirección guardada, pero no se pudieron cargar los datos');
       break;
     }
     case 'olvidar-importado':
@@ -271,8 +366,11 @@ contenido.addEventListener('change', async (e) => {
 window.addEventListener('hashchange', () => {
   ocultarAviso();
   ui.mensajeImportar = null;
-  pintar();
+  ui.semana = 0;
+  ui.diaSel = null;
   window.scrollTo(0, 0);
+  empezarAnimacion();
+  pintar();
 });
 
 // Al volver a la app tras un rato (por ejemplo, al día siguiente) se buscan datos nuevos.
@@ -285,6 +383,7 @@ document.addEventListener('visibilitychange', () => {
   almacen.descargar();
 });
 
+empezarAnimacion();
 almacen.iniciar();
 
 if ('serviceWorker' in navigator) {

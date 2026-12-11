@@ -1,4 +1,4 @@
-// Datos de PlanGRV: lectura, validación, cambios locales e importación/exportación.
+// Datos de Asta: lectura, validación, cambios locales e importación/exportación.
 // Las funciones "puras" (sin efectos secundarios) se exportan para poder probarlas.
 
 export const SECCIONES_TAREAS = ['instituto', 'personal', 'judo'];
@@ -6,11 +6,13 @@ export const PRIORIDADES = ['alta', 'media', 'baja'];
 const PESO_PRIORIDAD = { alta: 0, media: 1, baja: 2 };
 
 export const CLAVES = {
-  remoto: 'plangrv.remoto',
-  importado: 'plangrv.importado',
-  cambios: 'plangrv.cambios',
-  url: 'plangrv.url',
+  remoto: 'asta.remoto',
+  importado: 'asta.importado',
+  cambios: 'asta.cambios',
+  url: 'asta.url',
 };
+// Antes la web se llamaba PlanGRV: se copian sus datos guardados la primera vez.
+const PREFIJO_ANTIGUO = 'plangrv.';
 export const URL_POR_DEFECTO = 'datos.json';
 
 /* ---------- utilidades ---------- */
@@ -68,6 +70,27 @@ export function diasHasta(fecha, hoy = hoyISO()) {
 function fechaHoraValida(v) {
   const s = texto(v).trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, '$1T$2');
   return /^\d{4}-\d{2}-\d{2}/.test(s) && Number.isFinite(Date.parse(s)) ? s : '';
+}
+
+/** Suma (o resta) días a una fecha "AAAA-MM-DD". */
+export function sumarDias(fecha, n) {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const f = new Date(Date.UTC(a, m - 1, d + n));
+  return `${f.getUTCFullYear()}-${dos(f.getUTCMonth() + 1)}-${dos(f.getUTCDate())}`;
+}
+
+/** Día de la semana empezando en lunes: lunes = 0 … domingo = 6. */
+export function diaSemana(fecha) {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return (new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7;
+}
+
+const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
+
+/** Convierte "miércoles", "Miercoles"… en su número (lunes = 0). -1 si no se entiende. */
+export function indiceDia(dia) {
+  return DIAS.indexOf(sinTildes(texto(dia)).trim().toLowerCase());
 }
 
 export function marcaTiempo(datos) {
@@ -375,6 +398,60 @@ export function tareasParaHoy(vista, hoy = hoyISO()) {
   return lista.sort(ordenTareas);
 }
 
+/** Resumen del día para la portada: lo de hoy, lo atrasado, lo de la semana y el % hecho. */
+export function resumenHoy(vista, hoy = hoyISO()) {
+  let paraHoy = 0;
+  let atrasadas = 0;
+  let semana = 0;
+  let hechas = 0;
+  let total = 0;
+  for (const s of SECCIONES_TAREAS) {
+    for (const t of vista[s].tareas) {
+      if (!t.fecha) continue;
+      const d = diasHasta(t.fecha, hoy);
+      if (d <= 0) {
+        total += 1;
+        if (t.hecho) hechas += 1;
+        else if (d < 0) atrasadas += 1;
+        else paraHoy += 1;
+      } else if (d <= 7 && !t.hecho) {
+        semana += 1;
+      }
+    }
+  }
+  return { paraHoy, atrasadas, semana, hechas, total, pct: total ? Math.round((hechas / total) * 100) : 100 };
+}
+
+/** Tareas pendientes en cada uno de los próximos 7 días (hoy incluido), para las minigráficas. */
+export function cargaSemana(tareas, hoy = hoyISO()) {
+  const dias = Array.from({ length: 7 }, (_, i) => ({ fecha: sumarDias(hoy, i), n: 0 }));
+  for (const t of tareas) {
+    if (t.hecho || !t.fecha) continue;
+    const d = diasHasta(t.fecha, hoy);
+    if (d >= 0 && d < 7) dias[d].n += 1;
+  }
+  return dias;
+}
+
+/** Lo que hay un día concreto: clases de judo de ese día de la semana y tareas con esa fecha. */
+export function eventosDelDia(vista, fecha) {
+  const dia = diaSemana(fecha);
+  const clases = vista.judo.clases
+    .filter((c) => indiceDia(c.dia) === dia)
+    .map((c) => ({ tipo: 'clase', seccion: 'judo', hora: c.hora, titulo: c.grupo || 'Clase de judo', sub: c.lugar, hecho: false }))
+    .sort((a, b) => a.hora.localeCompare(b.hora));
+  const tareas = [];
+  for (const s of SECCIONES_TAREAS) {
+    for (const t of vista[s].tareas) {
+      if (t.fecha === fecha) {
+        tareas.push({ tipo: 'tarea', seccion: s, hora: '', titulo: t.titulo, sub: t.asignatura || '', hecho: t.hecho, id: t.id });
+      }
+    }
+  }
+  tareas.sort((a, b) => Number(a.hecho) - Number(b.hecho) || a.titulo.localeCompare(b.titulo, 'es'));
+  return [...clases, ...tareas];
+}
+
 export function resumenGastos(g) {
   const suma = (lista, f) => redondear(lista.reduce((acc, x) => acc + f(x), 0));
   const presupuesto = suma(g.categorias, (c) => c.presupuesto);
@@ -424,7 +501,22 @@ function datosGuardados(v) {
   return r.ok ? r.datos : null;
 }
 
+/** Copia los datos guardados con el nombre antiguo (PlanGRV) al nuevo (Asta), una sola vez. */
+export function migrarClavesAntiguas() {
+  try {
+    for (const clave of Object.values(CLAVES)) {
+      const antigua = PREFIJO_ANTIGUO + clave.split('.')[1];
+      const valor = localStorage.getItem(antigua);
+      if (valor !== null && localStorage.getItem(clave) === null) localStorage.setItem(clave, valor);
+      if (valor !== null) localStorage.removeItem(antigua);
+    }
+  } catch {
+    /* sin acceso al almacenamiento: no hay nada que migrar */
+  }
+}
+
 export function crearAlmacen(alCambiar = () => {}) {
+  migrarClavesAntiguas();
   const imp = leer(CLAVES.importado, null);
   const impDatos = esObjeto(imp) ? datosGuardados(imp.datos) : null;
   const est = {

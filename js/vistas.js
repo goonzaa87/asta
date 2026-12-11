@@ -1,26 +1,33 @@
-// Pantallas de PlanGRV. Cada función devuelve el HTML de una pantalla.
+// Pantallas de Asta. Cada función devuelve el HTML de una parte de la página.
 // Todo lo que viene de los datos pasa por esc() para que se muestre como texto.
 
 import {
   SECCIONES_TAREAS,
   hoyISO,
   diasHasta,
+  sumarDias,
+  diaSemana,
+  indiceDia,
   agruparTareas,
   resumenSeccion,
   tareasParaHoy,
   resumenGastos,
+  resumenHoy,
+  cargaSemana,
+  eventosDelDia,
   redondear,
 } from './datos.js';
+import { icono } from './iconos.js';
 
 export const SECCIONES = {
-  instituto: { nombre: 'Instituto', icono: '📚', lema: 'Deberes, exámenes y trabajos' },
-  personal: { nombre: 'Personal', icono: '📝', lema: 'Tus cosas pendientes' },
-  judo: { nombre: 'Judo', icono: '🥋', lema: 'Clases y tareas de profe' },
-  gastos: { nombre: 'Gastos', icono: '💶', lema: 'Presupuesto y ahorro del mes' },
+  instituto: { nombre: 'Instituto', lema: 'Deberes, exámenes y trabajos', rapida: 'Tarea de instituto', rapidaSub: 'Deberes, examen o trabajo' },
+  personal: { nombre: 'Personal', lema: 'Tus cosas pendientes', rapida: 'Tarea personal', rapidaSub: 'Recados, citas, compras…' },
+  judo: { nombre: 'Judo', lema: 'Clases y tareas de profe', rapida: 'Tarea de judo', rapidaSub: 'Preparar clases, avisos…' },
+  gastos: { nombre: 'Gastos', lema: 'Presupuesto y ahorro del mes' },
 };
 
 const NOMBRE_TIPO = { deberes: 'Deberes', examen: 'Examen', trabajo: 'Trabajo' };
-const ORDEN_DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /* ---------- utilidades de formato ---------- */
 
@@ -30,29 +37,22 @@ export function esc(v) {
 }
 
 const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-const euros0 = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
-const euros2 = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const euros0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const euros2 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function euros(n) {
   const r = redondear(n);
   return (Number.isInteger(r) ? euros0 : euros2).format(r);
 }
 
-function fechaCorta(fecha) {
+function fechaLocal(fecha) {
   const [a, m, d] = fecha.split('-').map(Number);
-  return new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  return new Date(a, m - 1, d);
+}
+
+function fechaCorta(fecha) {
+  return fechaLocal(fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 export function textoFecha(fecha, hoy = hoyISO()) {
@@ -82,58 +82,60 @@ function textoMes(mes) {
   return new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
 }
 
-function indiceDia(dia) {
-  return ORDEN_DIAS.indexOf(sinTildes(dia || '').toLowerCase());
-}
-
 const porcentaje = (parte, total) => (total > 0 ? Math.max(0, Math.min(100, Math.round((parte / total) * 100))) : 0);
 
 /* ---------- piezas comunes ---------- */
 
-function cabecera(icono, titulo, subtitulo, clase = '') {
-  return `<header class="titulo-pagina ${clase}">
-    <span class="icono-grande" aria-hidden="true">${icono}</span>
-    <div><h1>${esc(titulo)}</h1>${subtitulo ? `<p>${esc(subtitulo)}</p>` : ''}</div>
+function cabeceraPagina(titulo, subtituloHtml, acciones = '', botonDatos = true) {
+  const datos = botonDatos
+    ? `<a class="boton-icono cristal solo-movil" href="#/datos" aria-label="Datos y ajustes" title="Datos y ajustes">${icono('datos')}</a>`
+    : '';
+  return `<header class="cabecera-pagina aparece" style="--i:0">
+    <div class="cabecera-texto"><h1>${esc(titulo)}</h1>${subtituloHtml ? `<p>${subtituloHtml}</p>` : ''}</div>
+    <div class="cabecera-acciones">${acciones}${datos}</div>
   </header>`;
 }
 
 function bannerEjemplo(est) {
   if (est.vista.ejemplo !== true) return '';
-  return `<p class="banner">👀 Estás viendo <strong>datos de ejemplo</strong>. Cuando tengas los tuyos, pégalos en <a href="#/datos">⚙️ Datos</a>.</p>`;
+  return `<p class="banner cristal aparece" style="--i:0">${icono('chispa')}<span>Estás viendo <strong>datos de ejemplo</strong>. Cuando tengas los tuyos, pégalos en <a href="#/datos">Datos</a>.</span></p>`;
 }
 
 function bannerCarga(est) {
   if (est.carga !== 'error') return '';
   if (est.origen === 'ninguno') {
-    return `<p class="banner error">No se han podido cargar los datos (${esc(est.errorCarga)}). Puedes pegarlos en <a href="#/datos">⚙️ Datos</a>.</p>`;
+    return `<p class="banner cristal error aparece" style="--i:0">${icono('aviso')}<span>No se han podido cargar los datos (${esc(est.errorCarga)}). Puedes pegarlos en <a href="#/datos">Datos</a>.</span></p>`;
   }
   if (est.origen === 'web') {
-    return '<p class="banner">📴 Sin conexión: estás viendo la última copia guardada.</p>';
+    return `<p class="banner cristal aparece" style="--i:0">${icono('aviso')}<span>Sin conexión: estás viendo la última copia guardada.</span></p>`;
   }
   return '';
 }
 
 function htmlTarea(t, s, hoy, conSeccion = false) {
   const meta = [];
-  if (conSeccion) {
-    meta.push(`<span class="etiqueta ${s}">${SECCIONES[s].icono} ${SECCIONES[s].nombre}</span>`);
-  }
+  if (conSeccion) meta.push(`<span class="chip ${s}">${icono(s)}${SECCIONES[s].nombre}</span>`);
   if (t.fecha) {
     const atrasada = !t.hecho && diasHasta(t.fecha, hoy) < 0;
-    meta.push(`<span class="fecha${atrasada ? ' atrasada' : ''}">📅 ${esc(textoFecha(t.fecha, hoy))}</span>`);
+    meta.push(`<span class="fecha${atrasada ? ' atrasada' : ''}">${icono('calendario')}${esc(textoFecha(t.fecha, hoy))}</span>`);
   }
   if (t.asignatura) meta.push(`<span>${esc(t.asignatura)}</span>`);
-  if (t.tipo) meta.push(`<span class="tipo tipo-${esc(t.tipo)}">${esc(NOMBRE_TIPO[t.tipo] || capital(t.tipo))}</span>`);
-  if (t.prioridad === 'alta' && !t.hecho) meta.push('<span class="alta">❗ Prioridad alta</span>');
+  if (t.tipo) {
+    meta.push(`<span class="tipo${t.tipo === 'examen' ? ' examen' : ''}">${esc(NOMBRE_TIPO[t.tipo] || capital(t.tipo))}</span>`);
+  }
+  const prioridad =
+    t.prioridad === 'alta' && !t.hecho
+      ? '<span class="prioridad" aria-hidden="true">!!!</span><span class="oculto-visual">Prioridad alta: </span>'
+      : '';
   const accion = t.hecho ? 'Marcar como pendiente' : 'Marcar como hecha';
-  return `<li class="tarea prioridad-${t.prioridad}${t.hecho ? ' hecha' : ''}">
-    <button type="button" class="check" data-accion="alternar" data-id="${esc(t.id)}" aria-pressed="${t.hecho}" aria-label="${accion}: ${esc(t.titulo)}" title="${accion}"></button>
+  return `<li class="tarea ${s}${t.hecho ? ' hecha' : ''}">
+    <button type="button" class="check" data-accion="alternar" data-id="${esc(t.id)}" aria-pressed="${t.hecho}" aria-label="${accion}: ${esc(t.titulo)}" title="${accion}">${icono('check')}</button>
     <div class="tarea-texto">
-      <span class="tarea-titulo">${esc(t.titulo)}</span>
+      <span class="tarea-titulo">${prioridad}${esc(t.titulo)}</span>
       ${meta.length ? `<span class="tarea-meta">${meta.join('')}</span>` : ''}
       ${t.notas ? `<span class="tarea-notas">${esc(t.notas)}</span>` : ''}
     </div>
-    <button type="button" class="borrar" data-accion="borrar" data-id="${esc(t.id)}" aria-label="Borrar: ${esc(t.titulo)}" title="Borrar">×</button>
+    <button type="button" class="borrar" data-accion="borrar" data-id="${esc(t.id)}" aria-label="Borrar: ${esc(t.titulo)}" title="Borrar">${icono('cerrar')}</button>
   </li>`;
 }
 
@@ -141,7 +143,7 @@ function listaTareas(tareas, s, hoy, conSeccion = false) {
   return `<ul class="lista">${tareas.map((t) => htmlTarea(t, conSeccion ? t.seccion : s, hoy, conSeccion)).join('')}</ul>`;
 }
 
-function formAnadir(s, est, ui) {
+function formAnadir(s, est, ui, i) {
   const abierto = ui.abiertos[`anadir-${s}`] ? ' open' : '';
   let extra = '';
   if (s === 'instituto') {
@@ -149,131 +151,314 @@ function formAnadir(s, est, ui) {
       a.localeCompare(b, 'es'),
     );
     extra = `<div class="fila">
-      <label>Asignatura<input name="asignatura" maxlength="60" autocomplete="off" list="lista-asignaturas"></label>
-      <label>Tipo<select name="tipo">
-        <option value="deberes">Deberes</option><option value="examen">Examen</option><option value="trabajo">Trabajo</option>
-      </select></label>
+      <label>Asignatura<input name="asignatura" maxlength="60" autocomplete="off" list="lista-asignaturas" placeholder="Matemáticas"></label>
+      <label>Tipo<select name="tipo"><option value="deberes">Deberes</option><option value="examen">Examen</option><option value="trabajo">Trabajo</option></select></label>
     </div>
     <datalist id="lista-asignaturas">${asignaturas.map((a) => `<option value="${esc(a)}"></option>`).join('')}</datalist>`;
   }
-  return `<details class="anadir" data-plegable="anadir-${s}"${abierto}>
-    <summary>＋ Añadir tarea</summary>
+  return `<details class="panel cristal anadir aparece" style="--i:${i}" data-plegable="anadir-${s}"${abierto}>
+    <summary><span class="anadir-icono">${icono('mas')}</span><span>Nueva tarea</span></summary>
     <form class="formulario" data-form="anadir" data-seccion="${s}">
       <label>Tarea<input name="titulo" required maxlength="200" autocomplete="off" placeholder="¿Qué hay que hacer?"></label>
       ${extra}
       <div class="fila">
         <label>Fecha<input type="date" name="fecha"></label>
-        <label>Prioridad<select name="prioridad">
-          <option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option>
-        </select></label>
+        <label>Prioridad<select name="prioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></label>
       </div>
       <label>Notas<input name="notas" maxlength="300" autocomplete="off" placeholder="Opcional"></label>
-      <button type="submit" class="boton primario">Añadir</button>
+      <div class="form-pie"><button type="submit" class="boton rojo">${icono('mas')}Añadir</button></div>
     </form>
   </details>`;
 }
 
-/* ---------- hall (inicio) ---------- */
+/* ---------- barra lateral (ordenador) y pestañas (móvil) ---------- */
 
-function tarjetaSeccion(est, s, hoy) {
-  const r = resumenSeccion(est.vista[s].tareas, hoy);
-  const info = SECCIONES[s];
-  const extra = [];
-  if (r.atrasadas) extra.push(`<span class="atrasada">${plural(r.atrasadas, 'atrasada', 'atrasadas')}</span>`);
-  if (r.paraHoy) extra.push(`<span>${r.paraHoy} para hoy</span>`);
-  if (s === 'judo') {
-    const hoyIdx = (new Date().getDay() + 6) % 7;
-    const clasesHoy = est.vista.judo.clases
-      .filter((c) => indiceDia(c.dia) === hoyIdx)
-      .sort((a, b) => a.hora.localeCompare(b.hora));
-    if (clasesHoy.length) extra.push(`<span>🥋 Clase hoy: ${esc(clasesHoy.map((c) => c.hora || c.grupo).join(', '))}</span>`);
+function insignias(est) {
+  const hoy = hoyISO();
+  const r = {};
+  for (const s of SECCIONES_TAREAS) {
+    const x = resumenSeccion(est.vista[s].tareas, hoy);
+    const n = x.atrasadas + x.paraHoy;
+    r[s] = n ? { n, urgente: x.atrasadas > 0 } : null;
   }
-  const proxima = r.proxima
-    ? `<span class="tarjeta-proxima">Próxima: ${esc(r.proxima.titulo)} <span class="suave">(${esc(textoFecha(r.proxima.fecha, hoy).toLowerCase())})</span></span>`
-    : '';
-  return `<a class="tarjeta-seccion ${s}" href="#/${s}">
-    <span class="tarjeta-cab"><span class="tarjeta-icono" aria-hidden="true">${info.icono}</span><span class="tarjeta-nombre">${info.nombre}</span></span>
-    <span class="tarjeta-dato"><strong class="numero">${r.pendientes}</strong> ${r.pendientes === 1 ? 'pendiente' : 'pendientes'}</span>
-    ${extra.length ? `<span class="tarjeta-extra">${extra.join('')}</span>` : ''}
-    ${proxima}
+  const g = resumenGastos(est.vista.gastos);
+  r.gastos = g.hayDatos && g.objetivo > 0 && g.faltan > 0 ? { n: icono('tijeras'), urgente: true } : null;
+  return r;
+}
+
+function htmlInsignia(x, etiqueta) {
+  if (!x) return '';
+  return `<span class="insignia${x.urgente ? ' urgente' : ''}" aria-hidden="true">${x.n}</span><span class="oculto-visual">, ${esc(etiqueta)}</span>`;
+}
+
+const ETIQUETA_INSIGNIA = (s, x) =>
+  s === 'gastos' ? 'Hay que recortar gastos' : `${x.n} para hoy o atrasadas`;
+
+export function vistaLateral(est, r) {
+  const ins = insignias(est);
+  const enlace = (ruta, nombre, ic, extra = '') =>
+    `<a class="lateral-enlace" href="#/${ruta}"${r === ruta ? ' aria-current="page"' : ''}>${icono(ic)}<span>${nombre}</span>${extra}</a>`;
+  const estado =
+    est.origen === 'ninguno'
+      ? est.carga === 'cargando'
+        ? 'Cargando datos…'
+        : 'Sin datos todavía'
+      : `Actualizado ${textoActualizado(est.vista.actualizado)}`;
+  return `<div class="lateral-marca">
+      <img src="iconos/icono.svg" alt="" width="38" height="38">
+      <div><strong>Asta</strong><span>Tu organizador</span></div>
+    </div>
+    <div class="lateral-estado">${icono('reloj')}<span>${esc(estado)}</span></div>
+    <nav class="lateral-nav" aria-label="Menú principal">
+      <span class="lateral-grupo">General</span>
+      ${enlace('', 'Inicio', 'inicio')}
+      <span class="lateral-grupo">Apartados</span>
+      ${['instituto', 'personal', 'judo', 'gastos']
+        .map((s) => enlace(s, SECCIONES[s].nombre, s, ins[s] ? htmlInsignia(ins[s], ETIQUETA_INSIGNIA(s, ins[s])) : ''))
+        .join('')}
+      <span class="lateral-grupo">Ajustes</span>
+      ${enlace('datos', 'Datos', 'datos')}
+    </nav>
+    <div class="lateral-pie">
+      <button type="button" class="lateral-enlace" data-accion="copiar">${icono('copiar')}<span>Copiar para la IA</span></button>
+    </div>`;
+}
+
+export function vistaPestanas(est, r) {
+  const ins = insignias(est);
+  const pestana = (ruta, nombre, ic) => {
+    const x = ins[ruta];
+    return `<a href="#/${ruta}"${r === ruta ? ' aria-current="page"' : ''}>
+      <span class="pestana-icono">${icono(ic)}${x ? `<span class="punto-insignia${x.urgente ? ' urgente' : ''}"></span>` : ''}</span>
+      <span class="pestana-texto">${nombre}</span>${x ? `<span class="oculto-visual">, ${esc(ETIQUETA_INSIGNIA(ruta, x))}</span>` : ''}
+    </a>`;
+  };
+  return [
+    pestana('', 'Inicio', 'inicio'),
+    pestana('instituto', 'Instituto', 'instituto'),
+    pestana('personal', 'Personal', 'personal'),
+    pestana('judo', 'Judo', 'judo'),
+    pestana('gastos', 'Gastos', 'gastos'),
+  ].join('');
+}
+
+/* ---------- inicio (hall) ---------- */
+
+function anillo(pct, tamano = 'grande') {
+  const C = 326.73; // 2·π·52
+  const offset = (C * (1 - pct / 100)).toFixed(2);
+  return `<svg class="anillo ${tamano}" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="anillo-pista" cx="60" cy="60" r="52"/>
+    <circle class="anillo-progreso${pct <= 0 ? ' vacio' : ''}" cx="60" cy="60" r="52" style="stroke-dashoffset:${offset}"/>
+  </svg>`;
+}
+
+function hero(est, hoy) {
+  const r = resumenHoy(est.vista, hoy);
+  const pendientes = r.paraHoy + r.atrasadas;
+  const adjetivo = pendientes === 0 ? 'tranquilo' : pendientes <= 3 ? 'ligero' : 'intenso';
+  const clasesHoy = est.vista.judo.clases.filter((c) => indiceDia(c.dia) === diaSemana(hoy)).length;
+  const diaNombre = capital(fechaLocal(hoy).toLocaleDateString('es-ES', { weekday: 'long' }));
+  const etiqueta = `${diaNombre} · ${clasesHoy ? plural(clasesHoy, 'clase de judo', 'clases de judo') : 'sin clases de judo'}`;
+  const mensaje =
+    est.vista.mensaje_del_dia ||
+    (r.total ? `Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy.` : 'No tienes nada con fecha para hoy. Buen momento para adelantar.');
+  const orbitas = SECCIONES_TAREAS.map(
+    (s, i) =>
+      `<a class="orbita orbita-${i}" href="#/${s}" aria-label="Ir a ${SECCIONES[s].nombre}" title="${SECCIONES[s].nombre}">${icono(s)}</a>`,
+  ).join('');
+  return `<section class="hero rojo aparece" style="--i:1" aria-label="Resumen de hoy">
+    <div class="hero-cuerpo">
+    <div class="hero-texto">
+      <span class="etiqueta-hero"><span class="punto-vivo"></span>${esc(etiqueta)}</span>
+      <h2 class="hero-titulo">Un día <em>${adjetivo}</em> por delante</h2>
+      <p class="hero-parrafo">${esc(mensaje)}</p>
+      <div class="hero-cifras">
+        <div><strong data-contar="${r.paraHoy}">${r.paraHoy}</strong><span>para hoy</span></div>
+        <div><strong data-contar="${r.atrasadas}">${r.atrasadas}</strong><span>${r.atrasadas === 1 ? 'atrasada' : 'atrasadas'}</span></div>
+        <div><strong data-contar="${r.semana}">${r.semana}</strong><span>esta semana</span></div>
+      </div>
+      <div class="hero-botones">
+        <button type="button" class="boton blanco" data-accion="ir-hoy">Ver lo de hoy ${icono('flecha')}</button>
+        <button type="button" class="boton contorno" data-accion="anadir-rapido" data-seccion="personal">${icono('mas')}Añadir tarea</button>
+      </div>
+    </div>
+    <div class="hero-anillo">
+      ${orbitas}
+      ${anillo(r.pct)}
+      <div class="anillo-centro" role="img" aria-label="${r.pct} % de lo que tocaba hasta hoy está hecho">
+        <strong><span data-contar="${r.pct}">${r.pct}</span>%</strong><span>hecho</span>
+      </div>
+    </div>
+    </div>
+  </section>`;
+}
+
+function calendario(est, ui, hoy) {
+  const lunesHoy = sumarDias(hoy, -diaSemana(hoy));
+  const lunes = sumarDias(lunesHoy, 7 * ui.semana);
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+  const sel = dias.includes(ui.diaSel) ? ui.diaSel : dias.includes(hoy) ? hoy : dias[0];
+  const eventos = eventosDelDia(est.vista, sel);
+  const f = fechaLocal(sel);
+  const mismoAno = sel.slice(0, 4) === hoy.slice(0, 4);
+  const mesAno = f.toLocaleDateString('es-ES', mismoAno ? { month: 'long' } : { month: 'long', year: 'numeric' });
+  const visibles = eventos.slice(0, 4);
+  const celdas = dias
+    .map((d, i) => {
+      const hay = eventosDelDia(est.vista, d).some((e) => !e.hecho);
+      const clases = ['cal-celda', d === hoy ? 'hoy' : '', d === sel ? 'sel' : ''].filter(Boolean).join(' ');
+      const nombre = fechaLocal(d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<button type="button" class="${clases}" data-accion="dia" data-id="${d}" aria-pressed="${d === sel}" aria-label="${esc(nombre)}${hay ? ', con cosas' : ''}">
+        <span>${DIAS_CORTOS[i]}</span><strong>${Number(d.slice(8))}</strong><i class="${hay ? 'hay' : ''}"></i>
+      </button>`;
+    })
+    .join('');
+  const lista = visibles.length
+    ? `<ul class="cal-eventos">${visibles
+        .map(
+          (e) => `<li class="evento ${e.seccion}${e.hecho ? ' hecho' : ''}">
+            <span class="evento-hora">${e.hora ? esc(e.hora) : icono(e.seccion)}</span>
+            <span class="evento-barra"></span>
+            <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'clase' ? `${icono('lugar')}${esc(e.sub || 'Judo')}` : esc([SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · '))}</span></span>
+          </li>`,
+        )
+        .join('')}</ul>${eventos.length > 4 ? `<p class="cal-mas">y ${plural(eventos.length - 4, 'cosa más', 'cosas más')}</p>` : ''}`
+    : '<p class="cal-vacio">Nada este día</p>';
+  return `<section class="widget cristal calendario aparece" style="--i:2" aria-label="Calendario">
+    <div class="cal-cabecera">
+      <span class="cal-numero">${String(f.getDate()).padStart(2, '0')}</span>
+      <div class="cal-dia"><strong>${esc(capital(f.toLocaleDateString('es-ES', { weekday: 'long' })))}</strong><span>${esc(capital(mesAno))} · ${plural(eventos.length, 'cosa', 'cosas')}</span></div>
+      <div class="cal-nav">
+        <button type="button" class="boton-icono" data-accion="semana" data-id="-1" aria-label="Semana anterior" title="Semana anterior">${icono('izquierda')}</button>
+        <button type="button" class="boton-icono" data-accion="semana" data-id="1" aria-label="Semana siguiente" title="Semana siguiente">${icono('derecha')}</button>
+      </div>
+    </div>
+    <div class="cal-semana">${celdas}</div>
+    ${lista}
+  </section>`;
+}
+
+function miniBarras(tareas, hoy) {
+  const dias = cargaSemana(tareas, hoy);
+  const max = Math.max(1, ...dias.map((d) => d.n));
+  const desc = dias.map((d) => `${fechaCorta(d.fecha)}: ${d.n}`).join(', ');
+  return `<div class="mini-barras" role="img" aria-label="Tareas de los próximos 7 días: ${esc(desc)}">${dias
+    .map(
+      (d) =>
+        `<span class="${d.n ? '' : 'cero'}" style="height:${d.n ? Math.max(18, Math.round((d.n / max) * 100)) : 10}%" title="${esc(`${fechaCorta(d.fecha)}: ${plural(d.n, 'tarea', 'tareas')}`)}"></span>`,
+    )
+    .join('')}</div>`;
+}
+
+function widgetSeccion(est, s, hoy, i) {
+  const r = resumenSeccion(est.vista[s].tareas, hoy);
+  let pastilla = '<span class="pastilla bien">Al día</span>';
+  if (r.atrasadas) pastilla = `<span class="pastilla mal">${plural(r.atrasadas, 'atrasada', 'atrasadas')}</span>`;
+  else if (r.paraHoy) pastilla = `<span class="pastilla neutra">${r.paraHoy} para hoy</span>`;
+  let sub = r.proxima ? `${esc(r.proxima.titulo)} · ${esc(textoFecha(r.proxima.fecha, hoy).toLowerCase())}` : 'Nada con fecha';
+  if (s === 'judo') {
+    const hoyIdx = diaSemana(hoy);
+    const clases = est.vista.judo.clases.filter((c) => indiceDia(c.dia) === hoyIdx).sort((a, b) => a.hora.localeCompare(b.hora));
+    if (clases.length) sub = `Clase hoy: ${esc(clases.map((c) => c.hora || c.grupo).join(', '))}`;
+  }
+  return `<a class="widget cristal mini ${s} aparece" style="--i:${i}" href="#/${s}">
+    <span class="mini-cab"><span class="mini-icono">${icono(s)}</span>${pastilla}</span>
+    <span class="mini-cifra"><strong class="mini-numero" data-contar="${r.pendientes}">${r.pendientes}</strong><span>${r.pendientes === 1 ? 'pendiente' : 'pendientes'}</span></span>
+    <span class="mini-titulo">${SECCIONES[s].nombre}</span>
+    <span class="mini-sub">${sub}</span>
+    ${miniBarras(est.vista[s].tareas, hoy)}
   </a>`;
 }
 
-function tarjetaGastos(est) {
+function widgetGastos(est, i) {
   const r = resumenGastos(est.vista.gastos);
   let cuerpo;
   if (!r.hayDatos) {
-    cuerpo = '<span class="tarjeta-extra"><span>Sin datos todavía</span></span>';
-  } else if (r.objetivo > 0) {
-    const pct = porcentaje(r.previsto, r.objetivo);
-    cuerpo = `<span class="tarjeta-etiqueta">Ahorro previsto</span>
-      <span class="tarjeta-dato"><strong class="numero">${euros(r.previsto)}</strong> de ${euros(r.objetivo)}</span>
-      <span class="medidor" role="img" aria-label="Ahorro previsto: ${pct} % del objetivo"><span style="width:${pct}%"></span></span>
-      <span class="tarjeta-extra">${
-        r.faltan > 0 ? `<span class="atrasada">✂️ Recorta ${euros(r.faltan)}</span>` : '<span class="bien">✔ Objetivo cumplido</span>'
-      }</span>`;
+    cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span></span>
+      <strong class="mini-numero">—</strong>
+      <span class="mini-titulo">Gastos · sin datos todavía</span>`;
   } else {
-    cuerpo = `<span class="tarjeta-etiqueta">Ahorro previsto</span>
-      <span class="tarjeta-dato"><strong class="numero">${euros(r.previsto)}</strong></span>
-      <span class="tarjeta-extra"><span>Sin objetivo de ahorro</span></span>`;
+    const pct = r.objetivo > 0 ? porcentaje(r.previsto, r.objetivo) : 100;
+    const pastilla =
+      r.objetivo <= 0
+        ? ''
+        : r.faltan > 0
+          ? `<span class="pastilla blanca">${icono('tijeras')}Recorta ${euros(r.faltan)}</span>`
+          : `<span class="pastilla blanca">${icono('check')}En objetivo</span>`;
+    cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span>${pastilla}</span>
+      <strong class="mini-numero" data-contar="${r.previsto}" data-formato="euros">${euros(r.previsto)}</strong>
+      <span class="mini-titulo">Ahorro previsto${r.objetivo > 0 ? ` · objetivo ${euros(r.objetivo)}` : ''}</span>
+      <span class="medidor blanco" role="img" aria-label="Ahorro previsto: ${pct} % del objetivo"><span style="width:${pct}%"></span></span>`;
   }
-  return `<a class="tarjeta-seccion gastos" href="#/gastos">
-    <span class="tarjeta-cab"><span class="tarjeta-icono" aria-hidden="true">${SECCIONES.gastos.icono}</span><span class="tarjeta-nombre">Gastos</span></span>
-    ${cuerpo}
-  </a>`;
+  return `<a class="widget rojo mini gastos aparece" style="--i:${i}" href="#/gastos">${cuerpo}</a>`;
 }
 
-export function vistaHall(est) {
+function accionesRapidas(i) {
+  const boton = (s) =>
+    `<button type="button" class="rapida cristal" data-accion="anadir-rapido" data-seccion="${s}">
+      <span class="rapida-icono ${s}">${icono(s)}</span>
+      <span class="rapida-texto"><strong>${SECCIONES[s].rapida}</strong><small>${SECCIONES[s].rapidaSub}</small></span>
+      ${icono('mas', 'rapida-mas')}
+    </button>`;
+  return `<section class="rapidas aparece" style="--i:${i}" aria-label="Acciones rápidas">
+    ${SECCIONES_TAREAS.map(boton).join('')}
+    <a class="rapida cristal" href="#/datos">
+      <span class="rapida-icono datos">${icono('pegar')}</span>
+      <span class="rapida-texto"><strong>Pegar datos de la IA</strong><small>Actualiza lo de hoy</small></span>
+      ${icono('flecha', 'rapida-mas')}
+    </a>
+  </section>`;
+}
+
+export function vistaHall(est, ui) {
   const hoy = hoyISO();
   const ahora = new Date();
   const h = ahora.getHours();
   const saludo = h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
   const fechaLarga = capital(ahora.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
-  let estadoDatos;
-  if (est.origen === 'ninguno') {
-    estadoDatos = est.carga === 'cargando' ? 'Cargando datos…' : 'Todavía no hay datos';
-  } else {
-    estadoDatos = `Datos actualizados ${textoActualizado(est.vista.actualizado)}`;
-  }
+  const r = resumenHoy(est.vista, hoy);
+  const atencion = r.paraHoy + r.atrasadas;
+  let sub = `${esc(fechaLarga)} · `;
+  if (est.origen === 'ninguno' && est.carga === 'cargando') sub += 'cargando datos…';
+  else sub += atencion ? `${plural(atencion, 'cosa necesita', 'cosas necesitan')} tu atención` : 'todo al día';
+  const acciones = `<button type="button" class="boton cristal solo-escritorio" data-accion="copiar">${icono('copiar')}Copiar para la IA</button>
+    <a class="boton oscuro solo-escritorio" href="#/datos">${icono('pegar')}Pegar datos</a>`;
   const paraHoy = tareasParaHoy(est.vista, hoy);
-  return `
-    <section class="saludo">
-      <h1>${saludo} 👋</h1>
-      <p class="fecha-larga">${esc(fechaLarga)}</p>
-      <p class="estado-datos">${esc(estadoDatos)}</p>
-    </section>
+  return `${cabeceraPagina(saludo, sub, acciones)}
     ${bannerEjemplo(est)}
     ${bannerCarga(est)}
-    ${est.vista.mensaje_del_dia ? `<p class="mensaje-dia">💬 ${esc(est.vista.mensaje_del_dia)}</p>` : ''}
-    <nav class="tarjetas" aria-label="Apartados">
-      ${SECCIONES_TAREAS.map((s) => tarjetaSeccion(est, s, hoy)).join('')}
-      ${tarjetaGastos(est)}
-    </nav>
-    <section class="grupo">
-      <h2>Para hoy <span class="contador">${paraHoy.length}</span></h2>
-      ${paraHoy.length ? listaTareas(paraHoy, '', hoy, true) : '<p class="vacio">Nada pendiente para hoy 🎉</p>'}
-    </section>`;
+    <div class="rejilla-hall">
+      ${hero(est, hoy)}
+      ${calendario(est, ui, hoy)}
+      ${SECCIONES_TAREAS.map((s, i) => widgetSeccion(est, s, hoy, 3 + i)).join('')}
+      ${widgetGastos(est, 6)}
+      ${accionesRapidas(7)}
+      <section class="panel cristal para-hoy aparece" style="--i:8" id="para-hoy" tabindex="-1" aria-label="Para hoy">
+        <div class="panel-cab"><h2>Para hoy</h2><span class="contador">${paraHoy.length}</span></div>
+        ${paraHoy.length ? listaTareas(paraHoy, '', hoy, true) : '<p class="vacio">Nada pendiente para hoy</p>'}
+      </section>
+    </div>`;
 }
 
 /* ---------- apartados de tareas: instituto, personal, judo ---------- */
 
-function htmlClases(clases) {
-  const hoyIdx = (new Date().getDay() + 6) % 7;
+function htmlClases(clases, hoy) {
   if (!clases.length) return '<p class="vacio">Aún no hay clases en el horario.</p>';
+  const hoyIdx = diaSemana(hoy);
   const ordenadas = [...clases].sort((a, b) => {
     const ia = indiceDia(a.dia);
     const ib = indiceDia(b.dia);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.hora.localeCompare(b.hora);
   });
-  return `<ul class="clases">${ordenadas
+  return `<ul class="lista clases">${ordenadas
     .map((c) => {
       const esHoy = indiceDia(c.dia) === hoyIdx;
-      const grupo = [c.grupo, c.lugar].filter(Boolean).join(' · ');
       return `<li class="clase${esHoy ? ' hoy' : ''}">
         <span class="clase-dia">${esc(capital(c.dia) || '—')}</span>
         <span class="clase-hora">${esc(c.hora || '—')}</span>
-        <span class="clase-grupo">${esc(grupo)}</span>
-        ${esHoy ? '<span class="pastilla">Hoy</span>' : ''}
+        <span class="clase-grupo"><strong>${esc(c.grupo || 'Clase')}</strong>${c.lugar ? `<span>${icono('lugar')}${esc(c.lugar)}</span>` : ''}</span>
+        ${esHoy ? '<span class="pastilla roja">Hoy</span>' : ''}
       </li>`;
     })
     .join('')}</ul>`;
@@ -285,13 +470,18 @@ export function vistaSeccion(est, s, ui) {
   const tareas = est.vista[s].tareas;
   const g = agruparTareas(tareas, hoy);
   const pendientes = tareas.length - g.hechas.length;
-  let html = cabecera(info.icono, info.nombre, `${info.lema} · ${plural(pendientes, 'pendiente', 'pendientes')}`, s);
+  const acciones = `<button type="button" class="boton oscuro solo-escritorio" data-accion="anadir-rapido" data-seccion="${s}">${icono('mas')}Nueva tarea</button>`;
+  let html = cabeceraPagina(info.nombre, `${esc(info.lema)} · ${plural(pendientes, 'pendiente', 'pendientes')}`, acciones);
   html += bannerEjemplo(est);
+  html += '<div class="columna">';
+  let i = 1;
   if (s === 'judo') {
-    html += `<section class="grupo"><h2>Horario de clases</h2>${htmlClases(est.vista.judo.clases)}</section>`;
-    html += '<h2 class="titulo-bloque">Tareas</h2>';
+    html += `<section class="panel cristal aparece" style="--i:${i++}" aria-label="Horario de clases">
+      <div class="panel-cab"><h2>Horario de clases</h2><span class="contador">${est.vista.judo.clases.length}</span></div>
+      ${htmlClases(est.vista.judo.clases, hoy)}
+    </section>`;
   }
-  html += formAnadir(s, est, ui);
+  html += formAnadir(s, est, ui, i++);
   const grupos = [
     ['atrasadas', 'Atrasadas'],
     ['hoy', 'Hoy'],
@@ -302,22 +492,22 @@ export function vistaSeccion(est, s, ui) {
   for (const [clave, titulo] of grupos) {
     if (!g[clave].length) continue;
     hayPendientes = true;
-    html += `<section class="grupo grupo-${clave}">
-      <h2>${titulo} <span class="contador">${g[clave].length}</span></h2>
+    html += `<section class="panel cristal grupo-${clave} aparece" style="--i:${i++}" aria-label="${titulo}">
+      <div class="panel-cab"><h2>${titulo}</h2><span class="contador">${g[clave].length}</span></div>
       ${listaTareas(g[clave], s, hoy)}
     </section>`;
   }
   if (!hayPendientes) {
-    html += `<p class="vacio">${g.hechas.length ? '¡Todo hecho! 🎉' : 'No hay tareas todavía.'}</p>`;
+    html += `<section class="panel cristal aparece" style="--i:${i++}"><p class="vacio">${g.hechas.length ? '¡Todo hecho!' : 'No hay tareas todavía.'}</p></section>`;
   }
   if (g.hechas.length) {
     const abierto = ui.abiertos[`hechas-${s}`] ? ' open' : '';
-    html += `<details class="grupo plegable" data-plegable="hechas-${s}"${abierto}>
-      <summary>Hechas <span class="contador">${g.hechas.length}</span></summary>
+    html += `<details class="panel cristal plegable aparece" style="--i:${i++}" data-plegable="hechas-${s}"${abierto}>
+      <summary><span>Hechas</span><span class="contador">${g.hechas.length}</span>${icono('derecha', 'flecha-plegable')}</summary>
       ${listaTareas(g.hechas, s, hoy)}
     </details>`;
   }
-  return html;
+  return `${html}</div>`;
 }
 
 /* ---------- gastos ---------- */
@@ -328,16 +518,16 @@ function htmlCategoria(c) {
   let nota = `Quedan ${euros(c.presupuesto - c.gastado)}`;
   if (c.gastado > c.presupuesto) {
     estado = 'estado-pasado';
-    nota = `⛔ Te has pasado ${euros(c.gastado - c.presupuesto)}`;
+    nota = `${icono('aviso')}Te has pasado ${euros(c.gastado - c.presupuesto)}`;
   } else if (c.presupuesto > 0 && c.gastado === c.presupuesto) {
     estado = 'estado-cerca';
-    nota = '⚠️ Presupuesto agotado';
+    nota = `${icono('aviso')}Presupuesto agotado`;
   } else if (c.presupuesto > 0 && c.gastado / c.presupuesto >= 0.85) {
     estado = 'estado-cerca';
-    nota = `⚠️ Cerca del límite · quedan ${euros(c.presupuesto - c.gastado)}`;
+    nota = `${icono('aviso')}Cerca del límite · quedan ${euros(c.presupuesto - c.gastado)}`;
   }
   return `<li class="categoria ${estado}">
-    <div class="categoria-cab"><span class="categoria-nombre">${esc(c.nombre)}</span><span>${euros(c.gastado)} de ${euros(c.presupuesto)}</span></div>
+    <div class="categoria-cab"><span class="categoria-nombre">${esc(c.nombre)}</span><span class="categoria-cifra">${euros(c.gastado)} <span>de ${euros(c.presupuesto)}</span></span></div>
     <span class="medidor" role="img" aria-label="${esc(c.nombre)}: gastado ${pct} % del presupuesto" title="${esc(c.nombre)}: ${euros(c.gastado)} de ${euros(c.presupuesto)} (${pct} %)"><span style="width:${pct}%"></span></span>
     <span class="categoria-nota">${nota}</span>
   </li>`;
@@ -347,72 +537,76 @@ export function vistaGastos(est) {
   const g = est.vista.gastos;
   const r = resumenGastos(g);
   const mes = g.mes ? capital(textoMes(g.mes)) : 'Este mes';
-  let html = cabecera(SECCIONES.gastos.icono, 'Gastos', mes, 'gastos');
+  let html = cabeceraPagina('Gastos', esc(mes));
   html += bannerEjemplo(est);
   if (!r.hayDatos) {
-    return `${html}<p class="vacio">Aún no hay datos de gastos. La IA los pondrá en el apartado "gastos" de los datos.</p>`;
+    return `${html}<section class="panel cristal aparece" style="--i:1"><p class="vacio">Aún no hay datos de gastos. La IA los pondrá en el apartado "gastos" de los datos.</p></section>`;
   }
-  html += `<div class="cifras">
-    <div class="cifra"><span>Ingresos</span><strong>${euros(r.ingresos)}</strong></div>
-    <div class="cifra"><span>Gastado</span><strong>${euros(r.gastado)}</strong></div>
-    <div class="cifra"><span>Presupuesto</span><strong>${euros(r.presupuesto)}</strong></div>
-  </div>`;
+  const explicacion = r.calculadoPorIA ? 'Calculado por la IA.' : 'Ingresos menos lo presupuestado (o lo gastado, si ya te has pasado).';
+  const pct = r.objetivo > 0 ? porcentaje(r.previsto, r.objetivo) : 100;
+  const cumple = r.faltan <= 0;
+  let estadoObjetivo;
+  if (r.objetivo <= 0) estadoObjetivo = 'No hay objetivo de ahorro definido.';
+  else if (cumple) estadoObjetivo = `Llegas al objetivo y te sobran ${euros(-r.faltan)}.`;
+  else estadoObjetivo = `Te faltan <strong>${euros(r.faltan)}</strong> para el objetivo.`;
+  const conRecortes =
+    !cumple && r.objetivo > 0 && r.recortes > 0
+      ? `<p>Con los recortes sugeridos llegarías a <strong>${euros(r.conRecortes)}</strong>${r.conRecortes >= r.objetivo ? '&nbsp;✓' : ''}.</p>`
+      : '';
 
-  const explicacion = r.calculadoPorIA
-    ? 'Calculado por la IA.'
-    : 'Ingresos menos lo presupuestado (o lo gastado, si ya te has pasado).';
-  if (r.objetivo > 0) {
-    const pct = porcentaje(r.previsto, r.objetivo);
-    const cumple = r.faltan <= 0;
-    html += `<section class="objetivo ${cumple ? 'cumple' : 'falta'}">
-      <h2>Objetivo de ahorro: ${euros(r.objetivo)}</h2>
-      <span class="medidor grande" role="img" aria-label="Ahorro previsto: ${pct} % del objetivo" title="Ahorro previsto: ${euros(r.previsto)} de ${euros(r.objetivo)} (${pct} %)"><span style="width:${pct}%"></span></span>
-      <p class="objetivo-cifra">Ahorro previsto: <strong>${euros(r.previsto)}</strong></p>
-      <p class="objetivo-estado">${
-        cumple ? `✔ Llegas al objetivo y te sobran ${euros(-r.faltan)}.` : `✂️ Te faltan <strong>${euros(r.faltan)}</strong> para el objetivo.`
-      }</p>
+  html += `<div class="rejilla-gastos">
+    <section class="hero rojo objetivo aparece" style="--i:1" aria-label="Objetivo de ahorro">
+      <div class="hero-cuerpo">
+      <div class="hero-texto">
+        <span class="etiqueta-hero"><span class="punto-vivo"></span>${r.objetivo > 0 ? `Objetivo de ahorro · ${euros(r.objetivo)}` : 'Ahorro del mes'}</span>
+        <h2 class="hero-titulo"><span data-contar="${r.previsto}" data-formato="euros">${euros(r.previsto)}</span> <em>previstos</em></h2>
+        <p class="hero-parrafo">${estadoObjetivo}</p>
+        ${conRecortes ? `<div class="hero-parrafo">${conRecortes}</div>` : ''}
+        <p class="hero-nota">${esc(explicacion)}</p>
+      </div>
       ${
-        !cumple && r.recortes > 0
-          ? `<p>Con los recortes sugeridos llegarías a <strong>${euros(r.conRecortes)}</strong>${r.conRecortes >= r.objetivo ? '&nbsp;✔' : ''}.</p>`
+        r.objetivo > 0
+          ? `<div class="hero-anillo pequeno">${anillo(pct, 'mediano')}<div class="anillo-centro" role="img" aria-label="Ahorro previsto: ${pct} % del objetivo"><strong><span data-contar="${pct}">${pct}</span>%</strong><span>del objetivo</span></div></div>`
           : ''
       }
-      <p class="suave pequeno">${esc(explicacion)}</p>
-    </section>`;
-  } else {
-    html += `<section class="objetivo">
-      <h2>Ahorro previsto: ${euros(r.previsto)}</h2>
-      <p class="suave pequeno">No hay objetivo de ahorro definido. ${esc(explicacion)}</p>
-    </section>`;
-  }
+      </div>
+    </section>
+    <div class="cifras aparece" style="--i:2">
+      <div class="cifra cristal"><span>${icono('bandeja')}Ingresos</span><strong data-contar="${r.ingresos}" data-formato="euros">${euros(r.ingresos)}</strong></div>
+      <div class="cifra cristal"><span>${icono('gastos')}Gastado</span><strong data-contar="${r.gastado}" data-formato="euros">${euros(r.gastado)}</strong></div>
+      <div class="cifra cristal"><span>${icono('objetivo')}Presupuesto</span><strong data-contar="${r.presupuesto}" data-formato="euros">${euros(r.presupuesto)}</strong></div>
+    </div>`;
 
   if (g.recortes.length) {
-    html += `<section class="grupo">
-      <h2>Recortes sugeridos por la IA <span class="contador">${euros(r.recortes)}</span></h2>
+    html += `<section class="panel cristal recortes aparece" style="--i:3" aria-label="Recortes sugeridos">
+      <div class="panel-cab"><h2>Recortes sugeridos por la IA</h2><span class="contador">${euros(r.recortes)}</span></div>
       <ul class="lista">${g.recortes
         .map(
           (x) => `<li class="recorte">
-            <div class="recorte-cab"><strong>${esc(x.categoria || 'General')}</strong><span class="recorte-cantidad">−${euros(x.cantidad)}</span></div>
-            ${x.consejo ? `<p>${esc(x.consejo)}</p>` : ''}
+            <span class="recorte-icono">${icono('tijeras')}</span>
+            <span class="recorte-texto"><strong>${esc(x.categoria || 'General')}</strong>${x.consejo ? `<span>${esc(x.consejo)}</span>` : ''}</span>
+            <span class="recorte-cantidad">−${euros(x.cantidad)}</span>
           </li>`,
         )
         .join('')}</ul>
     </section>`;
   }
-
   if (g.categorias.length) {
-    html += `<section class="grupo">
-      <h2>Por categoría</h2>
+    html += `<section class="panel cristal categorias aparece" style="--i:4" aria-label="Por categoría">
+      <div class="panel-cab"><h2>Por categoría</h2><span class="contador">${g.categorias.length}</span></div>
       <ul class="lista">${g.categorias.map(htmlCategoria).join('')}</ul>
     </section>`;
   }
-
   if (g.resumen) {
-    html += `<section class="grupo"><h2>Resumen de la IA</h2><p class="resumen">${esc(g.resumen)}</p></section>`;
+    html += `<section class="panel cristal resumen aparece" style="--i:5" aria-label="Resumen de la IA">
+      <div class="panel-cab"><h2>${icono('chispa')}Resumen de la IA</h2></div>
+      <p class="resumen-texto">${esc(g.resumen)}</p>
+    </section>`;
   }
-  return html;
+  return `${html}</div>`;
 }
 
-/* ---------- panel de datos ---------- */
+/* ---------- datos ---------- */
 
 function mensajeImportar(m) {
   if (!m) return '';
@@ -439,9 +633,10 @@ export function vistaDatos(est, ui, extra) {
   else if (est.carga === 'ok') web = 'Descargado correctamente';
   else web = `No se pudo descargar: ${est.errorCarga}`;
 
-  return `${cabecera('⚙️', 'Datos', 'Actualiza tus datos y pásaselos a la IA')}
-    <section class="panel">
-      <h2>Estado</h2>
+  return `${cabeceraPagina('Datos', 'Actualiza tus datos y pásaselos a la IA', '', false)}
+    <div class="rejilla-datos">
+    <section class="panel cristal aparece" style="--i:1" aria-label="Estado">
+      <div class="panel-cab"><h2>Estado</h2></div>
       <dl class="estado">
         <dt>Mostrando</dt><dd>${esc(origen)}</dd>
         <dt>Actualizados</dt><dd>${esc(textoActualizado(est.vista.actualizado))}</dd>
@@ -451,48 +646,49 @@ export function vistaDatos(est, ui, extra) {
       ${est.errorGuardado ? '<p class="mensaje error">No se pueden guardar cambios en este dispositivo (¿navegación privada o memoria llena?).</p>' : ''}
     </section>
 
-    <section class="panel">
-      <h2>1. Pegar datos nuevos</h2>
+    <section class="panel cristal aparece" style="--i:2" aria-label="Pegar datos nuevos">
+      <div class="panel-cab"><h2><span class="paso">1</span>Pegar datos nuevos</h2></div>
       <p>Pega aquí el texto (JSON) que te dé la IA y pulsa <strong>Importar</strong>.</p>
       <textarea id="texto-importar" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Datos para importar" placeholder='{ "actualizado": "…", "instituto": { … } }'>${esc(ui.textoImportar)}</textarea>
       ${mensajeImportar(ui.mensajeImportar)}
       <div class="botones">
-        <button type="button" class="boton primario" data-accion="importar">Importar</button>
-        <label class="boton">Elegir archivo…<input type="file" id="archivo-importar" class="oculto-visual" accept=".json,application/json,text/plain"></label>
+        <button type="button" class="boton rojo" data-accion="importar">${icono('pegar')}Importar</button>
+        <label class="boton cristal">${icono('descargar')}Elegir archivo…<input type="file" id="archivo-importar" class="oculto-visual" accept=".json,application/json,text/plain"></label>
       </div>
     </section>
 
-    <section class="panel">
-      <h2>2. Pasar tus datos a la IA</h2>
+    <section class="panel cristal aparece" style="--i:3" aria-label="Pasar tus datos a la IA">
+      <div class="panel-cab"><h2><span class="paso">2</span>Pasar tus datos a la IA</h2></div>
       <p>Si has marcado, añadido o borrado tareas, copia tus datos y pégaselos a la IA para que los tenga en cuenta.</p>
       <div class="botones">
-        <button type="button" class="boton primario" data-accion="copiar">Copiar datos</button>
-        <button type="button" class="boton" data-accion="descargar">Descargar datos.json</button>
+        <button type="button" class="boton rojo" data-accion="copiar">${icono('copiar')}Copiar datos</button>
+        <button type="button" class="boton cristal" data-accion="descargar">${icono('descargar')}Descargar datos.json</button>
       </div>
-      <details class="plegable" data-plegable="ver-json"${ui.abiertos['ver-json'] ? ' open' : ''}>
-        <summary>Ver los datos</summary>
+      <details class="plegable-simple" data-plegable="ver-json"${ui.abiertos['ver-json'] ? ' open' : ''}>
+        <summary>${icono('derecha', 'flecha-plegable')}Ver los datos</summary>
         <textarea id="texto-exportar" rows="10" readonly spellcheck="false" aria-label="Datos actuales">${esc(extra.exportado)}</textarea>
       </details>
     </section>
 
-    <section class="panel">
-      <h2>Datos de la web</h2>
+    <section class="panel cristal aparece" style="--i:4" aria-label="Datos de la web">
+      <div class="panel-cab"><h2>Datos de la web</h2></div>
       <p>Cada vez que se abre, la web lee también <code>${esc(est.url || 'datos.json')}</code> y se queda con los datos más recientes.</p>
-      <div class="botones"><button type="button" class="boton" data-accion="recargar">Recargar ahora</button></div>
-      <details class="plegable" data-plegable="url"${ui.abiertos.url ? ' open' : ''}>
-        <summary>Cambiar la dirección de los datos (avanzado)</summary>
+      <div class="botones"><button type="button" class="boton cristal" data-accion="recargar">${icono('recargar')}Recargar ahora</button></div>
+      <details class="plegable-simple" data-plegable="url"${ui.abiertos.url ? ' open' : ''}>
+        <summary>${icono('derecha', 'flecha-plegable')}Cambiar la dirección de los datos (avanzado)</summary>
         <label>Dirección (déjala vacía para usar datos.json)
           <input id="url-datos" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${esc(est.url)}" placeholder="https://…">
         </label>
-        <div class="botones"><button type="button" class="boton" data-accion="guardar-url">Guardar dirección</button></div>
+        <div class="botones"><button type="button" class="boton cristal" data-accion="guardar-url">Guardar dirección</button></div>
       </details>
     </section>
 
-    <section class="panel">
-      <h2>Restablecer</h2>
+    <section class="panel cristal aparece" style="--i:5" aria-label="Restablecer">
+      <div class="panel-cab"><h2>Restablecer</h2></div>
       <div class="botones">
-        ${est.importado ? '<button type="button" class="boton" data-accion="olvidar-importado">Olvidar los datos pegados</button>' : ''}
-        <button type="button" class="boton peligro" data-accion="borrar-cambios">Borrar cambios de este dispositivo</button>
+        ${est.importado ? '<button type="button" class="boton cristal" data-accion="olvidar-importado">Olvidar los datos pegados</button>' : ''}
+        <button type="button" class="boton cristal peligro" data-accion="borrar-cambios">Borrar cambios de este dispositivo</button>
       </div>
-    </section>`;
+    </section>
+    </div>`;
 }

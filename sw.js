@@ -1,7 +1,7 @@
-// Service worker de PlanGRV.
+// Service worker de Asta.
 // Siempre intenta la red primero (para tener lo último) y, si no hay conexión,
 // usa la copia guardada. Si cambias archivos, sube el número de CACHE.
-const CACHE = 'plangrv-v1';
+const CACHE = 'asta-v1';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -9,12 +9,16 @@ const ARCHIVOS = [
   'js/app.js',
   'js/datos.js',
   'js/vistas.js',
+  'js/iconos.js',
   'datos.json',
   'manifest.webmanifest',
   'favicon.ico',
+  'fuentes/inter-latin.woff2',
+  'fuentes/inter-latin-ext.woff2',
   'iconos/icono.svg',
   'iconos/icono-192.png',
   'iconos/icono-512.png',
+  'iconos/icono-maskable-512.png',
   'iconos/apple-touch-icon.png',
 ];
 

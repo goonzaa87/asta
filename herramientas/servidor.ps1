@@ -1,4 +1,4 @@
-# Servidor local sencillo para probar PlanGRV en http://localhost:8080/
+# Servidor local sencillo para probar Asta en http://localhost:8080/
 # Uso:  powershell -ExecutionPolicy Bypass -File herramientas/servidor.ps1 [-Puerto 8080]
 param([int]$Puerto = 8080)
 
@@ -16,12 +16,17 @@ $tipos = @{
   '.ico'         = 'image/x-icon'
   '.md'          = 'text/plain; charset=utf-8'
   '.txt'         = 'text/plain; charset=utf-8'
+  '.jpg'         = 'image/jpeg'
+  '.jpeg'        = 'image/jpeg'
+  '.webp'        = 'image/webp'
+  '.woff2'       = 'font/woff2'
+  '.mp4'         = 'video/mp4'
 }
 
 $http = New-Object System.Net.HttpListener
 $http.Prefixes.Add("http://localhost:$Puerto/")
 $http.Start()
-Write-Host "PlanGRV en http://localhost:$Puerto/  (Ctrl+C para parar)"
+Write-Host "Asta en http://localhost:$Puerto/  (Ctrl+C para parar)"
 
 try {
   while ($http.IsListening) {
