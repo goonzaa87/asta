@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T00:31:20",
+  "actualizado": "2026-12-12T00:36:10",
   "ejemplo": false,
   "gastos": {
     "categorias": [],
@@ -123,7 +123,157 @@
     ]
   },
   "judo": {
-    "eventos": []
+    "clases": [
+      {
+        "dia": "lunes",
+        "direccion": "Calle de Italia 14, Fuenlabrada",
+        "edades": "13 a 15 años aprox.",
+        "grupo": "Fuenlabrada",
+        "hasta": "18:00",
+        "hora": "16:30",
+        "lugar": "IES Dionisio Aguado"
+      },
+      {
+        "dia": "martes",
+        "direccion": "Calle del Ventorrillo 14, Embajadores",
+        "edades": "3 a 9 años aprox.",
+        "grupo": "Embajadores",
+        "hasta": "17:00",
+        "hora": "16:00",
+        "lugar": "Colegio Emilia Pardo Bazán"
+      },
+      {
+        "dia": "miércoles",
+        "direccion": "Calle de Italia 14, Fuenlabrada",
+        "edades": "13 a 15 años aprox.",
+        "grupo": "Fuenlabrada",
+        "hasta": "18:00",
+        "hora": "16:30",
+        "lugar": "IES Dionisio Aguado"
+      },
+      {
+        "dia": "jueves",
+        "direccion": "Calle del Ventorrillo 14, Embajadores",
+        "edades": "3 a 9 años aprox.",
+        "grupo": "Embajadores",
+        "hasta": "17:00",
+        "hora": "16:00",
+        "lugar": "Colegio Emilia Pardo Bazán"
+      }
+    ],
+    "club": "Ibaraki",
+    "entrenamientos": [
+      {
+        "aprox": true,
+        "dia": "lunes",
+        "hasta": "",
+        "hora": "18:30",
+        "lugar": "",
+        "notas": "",
+        "titulo": "Preparación física"
+      },
+      {
+        "aprox": true,
+        "dia": "lunes",
+        "hasta": "21:30",
+        "hora": "20:00",
+        "lugar": "",
+        "notas": "Dura aprox. 1 h y media. El horario puede cambiar puntualmente.",
+        "titulo": "Clase de judo"
+      },
+      {
+        "aprox": true,
+        "dia": "martes",
+        "hasta": "20:30",
+        "hora": "18:30",
+        "lugar": "CAR",
+        "notas": "Dura unas 2 horas. Vas directo desde el cole de los niños.",
+        "titulo": "Entrenamiento en el CAR"
+      },
+      {
+        "aprox": true,
+        "dia": "miércoles",
+        "hasta": "",
+        "hora": "18:30",
+        "lugar": "",
+        "notas": "",
+        "titulo": "Preparación física"
+      },
+      {
+        "aprox": true,
+        "dia": "miércoles",
+        "hasta": "21:30",
+        "hora": "20:00",
+        "lugar": "",
+        "notas": "Dura aprox. 1 h y media. El horario puede cambiar puntualmente.",
+        "titulo": "Clase de judo"
+      },
+      {
+        "aprox": false,
+        "dia": "jueves",
+        "hasta": "19:30",
+        "hora": "18:00",
+        "lugar": "",
+        "notas": "",
+        "titulo": "Clase de técnica"
+      },
+      {
+        "aprox": true,
+        "dia": "viernes",
+        "hasta": "",
+        "hora": "18:30",
+        "lugar": "",
+        "notas": "",
+        "titulo": "Preparación física"
+      },
+      {
+        "aprox": true,
+        "dia": "viernes",
+        "hasta": "21:30",
+        "hora": "20:00",
+        "lugar": "",
+        "notas": "Dura aprox. 1 h y media. El horario puede cambiar puntualmente.",
+        "titulo": "Clase de judo"
+      },
+      {
+        "aprox": true,
+        "dia": "sábado",
+        "hasta": "",
+        "hora": "10:30",
+        "lugar": "Club Ibaraki",
+        "notas": "Si hay competición de alguien del club, vais a verla. Si no, en el club: jiu-jitsu brasileño a las 10:30-11:00 o pesas, según el día.",
+        "titulo": "Jiu-jitsu brasileño o pesas"
+      }
+    ],
+    "eventos": [
+      {
+        "agenda": [
+          {
+            "fecha": "2026-12-18",
+            "texto": "Pesaje y viaje a Torrelavega"
+          },
+          {
+            "aprox": true,
+            "fecha": "2026-12-19",
+            "hora": "09:00",
+            "texto": "Competición en Torrelavega"
+          },
+          {
+            "fecha": "",
+            "texto": "Training camp: unos días entrenando allí"
+          }
+        ],
+        "aprox": true,
+        "fecha": "2026-12-19",
+        "hasta": "",
+        "hora": "09:00",
+        "id": "jud-torrelavega-2026",
+        "lugar": "Torrelavega, Cantabria",
+        "notas": "",
+        "tipo": "competicion",
+        "titulo": "Competición en Torrelavega"
+      }
+    ]
   },
   "mensaje_del_dia": "Hoy: confirma el pedido KAWS de Vinted antes de las 21:58 y prepara la presentación de GEFE del domingo. El Polo y el Funko ya están enviados.",
   "personal": {

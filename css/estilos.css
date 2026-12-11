@@ -2057,54 +2057,272 @@ textarea {
   justify-content: flex-end;
 }
 
-/* ---------- judo: horario ---------- */
+/* ---------- judo: competición, semana tipo y clases que das ---------- */
 
-.clase {
-  display: grid;
-  grid-template-columns: 84px 52px minmax(0, 1fr) auto;
+.tarjeta-competicion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 16px;
+}
+
+.comp-cab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.comp-cuenta {
+  margin-left: auto;
+}
+
+.comp-titulo {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.comp-lugar {
+  display: flex;
   align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.comp-lugar .ico {
+  width: 15px;
+  height: 15px;
+}
+
+.comp-agenda {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.comp-punto {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  align-items: baseline;
   gap: 10px;
-  padding: 10px 10px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.comp-punto.hoy {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.comp-punto.pasado {
+  opacity: 0.6;
+}
+
+.comp-cuando {
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.comp-texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.comp-texto strong {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.comp-texto span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  opacity: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.comp-texto .ico {
+  width: 13px;
+  height: 13px;
+}
+
+.comp-notas {
+  margin-top: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.semana-lista {
+  display: grid;
+  gap: 2px;
+}
+
+.semana-dia {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
   margin: 0 -10px;
   border-radius: 14px;
   border-bottom: 1px solid var(--linea);
 }
 
-.clase:last-child {
+.semana-dia:last-child {
   border-bottom: 0;
 }
 
-.clase.hoy {
+.semana-dia.hoy {
   background: rgba(255, 255, 255, 0.55);
   border-bottom-color: transparent;
 }
 
-.clase-dia {
-  font-weight: 600;
+.semana-nombre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 2px;
 }
 
-.clase-hora {
-  font-variant-numeric: tabular-nums;
+.semana-items {
+  display: grid;
+  gap: 6px;
+}
+
+.act {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.act-hora {
+  font-size: 13px;
   color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
 }
 
-.clase-grupo {
+.act-texto {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.clase-grupo span {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 12.5px;
-  color: var(--tinta-2);
+.act-texto strong {
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.clase-grupo .ico {
-  width: 13px;
-  height: 13px;
+.act-texto span {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.act-tipo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tinta-2);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.act.clase .act-tipo {
+  color: #fff;
+  background: var(--c-judo);
+}
+
+.clase-doy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-radius: 14px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.clase-doy:last-child {
+  border-bottom: 0;
+}
+
+.clase-doy.hoy {
+  background: rgba(255, 255, 255, 0.55);
+  border-bottom-color: transparent;
+}
+
+.cd-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.cd-cab strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.cd-linea {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--tinta-2);
+  overflow-wrap: anywhere;
+}
+
+.cd-linea .ico {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+}
+
+.evento.competicion {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(var(--rojo-rgb), 0.35);
+}
+
+.evento.competicion .evento-barra {
+  background: var(--rojo);
+}
+
+@media (max-width: 520px) {
+  .semana-dia {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .semana-nombre {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .act {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .act-tipo {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .comp-punto {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
 }
 
 /* ---------- gastos ---------- */

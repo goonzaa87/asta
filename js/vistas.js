@@ -16,6 +16,9 @@ import {
   resumenHoy,
   cargaSemana,
   eventosDelDia,
+  semanaJudo,
+  eventosVigentes,
+  esViaje,
   redondear,
 } from './datos.js';
 import { icono } from './iconos.js';
@@ -29,6 +32,7 @@ export const SECCIONES = {
 };
 
 const NOMBRE_TIPO = { deberes: 'Deberes', examen: 'Examen', trabajo: 'Trabajo' };
+const NOMBRE_JUDO = { clase: 'Das clase', entreno: 'Entreno', competicion: 'Competición' };
 const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /* ---------- utilidades de formato ---------- */
@@ -55,6 +59,20 @@ function fechaLocal(fecha) {
 
 function fechaCorta(fecha) {
   return fechaLocal(fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+const NOMBRES_DIA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+/** «16:30–18:00», «18:30 aprox.», «20:00–21:30 aprox.» */
+function horario(x) {
+  if (!x.hora) return '';
+  return `${x.hora}${x.hasta ? `–${x.hasta}` : ''}${x.aprox ? ' aprox.' : ''}`;
+}
+
+/** «Lunes y miércoles» */
+function listaDias(indices) {
+  const nombres = indices.map((i, n) => (n ? NOMBRES_DIA[i].toLowerCase() : NOMBRES_DIA[i]));
+  return nombres.length <= 1 ? nombres.join('') : `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
 }
 
 const diaMes = (fecha) => fechaLocal(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
@@ -286,13 +304,25 @@ function anillo(pct, tamano = 'grande') {
   </svg>`;
 }
 
+/** «1 clase y 2 entrenos», «Pesaje y viaje a Torrelavega» o «sin judo». */
+function textoJudoHoy(est, hoy) {
+  const judo = eventosDelDia(est.vista, hoy).filter((e) => e.tipo !== 'tarea');
+  const comp = judo.filter((e) => e.tipo === 'competicion');
+  if (comp.length) return comp.map((e) => e.titulo).join(' · ');
+  const clases = judo.filter((e) => e.tipo === 'clase').length;
+  const entrenos = judo.filter((e) => e.tipo === 'entreno').length;
+  const partes = [];
+  if (clases) partes.push(plural(clases, 'clase', 'clases'));
+  if (entrenos) partes.push(plural(entrenos, 'entreno', 'entrenos'));
+  return partes.length ? partes.join(' y ') : 'sin judo';
+}
+
 function hero(est, hoy) {
   const r = resumenHoy(est.vista, hoy);
   const pendientes = r.paraHoy + r.atrasadas;
   const adjetivo = pendientes === 0 ? 'tranquilo' : pendientes <= 3 ? 'ligero' : 'intenso';
-  const clasesHoy = est.vista.judo.clases.filter((c) => indiceDia(c.dia) === diaSemana(hoy)).length;
   const diaNombre = capital(fechaLocal(hoy).toLocaleDateString('es-ES', { weekday: 'long' }));
-  const etiqueta = `${diaNombre} · ${clasesHoy ? plural(clasesHoy, 'clase de judo', 'clases de judo') : 'sin clases de judo'}`;
+  const etiqueta = `${diaNombre} · ${textoJudoHoy(est, hoy)}`;
   const mensaje =
     est.vista.mensaje_del_dia ||
     (r.total ? `Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy.` : 'No tienes nada con fecha para hoy. Buen momento para adelantar.');
@@ -336,7 +366,16 @@ function calendario(est, ui, hoy) {
   const f = fechaLocal(sel);
   const mismoAno = sel.slice(0, 4) === hoy.slice(0, 4);
   const mesAno = f.toLocaleDateString('es-ES', mismoAno ? { month: 'long' } : { month: 'long', year: 'numeric' });
-  const visibles = eventos.slice(0, 4);
+  // Caben 4. Si hay más, se quedan las tareas pendientes y la competición antes que la rutina de clases y entrenos (en su orden).
+  const peso = (e) => (e.tipo === 'tarea' ? (e.hecho ? 4 : 0) : e.tipo === 'competicion' ? 1 : e.tipo === 'clase' ? 2 : 3);
+  const elegidos = new Set(
+    eventos
+      .map((e, i) => ({ e, i }))
+      .sort((a, b) => peso(a.e) - peso(b.e) || a.i - b.i)
+      .slice(0, 4)
+      .map((x) => x.i),
+  );
+  const visibles = eventos.filter((_, i) => elegidos.has(i));
   const celdas = dias
     .map((d, i) => {
       const hay = eventosDelDia(est.vista, d).some((e) => !e.hecho);
@@ -350,10 +389,10 @@ function calendario(est, ui, hoy) {
   const lista = visibles.length
     ? `<ul class="cal-eventos">${visibles
         .map(
-          (e) => `<li class="evento ${e.seccion}${e.hecho ? ' hecho' : ''}">
-            <span class="evento-hora">${e.hora ? esc(e.hora) : icono(e.seccion)}</span>
+          (e) => `<li class="evento ${e.seccion} ${e.tipo}${e.hecho ? ' hecho' : ''}">
+            <span class="evento-hora">${e.hora ? esc(e.hora) : icono(e.tipo === 'competicion' ? 'objetivo' : e.seccion)}</span>
             <span class="evento-barra"></span>
-            <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'clase' ? `${icono('lugar')}${esc(e.sub || 'Judo')}` : esc([SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · '))}</span></span>
+            <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'tarea' ? esc([SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · ')) : e.sub ? `${icono('lugar')}${esc(e.sub)}` : esc(NOMBRE_JUDO[e.tipo] || 'Judo')}</span></span>
           </li>`,
         )
         .join('')}</ul>${eventos.length > 4 ? `<p class="cal-mas">y ${plural(eventos.length - 4, 'cosa más', 'cosas más')}</p>` : ''}`
@@ -391,9 +430,14 @@ function widgetSeccion(est, s, hoy, i) {
   else if (r.paraHoy) pastilla = `<span class="pastilla neutra">${r.paraHoy} para hoy</span>`;
   let sub = r.proxima ? `${esc(r.proxima.titulo)} · ${esc(textoFecha(r.proxima.fecha, hoy).toLowerCase())}` : 'Nada con fecha';
   if (s === 'judo') {
-    const hoyIdx = diaSemana(hoy);
-    const clases = est.vista.judo.clases.filter((c) => indiceDia(c.dia) === hoyIdx).sort((a, b) => a.hora.localeCompare(b.hora));
-    if (clases.length) sub = `Clase hoy: ${esc(clases.map((c) => c.hora || c.grupo).join(', '))}`;
+    // Lo primero, una competición en las próximas dos semanas; si no, lo que hay hoy.
+    const ev = eventosVigentes(est.vista.judo, hoy).find((e) => diasHasta(e.fecha, hoy) >= 0 && diasHasta(e.fecha, hoy) <= 14);
+    const delDia = eventosDelDia(est.vista, hoy);
+    const compHoy = delDia.filter((e) => e.tipo === 'competicion');
+    const deHoy = delDia.filter((e) => e.tipo === 'clase' || e.tipo === 'entreno');
+    if (ev) sub = `${esc(ev.titulo)} · ${esc(textoFecha(ev.fecha, hoy).toLowerCase())}`;
+    else if (compHoy.length) sub = `Hoy: ${esc(compHoy.map((e) => e.titulo).join(' · '))}`;
+    else if (deHoy.length) sub = `Hoy: ${esc(deHoy.map((e) => (e.hora ? `${e.hora} ${e.titulo}` : e.titulo)).join(', '))}`;
   }
   return `<a class="widget cristal mini ${s} aparece" style="--i:${i}" href="#/${s}">
     <span class="mini-cab"><span class="mini-icono">${icono(s)}</span>${pastilla}</span>
@@ -477,25 +521,98 @@ export function vistaHall(est, ui) {
 
 /* ---------- apartados de tareas: instituto, personal, judo ---------- */
 
-function htmlClases(clases, hoy) {
-  if (!clases.length) return '<p class="vacio">Aún no hay clases en el horario.</p>';
-  const hoyIdx = diaSemana(hoy);
-  const ordenadas = [...clases].sort((a, b) => {
-    const ia = indiceDia(a.dia);
-    const ib = indiceDia(b.dia);
-    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.hora.localeCompare(b.hora);
+/* ---------- judo: competición, semana tipo y clases que das ---------- */
+
+/** Tarjeta destacada de una competición: cuenta atrás y agenda (pesaje, viaje, competición, después…). */
+function htmlEvento(e, hoy, i) {
+  const d = diasHasta(e.fecha, hoy);
+  const cuando = d > 1 ? `Faltan ${d} días` : d === 1 ? 'Mañana' : d === 0 ? 'Hoy' : 'En curso';
+  const agenda = e.agenda.length ? e.agenda : [{ fecha: e.fecha, hora: e.hora, aprox: e.aprox, texto: e.titulo }];
+  const puntos = agenda.map((a) => {
+    const estado = a.fecha ? (a.fecha < hoy ? ' pasado' : a.fecha === hoy ? ' hoy' : '') : '';
+    return `<li class="comp-punto${estado}">
+      <span class="comp-cuando">${a.fecha ? esc(capital(fechaCorta(a.fecha))) : 'Después'}</span>
+      <span class="comp-texto"><strong>${esc(a.texto)}</strong>${a.hora ? `<span>${icono('reloj')}${esc(horario(a))}</span>` : ''}</span>
+    </li>`;
   });
-  return `<ul class="lista clases">${ordenadas
-    .map((c) => {
-      const esHoy = indiceDia(c.dia) === hoyIdx;
-      return `<li class="clase${esHoy ? ' hoy' : ''}">
-        <span class="clase-dia">${esc(capital(c.dia) || '—')}</span>
-        <span class="clase-hora">${esc(c.hora || '—')}</span>
-        <span class="clase-grupo"><strong>${esc(c.grupo || 'Clase')}</strong>${c.lugar ? `<span>${icono('lugar')}${esc(c.lugar)}</span>` : ''}</span>
-        ${esHoy ? '<span class="pastilla roja">Hoy</span>' : ''}
+  if (esViaje(e)) {
+    puntos.push(`<li class="comp-punto vuelta">
+      <span class="comp-cuando">Vuelta</span>
+      <span class="comp-texto"><strong>${e.hasta ? esc(capital(fechaCorta(e.hasta))) : 'Sin confirmar'}</strong></span>
+    </li>`);
+  }
+  const etiqueta = e.tipo === 'competicion' ? 'Competición' : capital(e.tipo);
+  return `<section class="panel rojo tarjeta-competicion aparece" style="--i:${i}" aria-label="${esc(`${etiqueta}: ${e.titulo}`)}">
+    <div class="comp-cab">
+      <span class="pastilla blanca">${icono('objetivo')}${esc(etiqueta)}</span>
+      <span class="pastilla blanca comp-cuenta">${esc(cuando)}</span>
+    </div>
+    <h2 class="comp-titulo">${esc(e.titulo)}</h2>
+    ${e.lugar ? `<p class="comp-lugar">${icono('lugar')}${esc(e.lugar)}</p>` : ''}
+    <ol class="comp-agenda">${puntos.join('')}</ol>
+    ${e.notas ? `<p class="comp-notas">${esc(e.notas)}</p>` : ''}
+  </section>`;
+}
+
+/** Semana tipo: cada día con sus clases (las que das) y sus entrenos, por hora. */
+function htmlSemanaJudo(judo, hoy, i) {
+  const semana = semanaJudo(judo);
+  const hoyIdx = diaSemana(hoy);
+  const dias = semana
+    .map(({ dia, items }) => {
+      const esHoy = dia === hoyIdx;
+      const filas = items
+        .map((x) => {
+          const sub =
+            x.tipo === 'clase'
+              ? [x.edades, x.lugar].filter(Boolean).join(' · ')
+              : [x.lugar, x.notas].filter(Boolean).join(' · ');
+          return `<li class="act ${x.tipo}">
+            <span class="act-hora">${esc(horario(x) || '—')}</span>
+            <span class="act-texto"><strong>${esc(x.titulo)}</strong>${sub ? `<span>${esc(sub)}</span>` : ''}</span>
+            <span class="act-tipo">${esc(NOMBRE_JUDO[x.tipo])}</span>
+          </li>`;
+        })
+        .join('');
+      return `<li class="semana-dia${esHoy ? ' hoy' : ''}">
+        <div class="semana-nombre"><strong>${NOMBRES_DIA[dia]}</strong>${esHoy ? '<span class="pastilla roja">Hoy</span>' : ''}</div>
+        <ul class="lista semana-items">${filas}</ul>
       </li>`;
     })
-    .join('')}</ul>`;
+    .join('');
+  return `<section class="panel cristal semana-judo aparece" style="--i:${i}" aria-label="Mi semana">
+    <div class="panel-cab"><h2>Mi semana</h2>${judo.club ? `<span class="pastilla neutra">Club ${esc(judo.club)}</span>` : ''}</div>
+    ${semana.length ? `<ul class="lista semana-lista">${dias}</ul>` : '<p class="vacio">Aún no hay horario. La IA puede añadirlo en los datos.</p>'}
+  </section>`;
+}
+
+/** Las clases que das, agrupadas: días, horario, sitio, dirección y edades del grupo. */
+function htmlClasesQueDoy(clases, hoy, i) {
+  const grupos = new Map();
+  for (const c of clases) {
+    const k = [c.grupo, c.lugar, c.direccion, c.edades, c.hora, c.hasta].join('|');
+    if (!grupos.has(k)) grupos.set(k, { ...c, dias: [] });
+    const dia = indiceDia(c.dia);
+    if (dia >= 0 && !grupos.get(k).dias.includes(dia)) grupos.get(k).dias.push(dia);
+  }
+  const hoyIdx = diaSemana(hoy);
+  const lista = [...grupos.values()]
+    .map((g) => ({ ...g, dias: g.dias.sort((a, b) => a - b) }))
+    .sort((a, b) => (a.dias[0] ?? 9) - (b.dias[0] ?? 9) || a.hora.localeCompare(b.hora))
+    .map((g) => {
+      const esHoy = g.dias.includes(hoyIdx);
+      const cuando = [g.dias.length ? listaDias(g.dias) : '', horario(g)].filter(Boolean).join(' · ');
+      return `<li class="clase-doy${esHoy ? ' hoy' : ''}">
+        <div class="cd-cab"><strong>${esc(g.grupo || 'Clase')}</strong>${g.edades ? `<span class="pastilla neutra">${esc(g.edades)}</span>` : ''}${esHoy ? '<span class="pastilla roja">Hoy</span>' : ''}</div>
+        ${cuando ? `<span class="cd-linea">${icono('calendario')}${esc(cuando)}</span>` : ''}
+        ${g.lugar || g.direccion ? `<span class="cd-linea">${icono('lugar')}${esc([g.lugar, g.direccion].filter(Boolean).join(' · '))}</span>` : ''}
+      </li>`;
+    })
+    .join('');
+  return `<section class="panel cristal clases-que-doy aparece" style="--i:${i}" aria-label="Clases que doy">
+    <div class="panel-cab"><h2>Clases que doy</h2><span class="contador">${grupos.size}</span></div>
+    ${grupos.size ? `<ul class="lista">${lista}</ul>` : '<p class="vacio">Aún no hay clases en el horario.</p>'}
+  </section>`;
 }
 
 export function vistaSeccion(est, s, ui) {
@@ -507,15 +624,16 @@ export function vistaSeccion(est, s, ui) {
   const pendientes = g.atrasadas.length + g.hoy.length + g.proximas.length + g.sinFecha.length;
   const series = { [s]: seriesDiarias(tareas) };
   const acciones = `<button type="button" class="boton oscuro solo-escritorio" data-accion="anadir-rapido" data-seccion="${s}">${icono('mas')}Nueva tarea</button>`;
-  let html = cabeceraPagina(info.nombre, `${esc(info.lema)} · ${plural(pendientes, 'pendiente', 'pendientes')}`, acciones);
+  const lema = s === 'judo' && est.vista.judo.club ? `Club ${est.vista.judo.club}` : info.lema;
+  let html = cabeceraPagina(info.nombre, `${esc(lema)} · ${plural(pendientes, 'pendiente', 'pendientes')}`, acciones);
   html += bannerEjemplo(est);
   html += '<div class="columna">';
   let i = 1;
   if (s === 'judo') {
-    html += `<section class="panel cristal aparece" style="--i:${i++}" aria-label="Horario de clases">
-      <div class="panel-cab"><h2>Horario de clases</h2><span class="contador">${est.vista.judo.clases.length}</span></div>
-      ${htmlClases(est.vista.judo.clases, hoy)}
-    </section>`;
+    const judo = est.vista.judo;
+    for (const e of eventosVigentes(judo, hoy)) html += htmlEvento(e, hoy, i++);
+    html += htmlSemanaJudo(judo, hoy, i++);
+    html += htmlClasesQueDoy(judo.clases, hoy, i++);
   }
   html += formAnadir(s, est, ui, i++);
   const grupos = [

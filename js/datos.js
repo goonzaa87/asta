@@ -159,22 +159,87 @@ function normalizarTareas(lista, s, avisos, usados) {
   return salida;
 }
 
-function normalizarClases(lista, avisos) {
+/** Lista de judo (clases, entrenamientos o eventos): si no es una lista, avisa y la deja vacía. */
+function listaJudo(lista, nombre, avisos) {
   if (lista === undefined || lista === null) return [];
   if (!Array.isArray(lista)) {
-    avisos.push('En "judo", "clases" debería ser una lista [ ... ]; se ha ignorado.');
+    avisos.push(`En "judo", "${nombre}" debería ser una lista [ ... ]; se ha ignorado.`);
     return [];
   }
-  return lista
-    .filter(esObjeto)
+  return lista.filter(esObjeto);
+}
+
+const siNo = (v) => v === true || v === 'true';
+
+/**
+ * «lunes, miércoles y viernes» → una entrada por día. Si un día no se entiende, se avisa
+ * (si no, la clase o el entreno no saldría en la semana, el calendario ni el chat).
+ */
+function porDias(lista, que, avisos) {
+  return lista.flatMap((x) => {
+    if (!x.dia) return [x];
+    const partes = x.dia.split(/\s*(?:,|;|\/|&|\+|\by\b|\be\b)\s*/).map((d) => d.trim()).filter(Boolean);
+    const buenas = partes.filter((d) => indiceDia(d) >= 0);
+    if (buenas.length < partes.length || !buenas.length) {
+      avisos.push(`En "judo", no entiendo el día "${x.dia}" de ${que} "${x.titulo || x.grupo || ''}" (pon lunes, martes, miércoles…).`);
+      return [x];
+    }
+    return buenas.map((d) => ({ ...x, dia: d }));
+  });
+}
+
+/** Las clases que das: día, hora de inicio y fin, grupo, sitio, dirección y edades del grupo. */
+function normalizarClases(lista, avisos) {
+  return porDias(listaJudo(lista, 'clases', avisos)
     .map((c) => ({
       ...c,
       dia: texto(c.dia).trim().toLowerCase(),
       hora: texto(c.hora).trim(),
+      hasta: texto(c.hasta).trim(),
       grupo: texto(c.grupo).trim(),
       lugar: texto(c.lugar).trim(),
+      direccion: texto(c.direccion).trim(),
+      edades: texto(c.edades).trim(),
     }))
-    .filter((c) => c.dia || c.grupo);
+    .filter((c) => c.dia || c.grupo), 'la clase', avisos);
+}
+
+/** Tus entrenamientos de la semana tipo. «aprox» = la hora es aproximada. */
+function normalizarEntrenamientos(lista, avisos) {
+  return porDias(listaJudo(lista, 'entrenamientos', avisos)
+    .map((e) => ({
+      ...e,
+      dia: texto(e.dia).trim().toLowerCase(),
+      hora: texto(e.hora).trim(),
+      hasta: texto(e.hasta).trim(),
+      aprox: siNo(e.aprox),
+      titulo: texto(e.titulo).trim() || 'Entrenamiento',
+      lugar: texto(e.lugar).trim(),
+      notas: texto(e.notas).trim(),
+    }))
+    .filter((e) => e.dia), 'el entreno', avisos);
+}
+
+/** Competiciones y otros eventos con fecha. «hasta» vacío = vuelta sin confirmar. */
+function normalizarEventos(lista, avisos) {
+  return listaJudo(lista, 'eventos', avisos)
+    .map((e, i) => ({
+      ...e,
+      id: texto(e.id).trim() || `jud-evento-${i + 1}`,
+      tipo: texto(e.tipo).trim().toLowerCase() || 'competicion',
+      titulo: texto(e.titulo).trim(),
+      lugar: texto(e.lugar).trim(),
+      fecha: soloFecha(e.fecha),
+      hora: texto(e.hora).trim(),
+      aprox: siNo(e.aprox),
+      hasta: soloFecha(e.hasta),
+      notas: texto(e.notas).trim(),
+      agenda: (Array.isArray(e.agenda) ? e.agenda : [])
+        .filter(esObjeto)
+        .map((a) => ({ ...a, fecha: soloFecha(a.fecha), hora: texto(a.hora).trim(), aprox: siNo(a.aprox), texto: texto(a.texto).trim() }))
+        .filter((a) => a.texto),
+    }))
+    .filter((e) => e.titulo && e.fecha);
 }
 
 function normalizarGastos(g) {
@@ -238,7 +303,10 @@ export function validar(obj) {
     const sec = esObjeto(obj[s]) ? obj[s] : {};
     datos[s] = { ...sec, tareas: normalizarTareas(sec.tareas, s, avisos, usados) };
   }
+  datos.judo.club = texto(datos.judo.club).trim();
   datos.judo.clases = normalizarClases(datos.judo.clases, avisos);
+  datos.judo.entrenamientos = normalizarEntrenamientos(datos.judo.entrenamientos, avisos);
+  datos.judo.eventos = normalizarEventos(datos.judo.eventos, avisos);
   if (tieneClave(obj, 'gastos') && !esObjeto(obj.gastos)) {
     avisos.push('"gastos" debería ser un objeto { ... }; se ha ignorado.');
   }
@@ -523,13 +591,92 @@ export function cargaSemana(tareas, hoy = hoyISO()) {
   return dias;
 }
 
-/** Lo que hay un día concreto: clases de judo de ese día de la semana y tareas con esa fecha. */
+/* ---------- judo: semana tipo y competiciones ---------- */
+
+const porHora = (a, b) => (a.hora || '').localeCompare(b.hora || '');
+
+/** Lo fijo de un día de la semana (0 = lunes): las clases que das y tus entrenamientos, por hora. */
+export function judoDelDiaSemana(judo, dia) {
+  const clases = judo.clases
+    .filter((c) => indiceDia(c.dia) === dia)
+    .map((c) => ({ tipo: 'clase', hora: c.hora, hasta: c.hasta, aprox: false, titulo: c.grupo || 'Clase de judo', lugar: c.lugar, direccion: c.direccion, edades: c.edades, notas: '' }));
+  const entrenos = (judo.entrenamientos || [])
+    .filter((e) => indiceDia(e.dia) === dia)
+    .map((e) => ({ tipo: 'entreno', hora: e.hora, hasta: e.hasta, aprox: e.aprox, titulo: e.titulo, lugar: e.lugar, notas: e.notas }));
+  return [...clases, ...entrenos].sort(porHora);
+}
+
+/** Semana tipo de lunes a domingo; solo los días que tienen algo. */
+export function semanaJudo(judo) {
+  return DIAS.map((_, dia) => ({ dia, items: judoDelDiaSemana(judo, dia) })).filter((d) => d.items.length);
+}
+
+/** Días que dura un evento sin fecha de vuelta (p. ej. un training camp) que se sigue enseñando. */
+const DIAS_SIN_VUELTA = 7;
+
+/** Primer día de un evento: el más temprano entre su fecha y su agenda. */
+export function inicioEvento(e) {
+  return [e.fecha, ...(e.agenda || []).map((a) => a.fecha)].filter(Boolean).sort()[0];
+}
+
+/** El último día con fecha del evento: su fecha o lo último de la agenda. */
+function ultimoConFecha(e) {
+  return [e.fecha, ...(e.agenda || []).map((a) => a.fecha)].filter(Boolean).sort().pop();
+}
+
+/** ¿El evento es un viaje? (tiene vuelta confirmada o algo «después» sin fecha, como un training camp). */
+export function esViaje(e) {
+  return !!e.hasta || (e.agenda || []).some((a) => !a.fecha);
+}
+
+/**
+ * Último día que ocupa el evento: la vuelta confirmada; si no la hay pero hay algo «después» sin fecha
+ * (p. ej. un training camp), unos días más tras lo último con fecha. Nunca se inventa la vuelta.
+ */
+export function hastaEvento(e) {
+  const fin = [ultimoConFecha(e), e.hasta].filter(Boolean).sort().pop();
+  if (e.hasta) return fin;
+  return (e.agenda || []).some((a) => !a.fecha) ? sumarDias(fin, DIAS_SIN_VUELTA) : fin;
+}
+
+/** Eventos que aún no han pasado (o en curso), del más cercano al más lejano. */
+export function eventosVigentes(judo, hoy = hoyISO()) {
+  return (judo.eventos || [])
+    .filter((e) => diasHasta(hastaEvento(e), hoy) >= 0)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+/** Lo de un evento en una fecha concreta: los puntos de su agenda con esa fecha (o el propio evento). */
+function agendaDelDia(e, fecha) {
+  const agenda = e.agenda || [];
+  const delDia = agenda.length
+    ? agenda.filter((a) => a.fecha === fecha).map((a) => ({ hora: a.hora, aprox: a.aprox, texto: a.texto }))
+    : e.fecha === fecha
+      ? [{ hora: e.hora, aprox: e.aprox, texto: e.titulo }]
+      : [];
+  if (delDia.length) return delDia;
+  // Entre lo último con fecha y la vuelta sigues fuera: lo que está «después» (el training camp) y, el día de la vuelta, la vuelta.
+  if (fecha <= ultimoConFecha(e) || fecha > hastaEvento(e)) return [];
+  if (e.hasta && fecha === e.hasta) return [{ hora: '', aprox: false, texto: 'Vuelta a casa' }];
+  const despues = agenda.filter((a) => !a.fecha).map((a) => ({ hora: a.hora, aprox: a.aprox, texto: a.texto }));
+  return despues.length ? despues : [{ hora: '', aprox: false, texto: e.titulo }];
+}
+
+/** Lo que hay un día concreto: judo (clases, entrenos y competiciones) y tareas con esa fecha. */
 export function eventosDelDia(vista, fecha) {
   const dia = diaSemana(fecha);
-  const clases = vista.judo.clases
-    .filter((c) => indiceDia(c.dia) === dia)
-    .map((c) => ({ tipo: 'clase', seccion: 'judo', hora: c.hora, titulo: c.grupo || 'Clase de judo', sub: c.lugar, hecho: false }))
-    .sort((a, b) => a.hora.localeCompare(b.hora));
+  const judo = vista.judo;
+  const competicion = [];
+  for (const e of judo.eventos || []) {
+    for (const a of agendaDelDia(e, fecha)) {
+      competicion.push({ tipo: 'competicion', seccion: 'judo', hora: a.hora, titulo: a.texto, sub: e.lugar || e.titulo, hecho: false, id: e.id });
+    }
+  }
+  // Los días de competición (pesaje, viaje, competición) no se enseñan tus entrenos de la semana tipo.
+  const clases = judoDelDiaSemana(judo, dia)
+    .filter((x) => x.tipo === 'clase' || !competicion.length)
+    .map((x) => ({ tipo: x.tipo, seccion: 'judo', hora: x.hora, titulo: x.titulo, sub: x.lugar, hecho: false }));
+  const deJudo = [...competicion, ...clases].sort(porHora);
   const tareas = [];
   for (const s of SECCIONES_TAREAS) {
     for (const t of vista[s].tareas) {
@@ -539,7 +686,7 @@ export function eventosDelDia(vista, fecha) {
     }
   }
   tareas.sort((a, b) => Number(a.hecho) - Number(b.hecho) || a.titulo.localeCompare(b.titulo, 'es'));
-  return [...clases, ...tareas];
+  return [...deJudo, ...tareas];
 }
 
 export function resumenGastos(g) {

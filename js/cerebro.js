@@ -16,6 +16,9 @@ import {
   diaSemana,
   indiceDia,
   eventosDelDia,
+  semanaJudo,
+  eventosVigentes,
+  esViaje,
   resumenHoy,
   resumenSeccion,
   ocultasEnProximas,
@@ -271,8 +274,17 @@ function itemTarea(t, hoy, conFecha = true) {
 }
 
 function itemClase(c) {
-  return { titulo: `${c.hora ? `${c.hora} · ` : ''}${c.grupo || 'Clase de judo'}`, seccion: 'judo', detalle: c.lugar || 'Clase de judo', hecho: false, clase: true };
+  return { titulo: `${c.hora ? `${c.hora} · ` : ''}${c.grupo || 'Clase de judo'}`, seccion: 'judo', detalle: [c.edades, c.lugar].filter(Boolean).join(' · ') || 'Clase de judo', hecho: false, clase: true };
 }
+
+const NOMBRE_JUDO = { clase: 'Das clase', entreno: 'Entreno', competicion: 'Competición' };
+
+/** Una cosa de judo del calendario (clase, entreno o competición) como elemento de lista. */
+function itemJudo(e, detalle = '') {
+  return { titulo: `${e.hora ? `${e.hora} · ` : ''}${e.titulo}`, seccion: 'judo', detalle: detalle || e.sub || NOMBRE_JUDO[e.tipo] || 'Judo', hecho: false, clase: true };
+}
+
+const horario = (x) => (x.hora ? `${x.hora}${x.hasta ? `–${x.hasta}` : ''}${x.aprox ? ' aprox.' : ''}` : '');
 
 const PESO = { alta: 0, media: 1, baja: 2 };
 function ordenTareas(a, b) {
@@ -295,11 +307,28 @@ function clasesDelDia(vista, fecha) {
   return vista.judo.clases.filter((c) => indiceDia(c.dia) === diaSemana(fecha)).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
 }
 
+/** Tus entrenos de ese día (los días de competición no se cuentan) y lo de competición. */
+function judoDelDia(vista, fecha) {
+  const del = eventosDelDia(vista, fecha);
+  return { entrenos: del.filter((e) => e.tipo === 'entreno'), competicion: del.filter((e) => e.tipo === 'competicion') };
+}
+
 function horaActual(ahora) {
   return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
 }
 
-/** La próxima clase de judo a partir de ahora. */
+/** El próximo entreno a partir de ahora. */
+function proximoEntreno(vista, hoy, ahora) {
+  const hora = horaActual(ahora);
+  for (let i = 0; i < 8; i += 1) {
+    const fecha = sumarDias(hoy, i);
+    const entrenos = judoDelDia(vista, fecha).entrenos.filter((e) => i > 0 || !e.hora || e.hora >= hora);
+    if (entrenos.length) return { fecha, entreno: entrenos[0] };
+  }
+  return null;
+}
+
+/** La próxima clase de judo (de las que das) a partir de ahora. */
 function proximaClase(vista, hoy, ahora) {
   const hora = horaActual(ahora);
   for (let i = 0; i < 8; i += 1) {
@@ -313,10 +342,13 @@ function proximaClase(vista, hoy, ahora) {
 function frasePendientes(vista, hoy) {
   const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
   const clases = clasesDelDia(vista, hoy);
+  const { entrenos, competicion } = judoDelDia(vista, hoy);
   const partes = [];
   if (deHoy.length) partes.push(plural(deHoy.length, 'cosa para hoy', 'cosas para hoy'));
   if (atrasadas.length) partes.push(plural(atrasadas.length, 'atrasada', 'atrasadas'));
+  if (competicion.length) partes.push(lista(competicion.map((e) => `«${e.titulo}»${e.hora ? ` a las ${e.hora}` : ''}`)));
   if (clases.length) partes.push(`clase de judo a las ${lista(clases.map((c) => c.hora || '—'))}`);
+  if (entrenos.length) partes.push(`entreno a las ${lista(entrenos.map((e) => e.hora || '—'))}`);
   if (!partes.length) return 'Hoy no tienes nada pendiente.';
   return `Tienes ${lista(partes)}.`;
 }
@@ -363,10 +395,17 @@ function delDia(vista, fecha, hoy) {
   if (diasHasta(fecha, hoy) === 0) {
     const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
     const clases = clasesDelDia(vista, hoy);
-    if (!atrasadas.length && !deHoy.length && !clases.length) {
+    const { entrenos, competicion } = judoDelDia(vista, hoy);
+    if (!atrasadas.length && !deHoy.length && !clases.length && !entrenos.length && !competicion.length) {
       return respuesta([T('Hoy no tienes nada pendiente. ¡Buen momento para adelantar algo!')], 'contento');
     }
-    const items = [...atrasadas.map((t) => itemTarea(t, hoy)), ...deHoy.map((t) => itemTarea(t, hoy)), ...clases.map(itemClase)];
+    const items = [
+      ...atrasadas.map((t) => itemTarea(t, hoy)),
+      ...deHoy.map((t) => itemTarea(t, hoy)),
+      ...competicion.map((e) => itemJudo(e)),
+      ...clases.map(itemClase),
+      ...entrenos.map((e) => itemJudo(e)),
+    ];
     const animo = atrasadas.length + deHoy.length > 3 ? 'Hay bastante, pero paso a paso se saca todo.' : '¡Vamos a por ello!';
     return respuesta([T(`${frasePendientes(vista, hoy)} ${animo}`), L(items)]);
   }
@@ -375,13 +414,17 @@ function delDia(vista, fecha, hoy) {
   }
   const tareas = pendientes.filter((e) => e.tipo === 'tarea');
   const clases = pendientes.filter((e) => e.tipo === 'clase');
+  const entrenos = pendientes.filter((e) => e.tipo === 'entreno');
+  const competicion = pendientes.filter((e) => e.tipo === 'competicion');
   const partes = [];
+  if (competicion.length) partes.push(lista(competicion.map((e) => `«${e.titulo}»`)));
   if (tareas.length) partes.push(plural(tareas.length, 'tarea', 'tareas'));
   if (clases.length) partes.push(plural(clases.length, 'clase de judo', 'clases de judo'));
+  if (entrenos.length) partes.push(plural(entrenos.length, 'entreno', 'entrenos'));
   const items = pendientes.map((e) =>
-    e.tipo === 'clase'
-      ? { titulo: `${e.hora ? `${e.hora} · ` : ''}${e.titulo}`, seccion: 'judo', detalle: e.sub || 'Clase de judo', hecho: false, clase: true }
-      : itemTarea({ ...todasLasTareas(vista).find((t) => t.id === e.id), seccion: e.seccion }, hoy, false),
+    e.tipo === 'tarea'
+      ? itemTarea({ ...todasLasTareas(vista).find((t) => t.id === e.id), seccion: e.seccion }, hoy, false)
+      : itemJudo(e),
   );
   return respuesta([T(`${capital(cuando)} tienes ${lista(partes)}:`), L(items)]);
 }
@@ -389,23 +432,32 @@ function delDia(vista, fecha, hoy) {
 function delRango(vista, r, hoy) {
   const items = [];
   let tareas = 0;
+  let entrenos = 0;
+  let competicion = 0;
   for (let f = r.desde; f <= r.hasta; f = sumarDias(f, 1)) {
     for (const e of eventosDelDia(vista, f)) {
       if (e.hecho) continue;
       const cuando = capital(fechaRelativa(f, hoy));
-      if (e.tipo === 'clase') items.push({ titulo: `${e.titulo}`, seccion: 'judo', detalle: `${cuando}${e.hora ? ` a las ${e.hora}` : ''}`, hecho: false, clase: true });
-      else {
+      // Los entrenos de la semana tipo solo se cuentan, para no llenar la lista.
+      if (e.tipo === 'entreno') entrenos += 1;
+      else if (e.tipo !== 'tarea') {
+        if (e.tipo === 'competicion') competicion += 1;
+        items.push({ titulo: `${e.titulo}`, seccion: 'judo', detalle: `${cuando}${e.hora ? ` a las ${e.hora}` : ''}`, hecho: false, clase: true });
+      } else {
         tareas += 1;
         const t = todasLasTareas(vista).find((x) => x.id === e.id);
         items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando} · ${t.asignatura || NOMBRES[e.seccion]}` });
       }
     }
   }
-  if (!items.length) return respuesta([T(`Para ${r.nombre} no tienes nada apuntado. ¡Tranquilidad total!`)], 'contento');
-  const clases = items.length - tareas;
+  if (!items.length && !entrenos) return respuesta([T(`Para ${r.nombre} no tienes nada apuntado. ¡Tranquilidad total!`)], 'contento');
+  const clases = items.length - tareas - competicion;
   const partes = [];
+  if (competicion) partes.push(plural(competicion, 'cosa de competición', 'cosas de competición'));
   if (tareas) partes.push(plural(tareas, 'tarea pendiente', 'tareas pendientes'));
   if (clases) partes.push(plural(clases, 'clase de judo', 'clases de judo'));
+  if (entrenos) partes.push(plural(entrenos, 'entreno', 'entrenos'));
+  if (!items.length) return respuesta([T(`Para ${r.nombre} tienes ${lista(partes)}.`)]);
   return respuesta([T(`Para ${r.nombre} tienes ${lista(partes)}:`), L(items.slice(0, 12))]);
 }
 
@@ -454,20 +506,65 @@ function deSeccion(vista, s, hoy) {
   return respuesta([T(`En ${NOMBRES[s]} tienes ${plural(pendientes.length, 'cosa pendiente', 'cosas pendientes')}${mas}:`), L(pendientes.slice(0, 10).map((t) => itemTarea(t, hoy)))]);
 }
 
+/** «Competición en Torrelavega, el 19 de diciembre (Torrelavega, Cantabria), empieza sobre las 09:00.» */
+function fraseEvento(e, hoy) {
+  const d = diasHasta(e.fecha, hoy);
+  const cuando = d >= 0 ? fechaRelativa(e.fecha, hoy) : `desde ${fechaRelativa(e.fecha, hoy)}`;
+  const hora = e.hora && d >= 0 ? `, empieza ${e.aprox ? 'sobre las' : 'a las'} ${e.hora}` : '';
+  return `${d >= 0 ? 'Tu próxima cita' : 'Estás en'}: ${e.titulo}, ${cuando}${e.lugar ? ` (${e.lugar})` : ''}${hora}.`;
+}
+
 function horarioJudo(vista, hoy, ahora) {
-  const clases = [...vista.judo.clases].sort((a, b) => {
-    const ia = indiceDia(a.dia);
-    const ib = indiceDia(b.dia);
-    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (a.hora || '').localeCompare(b.hora || '');
-  });
-  if (!clases.length) return respuesta([T('Todavía no tienes clases de judo en el horario. La IA puede añadirlas en los datos.')], 'dudando');
-  const prox = proximaClase(vista, hoy, ahora);
+  const judo = vista.judo;
+  const semana = semanaJudo(judo);
+  const eventos = eventosVigentes(judo, hoy);
+  if (!semana.length && !eventos.length) {
+    return respuesta([T('Todavía no tienes tu horario de judo. La IA puede añadirlo en los datos.')], 'dudando');
+  }
   const bloques = [];
+  for (const e of eventos.slice(0, 2)) {
+    bloques.push(T(fraseEvento(e, hoy)));
+    const puntos = e.agenda.length ? e.agenda : [{ fecha: e.fecha, hora: e.hora, aprox: e.aprox, texto: e.titulo }];
+    const agenda = puntos.map((a) => ({
+      titulo: `${a.fecha ? capital(fechaRelativa(a.fecha, hoy)) : 'Después'} · ${a.texto}`,
+      seccion: 'judo',
+      detalle: a.hora ? horario(a) : e.lugar || 'Competición',
+      hecho: false,
+      clase: true,
+    }));
+    if (esViaje(e)) {
+      agenda.push({ titulo: `Vuelta · ${e.hasta ? capital(fechaRelativa(e.hasta, hoy)) : 'sin confirmar'}`, seccion: 'judo', detalle: e.lugar || 'Competición', hecho: false, clase: true });
+    }
+    bloques.push(L(agenda));
+  }
+  const prox = proximaClase(vista, hoy, ahora);
   if (prox) {
     const c = prox.clase;
-    bloques.push(T(`Tu próxima clase es ${fechaRelativa(prox.fecha, hoy)}${c.hora ? ` a las ${c.hora}` : ''}: ${c.grupo || 'judo'}${c.lugar ? `, en ${c.lugar}` : ''}. ¡A darlo todo en el tatami!`));
+    bloques.push(T(`Tu próxima clase como profe es ${fechaRelativa(prox.fecha, hoy)}${c.hora ? ` a las ${c.hora}` : ''}: ${c.grupo || 'judo'}${c.edades ? ` (${c.edades})` : ''}${c.lugar ? `, en ${c.lugar}` : ''}.`));
   }
-  bloques.push(L(clases.map((c) => ({ titulo: `${capital(c.dia)}${c.hora ? ` · ${c.hora}` : ''}`, seccion: 'judo', detalle: [c.grupo, c.lugar].filter(Boolean).join(' · '), hecho: false, clase: true }))));
+  const ent = proximoEntreno(vista, hoy, ahora);
+  if (ent) {
+    const e = ent.entreno;
+    const titulo = e.titulo.charAt(0).toLowerCase() + e.titulo.slice(1);
+    const lugar = e.sub && !normalizar(e.titulo).includes(normalizar(e.sub)) ? `, en ${e.sub}` : '';
+    bloques.push(T(`Tu próximo entreno es ${fechaRelativa(ent.fecha, hoy)}${e.hora ? ` a las ${e.hora}` : ''}: ${titulo}${lugar}. ¡A darlo todo en el tatami!`));
+  }
+  if (semana.length) {
+    bloques.push(T(`Tu semana${judo.club ? ` (club ${judo.club})` : ''}:`));
+    bloques.push(
+      L(
+        semana.flatMap(({ dia, items }) =>
+          items.map((x) => ({
+            titulo: `${capital(DIAS[dia])}${x.hora ? ` · ${horario(x)}` : ''}`,
+            seccion: 'judo',
+            detalle: x.tipo === 'clase' ? `Das clase: ${[x.titulo, x.edades, x.lugar].filter(Boolean).join(' · ')}` : [x.titulo, x.lugar].filter(Boolean).join(' · '),
+            hecho: false,
+            clase: true,
+          })),
+        ),
+      ),
+    );
+  }
   return respuesta(bloques);
 }
 
@@ -725,7 +822,7 @@ const RE = {
   gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?)\b/,
   progreso: /\b(?:como\s+voy|que\s+tal\s+voy|resumen|progreso|estado|cuanto\s+llevo|balance|cuant[ao]s?\s+(?:tareas\s+|cosas\s+)?(?:he\s+(?:hecho|terminado|acabado)|llevo\s+hech[ao]s))\b/,
   consejo: /\b(?:consejo|que\s+hago|por\s+donde\s+empiezo|que\s+me\s+recomiendas|prioridad(?:es)?|motivame|animo|que\s+deberia)\b/,
-  clases: /\b(?:clases|horario|entreno|entrenar|tatami|dar\s+clase|proxima\s+clase|clase\s+de\s+judo)\b/,
+  clases: /\b(?:clases|horario|entrenos?|entrenamientos?|entrenar|tatami|dar\s+clase|proxima\s+clase|clase\s+de\s+judo|competicion(?:es)?|competir|torneos?|campeonatos?|pesaje|training\s+camp)\b/,
   judo: /\bjudo\b/,
   instituto: /\b(?:instituto|insti|cole)\b/,
   personal: /\bpersonal(?:es)?\b/,
@@ -735,7 +832,7 @@ const RE = {
 };
 
 // Palabras de "tema" que no sirven para reconocer una tarea concreta.
-const TEMAS = /\b(?:judo|clases?|instituto|insti|personal|gastos?|hoy|manana|semana|proxima|proximo|siguiente)\b/g;
+const TEMAS = /\b(?:judo|clases?|entren\w*|competicion(?:es)?|competir|pesaje|torneos?|campeonatos?|tatami|horario|instituto|insti|personal|gastos?|hoy|manana|semana|proxima|proximo|siguiente)\b/g;
 
 /**
  * Entiende lo que le escribes a Asta.

@@ -24,6 +24,7 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 8. En `mensaje_del_dia` escribe 1 o 2 frases con lo más importante de hoy.
 9. No incluyas el campo `"ejemplo"`.
 10. Si algo se repite cada día (un recordatorio diario), pon una tarea por día con **exactamente el mismo título y las mismas notas**: Asta lo detecta como serie y enseña solo la del día. Al revés, tareas distintas deben tener títulos distintos (mejor «Examen de Inglés» que solo «Examen»).
+11. En judo, **no inventes fechas ni horas**. Si una hora es aproximada, pon `"aprox": true`. Si la fecha de vuelta de una competición no está confirmada, deja `"hasta": ""` y pon lo que vaya después en la `agenda` sin `fecha`. De las clases que doy, solo el grupo y las edades del grupo: nunca nombres ni datos de los alumnos.
 
 ## Cómo calcular los gastos
 
@@ -65,8 +66,30 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
     ]
   },
   "judo": {
+    "club": "Ibaraki",
     "clases": [
-      { "dia": "lunes", "hora": "17:30", "grupo": "Infantil", "lugar": "Polideportivo" }
+      { "dia": "lunes", "hora": "16:30", "hasta": "18:00", "grupo": "Fuenlabrada", "lugar": "Instituto", "direccion": "Calle de Ejemplo 1, Fuenlabrada", "edades": "13 a 15 años aprox." }
+    ],
+    "entrenamientos": [
+      { "dia": "lunes", "hora": "20:00", "hasta": "21:30", "aprox": true, "titulo": "Clase de judo", "lugar": "", "notas": "" }
+    ],
+    "eventos": [
+      {
+        "id": "jud-comp-001",
+        "tipo": "competicion",
+        "titulo": "Competición en Torrelavega",
+        "lugar": "Torrelavega, Cantabria",
+        "fecha": "2026-12-19",
+        "hora": "09:00",
+        "aprox": true,
+        "hasta": "",
+        "notas": "",
+        "agenda": [
+          { "fecha": "2026-12-18", "hora": "", "texto": "Pesaje y viaje" },
+          { "fecha": "2026-12-19", "hora": "09:00", "aprox": true, "texto": "Competición" },
+          { "fecha": "", "hora": "", "texto": "Training camp unos días" }
+        ]
+      }
     ],
     "tareas": [
       { "id": "jud-001", "titulo": "Preparar la clase del viernes", "fecha": "2026-12-12", "prioridad": "alta", "hecho": false, "notas": "" }
@@ -95,6 +118,9 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 | `mensaje_del_dia` | Frase que aparece en la portada. |
 | `instituto.tareas[]` | `id`, `titulo`, `asignatura`, `tipo`, `fecha`, `prioridad`, `hecho`, `notas`. |
 | `personal.tareas[]` | `id`, `titulo`, `fecha`, `prioridad`, `hecho`, `notas`. |
-| `judo.clases[]` | `dia` (lunes…domingo), `hora` (HH:MM), `grupo`, `lugar`. |
+| `judo.club` | Nombre del club donde entreno. |
+| `judo.clases[]` | Las clases que doy: `dia` (lunes…domingo, una entrada por día), `hora` y `hasta` (HH:MM), `grupo`, `lugar`, `direccion` y `edades` (solo la edad del grupo, sin datos de alumnos). |
+| `judo.entrenamientos[]` | Mi semana tipo: `dia`, `hora`, `hasta` (puede ir vacío), `aprox` (`true` si la hora es aproximada), `titulo`, `lugar`, `notas`. |
+| `judo.eventos[]` | Competiciones con fecha: `id`, `tipo` (`"competicion"`), `titulo`, `lugar`, `fecha`, `hora`, `aprox`, `hasta` (fecha de vuelta; `""` si no está confirmada), `notas` y `agenda[]` (`fecha`, `hora`, `aprox`, `texto`; sin `fecha` = después, sin día fijo). |
 | `judo.tareas[]` | Igual que las de personal. |
 | `gastos` | `mes` (AAAA-MM), `ingresos`, `objetivo_ahorro`, `categorias[]`, `recortes[]`, `resumen` y, si quieres, `ahorro_previsto`. |

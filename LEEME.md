@@ -4,7 +4,7 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 
 - **Instituto**: deberes, exámenes y trabajos.
 - **Personal**: tus cosas pendientes.
-- **Judo**: tu horario de clases y tus tareas de profe.
+- **Judo**: tu semana tipo de entrenos (club Ibaraki), las clases que das (con sitio, dirección y edades del grupo), las competiciones destacadas con su cuenta atrás y tus tareas de profe.
 - **Gastos**: presupuesto del mes, objetivo de ahorro y cuánto recortar.
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
@@ -18,7 +18,7 @@ En el ordenador, pulsa **Habla con Asta** en la barra lateral (encima de "Copiar
 Asta funciona dentro de la web, gratis y sin internet, y solo usa tus datos (no los envía a ningún sitio). Le puedes decir cosas como:
 
 - «¿Qué tengo hoy?», «¿y el viernes?», «¿qué tengo esta semana?»
-- «¿Cuándo es mi próximo examen?», «¿cuándo tengo judo?», «¿cómo voy de gastos?», «¿por dónde empiezo?»
+- «¿Cuándo es mi próximo examen?», «¿cuándo tengo judo?», «¿cuándo es la competición?», «¿cómo voy de gastos?», «¿por dónde empiezo?»
 - «Apunta estudiar historia para el jueves» (añade la tarea en su apartado)
 - «Ya he hecho lo del dentista» (la marca como hecha; siempre puedes deshacerlo)
 
