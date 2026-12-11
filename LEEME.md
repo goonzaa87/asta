@@ -86,7 +86,7 @@ La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita
 | `fondos/`, `imagenes/` | Fondos desenfocados (móvil y ordenador) y las fotos de Asta. |
 | `fuentes/` | Letra Inter (la más parecida a la de Apple) para Windows y Android. En iPhone y Mac se usa la del sistema. |
 | `datos.json` | Datos de ejemplo. |
-| `manifest.webmanifest`, `sw.js`, `iconos/` | Para que se pueda instalar y funcione sin conexión. |
+| `manifest.webmanifest`, `sw.js`, `iconos/` | Para que se pueda instalar y funcione sin conexión. El icono de la app es `iconos/asta-icono-climate-crisis.png` (original de 1024 × 1024); los demás tamaños y `favicon.ico` salen de él. |
 | `INSTRUCCIONES_IA.md` | Lo que tienes que pasarle a la IA. |
 | `herramientas/servidor.ps1` | Servidor para probar la web en el ordenador. |
 

@@ -1,7 +1,7 @@
 // Service worker de Asta.
 // Siempre intenta la red primero (para tener lo último) y, si no hay conexión,
 // usa la copia guardada. Si cambias archivos, sube el número de CACHE.
-const CACHE = 'asta-v5';
+const CACHE = 'asta-v6';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -24,10 +24,12 @@ const ARCHIVOS = [
   'fondos/ordenador.jpg',
   'imagenes/asta.jpg',
   'imagenes/asta-cara.jpg',
-  'iconos/icono-192.png',
-  'iconos/icono-512.png',
-  'iconos/icono-maskable-512.png',
-  'iconos/apple-touch-icon.png',
+  'iconos/asta-32.png',
+  'iconos/asta-192.png',
+  'iconos/asta-512.png',
+  'iconos/asta-maskable-192.png',
+  'iconos/asta-maskable-512.png',
+  'iconos/asta-apple-touch-180.png',
 ];
 
 self.addEventListener('install', (evento) => {
