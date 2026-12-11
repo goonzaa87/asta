@@ -17,6 +17,8 @@ import {
   indiceDia,
   eventosDelDia,
   resumenHoy,
+  resumenSeccion,
+  ocultasEnProximas,
   resumenGastos,
   redondear,
 } from './datos.js';
@@ -442,9 +444,14 @@ function deTipo(vista, tipo, texto, hoy) {
 }
 
 function deSeccion(vista, s, hoy) {
-  const pendientes = vista[s].tareas.filter((t) => !t.hecho).map((t) => ({ ...t, seccion: s })).sort(ordenTareas);
-  if (!pendientes.length) return respuesta([T(`En ${NOMBRES[s]} lo tienes todo hecho. ¡Crack!`)], 'contento');
-  return respuesta([T(`En ${NOMBRES[s]} tienes ${plural(pendientes.length, 'cosa pendiente', 'cosas pendientes')}:`), L(pendientes.slice(0, 10).map((t) => itemTarea(t, hoy)))]);
+  // Como en la web: las repeticiones futuras de una tarea diaria no cuentan hasta su día.
+  const ocultas = ocultasEnProximas(vista[s].tareas, hoy);
+  const pendientes = vista[s].tareas.filter((t) => !t.hecho && !ocultas.has(t.id)).map((t) => ({ ...t, seccion: s })).sort(ordenTareas);
+  const mas = ocultas.size ? `, sin contar ${plural(ocultas.size, 'repetición diaria', 'repeticiones diarias')} de los próximos días` : '';
+  if (!pendientes.length) {
+    return respuesta([T(ocultas.size ? `En ${NOMBRES[s]} lo tienes todo hecho por hoy${mas}.` : `En ${NOMBRES[s]} lo tienes todo hecho. ¡Crack!`)], 'contento');
+  }
+  return respuesta([T(`En ${NOMBRES[s]} tienes ${plural(pendientes.length, 'cosa pendiente', 'cosas pendientes')}${mas}:`), L(pendientes.slice(0, 10).map((t) => itemTarea(t, hoy)))]);
 }
 
 function horarioJudo(vista, hoy, ahora) {
@@ -484,7 +491,7 @@ function gastos(vista) {
 
 function progreso(vista, hoy) {
   const r = resumenHoy(vista, hoy);
-  const porSeccion = SECCIONES_TAREAS.map((s) => `${NOMBRES[s]}: ${vista[s].tareas.filter((t) => !t.hecho).length}`);
+  const porSeccion = SECCIONES_TAREAS.map((s) => `${NOMBRES[s]}: ${resumenSeccion(vista[s].tareas, hoy).pendientes}`);
   const bloques = [];
   if (r.total) bloques.push(T(`Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy${r.pct >= 80 ? '. ¡Vas como un tiro!' : r.pct >= 50 ? '. ¡Buen ritmo!' : '. ¡Ánimo, que se puede!'}`));
   else bloques.push(T('No había nada con fecha hasta hoy, así que vas al día.'));

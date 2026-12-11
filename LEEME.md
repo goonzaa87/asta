@@ -9,7 +9,7 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
 
-Si una tarea se repite varios días seguidos con el mismo título (por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas pasa a «Atrasadas». No se borra nada: todas siguen en los datos y en el calendario de la portada.
+Si la misma tarea se repite varios días seguidos (mismo título y mismas notas; por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas pasa a «Atrasadas». Las repeticiones que faltan quedan en un apartado plegado, «Repeticiones de los próximos días», por si quieres marcarlas o borrarlas antes. No se borra nada. Los exámenes y los trabajos nunca se agrupan, y en Instituto tienen que coincidir también la asignatura y el tipo.
 
 ## Asta, el asistente
 

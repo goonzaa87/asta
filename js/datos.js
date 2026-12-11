@@ -384,18 +384,24 @@ function ordenTareas(a, b) {
 /* Series diarias: la misma tarea repetida en días seguidos (p. ej. «Ponte las férulas» cada
    noche). Los datos no cambian: solo se decide qué se enseña en «Próximos días». */
 
-const claveTitulo = (titulo) => sinTildes(String(titulo)).toLowerCase().replace(/\s+/g, ' ').trim();
+const normal = (v) => sinTildes(String(v ?? '')).toLowerCase().replace(/\s+/g, ' ').trim();
+
+/* Dos tareas son «la misma» si coinciden título, asignatura, tipo y notas (sin contar
+   mayúsculas, tildes ni espacios de más). Así no se juntan, por ejemplo, tres «Examen» de
+   asignaturas distintas. Los exámenes y los trabajos nunca forman serie. */
+const NUNCA_EN_SERIE = new Set(['examen', 'trabajo']);
+const claveSerie = (t) => [t.titulo, t.asignatura, t.tipo, t.notas].map(normal).join('|');
 
 /**
- * Tareas de un apartado que forman parte de una serie diaria: mismo título (sin contar
- * mayúsculas, tildes ni espacios de más) en dos o más días seguidos. Cuentan también las ya
- * hechas. Devuelve un Map id → { desde, hasta } con el primer y el último día de su serie.
+ * Tareas de un apartado que forman parte de una serie diaria: la misma tarea en dos o más
+ * días seguidos. Cuentan también las ya hechas. Devuelve un Map id → { desde, hasta } con el
+ * primer y el último día de su serie.
  */
 export function seriesDiarias(tareas) {
   const porTitulo = new Map();
   for (const t of tareas) {
-    if (!t.fecha) continue;
-    const k = claveTitulo(t.titulo);
+    if (!t.fecha || NUNCA_EN_SERIE.has(normal(t.tipo))) continue;
+    const k = claveSerie(t);
     if (!porTitulo.has(k)) porTitulo.set(k, []);
     porTitulo.get(k).push(t);
   }
@@ -429,15 +435,16 @@ export function ocultasEnProximas(tareas, hoy = hoyISO(), series = seriesDiarias
   const futuras = tareas.filter((t) => !t.hecho && series.has(t.id) && diasHasta(t.fecha, hoy) > 0).sort(ordenTareas);
   for (const t of futuras) {
     const { desde } = series.get(t.id);
-    const k = `${claveTitulo(t.titulo)}|${desde}`;
+    const k = `${claveSerie(t)}|${desde}`;
     if (diasHasta(desde, hoy) <= 0 || primeras.has(k)) ocultas.add(t.id);
     else primeras.add(k);
   }
   return ocultas;
 }
 
+/** Grupos de un apartado. «repeticiones» son las repeticiones futuras que no van en «Próximos días». */
 export function agruparTareas(tareas, hoy = hoyISO()) {
-  const g = { atrasadas: [], hoy: [], proximas: [], sinFecha: [], hechas: [] };
+  const g = { atrasadas: [], hoy: [], proximas: [], repeticiones: [], sinFecha: [], hechas: [] };
   const ocultas = ocultasEnProximas(tareas, hoy);
   for (const t of tareas) {
     if (t.hecho) g.hechas.push(t);
@@ -446,7 +453,8 @@ export function agruparTareas(tareas, hoy = hoyISO()) {
       const d = diasHasta(t.fecha, hoy);
       if (d < 0) g.atrasadas.push(t);
       else if (d === 0) g.hoy.push(t);
-      else if (!ocultas.has(t.id)) g.proximas.push(t);
+      else if (ocultas.has(t.id)) g.repeticiones.push(t);
+      else g.proximas.push(t);
     }
   }
   for (const lista of Object.values(g)) lista.sort(ordenTareas);

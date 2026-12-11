@@ -23,7 +23,7 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 7. `prioridad` solo puede ser `"alta"`, `"media"` o `"baja"`. En instituto, `tipo` es `"deberes"`, `"examen"` o `"trabajo"`.
 8. En `mensaje_del_dia` escribe 1 o 2 frases con lo más importante de hoy.
 9. No incluyas el campo `"ejemplo"`.
-10. Si algo se repite cada día (un recordatorio diario), pon una tarea por día con **exactamente el mismo título**: Asta lo detecta como serie y enseña solo la del día.
+10. Si algo se repite cada día (un recordatorio diario), pon una tarea por día con **exactamente el mismo título y las mismas notas**: Asta lo detecta como serie y enseña solo la del día. Al revés, tareas distintas deben tener títulos distintos (mejor «Examen de Inglés» que solo «Examen»).
 
 ## Cómo calcular los gastos
 

@@ -59,9 +59,9 @@ function fechaCorta(fecha) {
 
 const diaMes = (fecha) => fechaLocal(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
-/** Aviso de serie diaria en una tarea pendiente: «Cada día hasta el 15 dic». */
+/** Aviso de serie diaria en la tarea de hoy (o en el primer día de una que aún no ha empezado). */
 function textoSerie(t, serie, hoy) {
-  if (!serie || t.hecho || t.fecha >= serie.hasta) return '';
+  if (!serie || t.hecho || t.fecha >= serie.hasta || diasHasta(t.fecha, hoy) < 0) return '';
   if (diasHasta(serie.desde, hoy) > 0) return `Cada día del ${diaMes(serie.desde)} al ${diaMes(serie.hasta)}`;
   return `Cada día hasta el ${diaMes(serie.hasta)}`;
 }
@@ -534,7 +534,17 @@ export function vistaSeccion(est, s, ui) {
     </section>`;
   }
   if (!hayPendientes) {
-    html += `<section class="panel cristal aparece" style="--i:${i++}"><p class="vacio">${g.hechas.length ? '¡Todo hecho!' : 'No hay tareas todavía.'}</p></section>`;
+    const vacio = g.repeticiones.length ? '¡Todo hecho por hoy!' : g.hechas.length ? '¡Todo hecho!' : 'No hay tareas todavía.';
+    html += `<section class="panel cristal aparece" style="--i:${i++}"><p class="vacio">${vacio}</p></section>`;
+  }
+  // Las repeticiones futuras de las series diarias, plegadas: no llenan «Próximos días»,
+  // pero se pueden marcar o borrar si hace falta (por ejemplo, si el tratamiento acaba antes).
+  if (g.repeticiones.length) {
+    const abierto = ui.abiertos[`repeticiones-${s}`] ? ' open' : '';
+    html += `<details class="panel cristal plegable grupo-repeticiones aparece" style="--i:${i++}" data-plegable="repeticiones-${s}"${abierto}>
+      <summary><span>Repeticiones de los próximos días</span><span class="contador">${g.repeticiones.length}</span>${icono('derecha', 'flecha-plegable')}</summary>
+      ${listaTareas(g.repeticiones, s, hoy)}
+    </details>`;
   }
   if (g.hechas.length) {
     const abierto = ui.abiertos[`hechas-${s}`] ? ' open' : '';
