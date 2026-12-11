@@ -1,0 +1,628 @@
+// Datos de PlanGRV: lectura, validación, cambios locales e importación/exportación.
+// Las funciones "puras" (sin efectos secundarios) se exportan para poder probarlas.
+
+export const SECCIONES_TAREAS = ['instituto', 'personal', 'judo'];
+export const PRIORIDADES = ['alta', 'media', 'baja'];
+const PESO_PRIORIDAD = { alta: 0, media: 1, baja: 2 };
+
+export const CLAVES = {
+  remoto: 'plangrv.remoto',
+  importado: 'plangrv.importado',
+  cambios: 'plangrv.cambios',
+  url: 'plangrv.url',
+};
+export const URL_POR_DEFECTO = 'datos.json';
+
+/* ---------- utilidades ---------- */
+
+const esObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const tieneClave = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+const clonar = (v) => JSON.parse(JSON.stringify(v));
+
+function texto(v) {
+  if (typeof v === 'string') return v;
+  if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+  if (typeof v === 'boolean') return String(v);
+  return '';
+}
+
+function numero(v) {
+  const n = typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export const redondear = (n) => Math.round(n * 100) / 100;
+
+/* ---------- fechas ---------- */
+
+const dos = (n) => String(n).padStart(2, '0');
+
+export function hoyISO(d = new Date()) {
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+}
+
+export function ahoraISO(d = new Date()) {
+  return `${hoyISO(d)}T${dos(d.getHours())}:${dos(d.getMinutes())}:${dos(d.getSeconds())}`;
+}
+
+/** Devuelve "AAAA-MM-DD" si la fecha es real, o "" si no se entiende. */
+export function soloFecha(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(texto(v).trim());
+  if (!m) return '';
+  const a = Number(m[1]);
+  const mes = Number(m[2]);
+  const d = Number(m[3]);
+  const f = new Date(Date.UTC(a, mes - 1, d));
+  const real = f.getUTCFullYear() === a && f.getUTCMonth() === mes - 1 && f.getUTCDate() === d;
+  return real ? `${m[1]}-${m[2]}-${m[3]}` : '';
+}
+
+/** Días que faltan desde hoy hasta la fecha (negativo si ya pasó). */
+export function diasHasta(fecha, hoy = hoyISO()) {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const [ha, hm, hd] = hoy.split('-').map(Number);
+  return Math.round((Date.UTC(a, m - 1, d) - Date.UTC(ha, hm - 1, hd)) / 86400000);
+}
+
+/** Acepta "2026-12-11T07:00:00" (y también con espacio en vez de T). */
+function fechaHoraValida(v) {
+  const s = texto(v).trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d)/, '$1T$2');
+  return /^\d{4}-\d{2}-\d{2}/.test(s) && Number.isFinite(Date.parse(s)) ? s : '';
+}
+
+export function marcaTiempo(datos) {
+  const s = datos && typeof datos.actualizado === 'string' ? datos.actualizado : '';
+  const t = s ? Date.parse(s) : NaN;
+  return Number.isFinite(t) ? t : 0;
+}
+
+/* ---------- validación y normalización ---------- */
+
+export function normalizarTarea(t, s, i, avisos = [], usados = new Set()) {
+  if (!esObjeto(t)) {
+    avisos.push(`En "${s}" hay un elemento que no es una tarea; se ha ignorado.`);
+    return null;
+  }
+  const titulo = texto(t.titulo).trim().slice(0, 300);
+  if (!titulo) {
+    avisos.push(`En "${s}" hay una tarea sin título; se ha ignorado.`);
+    return null;
+  }
+  let id = texto(t.id).trim();
+  if (!id) {
+    id = `${s}-${i + 1}`;
+    avisos.push(`La tarea "${titulo}" no tenía "id"; se le ha puesto "${id}".`);
+  }
+  if (id === '__proto__') id = 'proto';
+  if (usados.has(id)) {
+    let n = 2;
+    while (usados.has(`${id}-${n}`)) n += 1;
+    avisos.push(`El id "${id}" estaba repetido; se ha cambiado por "${id}-${n}".`);
+    id = `${id}-${n}`;
+  }
+  usados.add(id);
+  const fecha = soloFecha(t.fecha);
+  if (texto(t.fecha).trim() && !fecha) {
+    avisos.push(`No entiendo la fecha de "${titulo}" (el formato correcto es 2026-12-11).`);
+  }
+  const tarea = {
+    ...t,
+    id,
+    titulo,
+    fecha,
+    prioridad: PRIORIDADES.includes(t.prioridad) ? t.prioridad : 'media',
+    hecho: t.hecho === true || t.hecho === 'true',
+    notas: texto(t.notas).trim(),
+  };
+  if (s === 'instituto') {
+    tarea.asignatura = texto(t.asignatura).trim();
+    tarea.tipo = texto(t.tipo).trim().toLowerCase();
+  }
+  return tarea;
+}
+
+function normalizarTareas(lista, s, avisos, usados) {
+  if (lista === undefined || lista === null) return [];
+  if (!Array.isArray(lista)) {
+    avisos.push(`En "${s}", "tareas" debería ser una lista [ ... ]; se ha ignorado.`);
+    return [];
+  }
+  const salida = [];
+  lista.forEach((t, i) => {
+    const tarea = normalizarTarea(t, s, i, avisos, usados);
+    if (tarea) salida.push(tarea);
+  });
+  return salida;
+}
+
+function normalizarClases(lista, avisos) {
+  if (lista === undefined || lista === null) return [];
+  if (!Array.isArray(lista)) {
+    avisos.push('En "judo", "clases" debería ser una lista [ ... ]; se ha ignorado.');
+    return [];
+  }
+  return lista
+    .filter(esObjeto)
+    .map((c) => ({
+      ...c,
+      dia: texto(c.dia).trim().toLowerCase(),
+      hora: texto(c.hora).trim(),
+      grupo: texto(c.grupo).trim(),
+      lugar: texto(c.lugar).trim(),
+    }))
+    .filter((c) => c.dia || c.grupo);
+}
+
+function normalizarGastos(g) {
+  const o = esObjeto(g) ? g : {};
+  const r = {
+    ...o,
+    mes: texto(o.mes).trim(),
+    ingresos: numero(o.ingresos),
+    objetivo_ahorro: numero(o.objetivo_ahorro),
+    categorias: (Array.isArray(o.categorias) ? o.categorias : []).filter(esObjeto).map((c) => ({
+      ...c,
+      nombre: texto(c.nombre).trim() || 'Sin nombre',
+      presupuesto: numero(c.presupuesto),
+      gastado: numero(c.gastado),
+    })),
+    recortes: (Array.isArray(o.recortes) ? o.recortes : []).filter(esObjeto).map((x) => ({
+      ...x,
+      categoria: texto(x.categoria).trim(),
+      cantidad: numero(x.cantidad),
+      consejo: texto(x.consejo).trim(),
+    })),
+    resumen: texto(o.resumen).trim(),
+  };
+  const p = o.ahorro_previsto;
+  if (p === undefined || p === null || p === '' || !Number.isFinite(Number(texto(p).replace(',', '.')))) {
+    delete r.ahorro_previsto;
+  } else {
+    r.ahorro_previsto = numero(p);
+  }
+  return r;
+}
+
+/**
+ * Comprueba y ordena unos datos. Devuelve { ok: true, datos, avisos } o { ok: false, error }.
+ * Es tolerante: lo que no entiende lo ignora y lo explica en "avisos".
+ */
+export function validar(obj) {
+  if (!esObjeto(obj)) {
+    return { ok: false, error: 'Los datos tienen que ser un objeto JSON: deben empezar por { y acabar por }.' };
+  }
+  const apartados = ['instituto', 'personal', 'judo', 'gastos'];
+  if (!apartados.some((k) => tieneClave(obj, k))) {
+    return {
+      ok: false,
+      error: 'No encuentro ningún apartado. Tiene que haber al menos uno de estos: "instituto", "personal", "judo" o "gastos".',
+    };
+  }
+  const avisos = [];
+  const usados = new Set();
+  const datos = { ...obj };
+  datos.version = Number(obj.version) || 1;
+  datos.actualizado = fechaHoraValida(obj.actualizado);
+  if (texto(obj.actualizado).trim() && !datos.actualizado) {
+    avisos.push('No entiendo la fecha de "actualizado" (el formato correcto es 2026-12-11T07:00:00).');
+  }
+  datos.mensaje_del_dia = texto(obj.mensaje_del_dia).trim();
+  for (const s of SECCIONES_TAREAS) {
+    if (tieneClave(obj, s) && !esObjeto(obj[s])) {
+      avisos.push(`"${s}" debería ser un objeto { ... }; se ha ignorado.`);
+    }
+    const sec = esObjeto(obj[s]) ? obj[s] : {};
+    datos[s] = { ...sec, tareas: normalizarTareas(sec.tareas, s, avisos, usados) };
+  }
+  datos.judo.clases = normalizarClases(datos.judo.clases, avisos);
+  if (tieneClave(obj, 'gastos') && !esObjeto(obj.gastos)) {
+    avisos.push('"gastos" debería ser un objeto { ... }; se ha ignorado.');
+  }
+  datos.gastos = normalizarGastos(obj.gastos);
+  return { ok: true, datos, avisos };
+}
+
+export function datosVacios() {
+  return validar({ instituto: {} }).datos;
+}
+
+/** Lee el texto pegado (JSON) y lo valida. Admite el bloque ```json ... ``` que ponen algunas IA. */
+export function interpretarTexto(entrada) {
+  let t = typeof entrada === 'string' ? entrada.trim() : '';
+  if (!t) return { ok: false, error: 'No hay nada que importar: pega primero el texto de los datos.' };
+  t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/\s*```$/, '').trim();
+  let obj;
+  try {
+    obj = JSON.parse(t);
+  } catch (e) {
+    const ini = t.indexOf('{');
+    const fin = t.lastIndexOf('}');
+    let recuperado = false;
+    if (ini >= 0 && fin > ini) {
+      try {
+        obj = JSON.parse(t.slice(ini, fin + 1));
+        recuperado = true;
+      } catch {
+        recuperado = false;
+      }
+    }
+    if (!recuperado) {
+      return {
+        ok: false,
+        error: `El texto no es un JSON válido. Comprueba que esté completo (desde la primera { hasta la última }) y que no tenga comentarios. Detalle técnico: ${e.message}`,
+      };
+    }
+  }
+  return validar(obj);
+}
+
+/** Elige qué datos mostrar: los más recientes entre los de la web y los importados. */
+export function elegirBase(remoto, importado) {
+  if (remoto && importado) {
+    if (remoto.ejemplo === true) return { datos: importado, origen: 'importado' };
+    return marcaTiempo(importado) >= marcaTiempo(remoto)
+      ? { datos: importado, origen: 'importado' }
+      : { datos: remoto, origen: 'web' };
+  }
+  if (importado) return { datos: importado, origen: 'importado' };
+  if (remoto) return { datos: remoto, origen: 'web' };
+  return { datos: null, origen: 'ninguno' };
+}
+
+/* ---------- cambios locales (lo que se marca, añade o borra en el móvil) ---------- */
+
+export function cambiosVacios() {
+  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [] };
+}
+
+export function normalizarCambios(c) {
+  const r = cambiosVacios();
+  if (!esObjeto(c)) return r;
+  if (esObjeto(c.hechos)) {
+    for (const [id, v] of Object.entries(c.hechos)) {
+      if (typeof v === 'boolean' && id !== '__proto__') r.hechos[id] = v;
+    }
+  }
+  if (esObjeto(c.anadidas)) {
+    for (const s of SECCIONES_TAREAS) {
+      const lista = Array.isArray(c.anadidas[s]) ? c.anadidas[s] : [];
+      const usados = new Set();
+      r.anadidas[s] = lista.map((t, i) => normalizarTarea(t, s, i, [], usados)).filter(Boolean);
+    }
+  }
+  if (Array.isArray(c.borradas)) {
+    r.borradas = [...new Set(c.borradas.filter((id) => typeof id === 'string'))];
+  }
+  return r;
+}
+
+/** Junta los datos base con los cambios locales. No modifica nada de lo que recibe. */
+export function aplicarCambios(base, cambios) {
+  const v = clonar(base);
+  const borradas = new Set(cambios.borradas);
+  for (const s of SECCIONES_TAREAS) {
+    const ids = new Set(v[s].tareas.map((t) => t.id));
+    const extra = (cambios.anadidas[s] || []).filter((t) => !ids.has(t.id));
+    v[s].tareas = [...v[s].tareas.filter((t) => !borradas.has(t.id)), ...clonar(extra)].map((t) =>
+      tieneClave(cambios.hechos, t.id) ? { ...t, hecho: cambios.hechos[t.id] } : t,
+    );
+  }
+  return v;
+}
+
+/** Quita de los cambios locales lo que ya no hace falta porque los datos base ya lo incluyen. */
+export function limpiarCambios(base, cambios) {
+  const c = clonar(cambios);
+  const enBase = new Map();
+  for (const s of SECCIONES_TAREAS) for (const t of base[s].tareas) enBase.set(t.id, t);
+  for (const s of SECCIONES_TAREAS) c.anadidas[s] = (c.anadidas[s] || []).filter((t) => !enBase.has(t.id));
+  const enAnadidas = new Set(SECCIONES_TAREAS.flatMap((s) => c.anadidas[s].map((t) => t.id)));
+  for (const id of Object.keys(c.hechos)) {
+    const t = enBase.get(id);
+    const sobra = t ? t.hecho === c.hechos[id] : !enAnadidas.has(id);
+    if (sobra) delete c.hechos[id];
+  }
+  c.borradas = c.borradas.filter((id) => enBase.has(id));
+  return c;
+}
+
+/* ---------- cálculos para las pantallas ---------- */
+
+function ordenTareas(a, b) {
+  return (
+    (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99') ||
+    PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad] ||
+    a.titulo.localeCompare(b.titulo, 'es')
+  );
+}
+
+export function agruparTareas(tareas, hoy = hoyISO()) {
+  const g = { atrasadas: [], hoy: [], proximas: [], sinFecha: [], hechas: [] };
+  for (const t of tareas) {
+    if (t.hecho) g.hechas.push(t);
+    else if (!t.fecha) g.sinFecha.push(t);
+    else {
+      const d = diasHasta(t.fecha, hoy);
+      if (d < 0) g.atrasadas.push(t);
+      else if (d === 0) g.hoy.push(t);
+      else g.proximas.push(t);
+    }
+  }
+  for (const lista of Object.values(g)) lista.sort(ordenTareas);
+  return g;
+}
+
+export function resumenSeccion(tareas, hoy = hoyISO()) {
+  const pendientes = tareas.filter((t) => !t.hecho);
+  const conFecha = pendientes.filter((t) => t.fecha).sort(ordenTareas);
+  return {
+    total: tareas.length,
+    pendientes: pendientes.length,
+    atrasadas: conFecha.filter((t) => diasHasta(t.fecha, hoy) < 0).length,
+    paraHoy: conFecha.filter((t) => diasHasta(t.fecha, hoy) === 0).length,
+    proxima: conFecha.find((t) => diasHasta(t.fecha, hoy) >= 0) || null,
+  };
+}
+
+/** Lo atrasado y lo de hoy de los tres apartados de tareas, con el apartado de cada una. */
+export function tareasParaHoy(vista, hoy = hoyISO()) {
+  const lista = [];
+  for (const s of SECCIONES_TAREAS) {
+    for (const t of vista[s].tareas) {
+      if (!t.hecho && t.fecha && diasHasta(t.fecha, hoy) <= 0) lista.push({ ...t, seccion: s });
+    }
+  }
+  return lista.sort(ordenTareas);
+}
+
+export function resumenGastos(g) {
+  const suma = (lista, f) => redondear(lista.reduce((acc, x) => acc + f(x), 0));
+  const presupuesto = suma(g.categorias, (c) => c.presupuesto);
+  const gastado = suma(g.categorias, (c) => c.gastado);
+  const comprometido = suma(g.categorias, (c) => Math.max(c.presupuesto, c.gastado));
+  const calculadoPorIA = typeof g.ahorro_previsto === 'number';
+  const previsto = redondear(calculadoPorIA ? g.ahorro_previsto : g.ingresos - comprometido);
+  const recortes = suma(g.recortes, (r) => r.cantidad);
+  return {
+    hayDatos: g.ingresos !== 0 || g.categorias.length > 0 || g.objetivo_ahorro !== 0,
+    ingresos: g.ingresos,
+    objetivo: g.objetivo_ahorro,
+    presupuesto,
+    gastado,
+    previsto,
+    calculadoPorIA,
+    faltan: redondear(g.objetivo_ahorro - previsto),
+    recortes,
+    conRecortes: redondear(previsto + recortes),
+  };
+}
+
+/* ---------- almacén: estado + guardado en el dispositivo ---------- */
+
+function leer(clave, porDefecto) {
+  try {
+    const t = localStorage.getItem(clave);
+    return t === null ? porDefecto : JSON.parse(t);
+  } catch {
+    return porDefecto;
+  }
+}
+
+function guardar(clave, valor) {
+  try {
+    if (valor === null || valor === undefined) localStorage.removeItem(clave);
+    else localStorage.setItem(clave, JSON.stringify(valor));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function datosGuardados(v) {
+  if (v === null || v === undefined) return null;
+  const r = validar(v);
+  return r.ok ? r.datos : null;
+}
+
+export function crearAlmacen(alCambiar = () => {}) {
+  const imp = leer(CLAVES.importado, null);
+  const impDatos = esObjeto(imp) ? datosGuardados(imp.datos) : null;
+  const est = {
+    remoto: datosGuardados(leer(CLAVES.remoto, null)),
+    importado: impDatos ? { datos: impDatos, cuando: texto(imp.cuando) } : null,
+    cambios: normalizarCambios(leer(CLAVES.cambios, null)),
+    url: texto(leer(CLAVES.url, '')).trim(),
+    base: null,
+    origen: 'ninguno',
+    vista: datosVacios(),
+    carga: 'cargando',
+    errorCarga: '',
+    errorGuardado: false,
+  };
+  let ultimoBorrado = null;
+
+  function persistir() {
+    est.errorGuardado = !guardar(CLAVES.cambios, est.cambios);
+  }
+
+  function recalcular() {
+    const { datos, origen } = elegirBase(est.remoto, est.importado ? est.importado.datos : null);
+    est.base = datos;
+    est.origen = origen;
+    if (datos) {
+      est.cambios = limpiarCambios(datos, est.cambios);
+      persistir();
+    }
+    est.vista = aplicarCambios(datos || datosVacios(), est.cambios);
+    alCambiar();
+  }
+
+  function buscar(id) {
+    for (const s of SECCIONES_TAREAS) {
+      const t = est.vista[s].tareas.find((x) => x.id === id);
+      if (t) return { s, t };
+    }
+    return null;
+  }
+
+  async function descargar() {
+    const url = est.url || URL_POR_DEFECTO;
+    est.carga = 'cargando';
+    try {
+      const sep = url.includes('?') ? '&' : '?';
+      const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`el servidor respondió con el código ${resp.status}`);
+      const r = interpretarTexto(await resp.text());
+      if (!r.ok) throw new Error(r.error);
+      est.remoto = r.datos;
+      guardar(CLAVES.remoto, r.datos);
+      est.carga = 'ok';
+      est.errorCarga = '';
+    } catch (e) {
+      est.carga = 'error';
+      est.errorCarga = e instanceof TypeError ? 'no hay conexión o no se encuentra el archivo' : e.message;
+    }
+    recalcular();
+  }
+
+  function iniciar() {
+    recalcular();
+    return descargar();
+  }
+
+  function alternar(id) {
+    const r = buscar(id);
+    if (!r) return null;
+    est.cambios.hechos[id] = !r.t.hecho;
+    persistir();
+    recalcular();
+    return !r.t.hecho;
+  }
+
+  function anadir(s, campos = {}) {
+    if (!SECCIONES_TAREAS.includes(s)) return { ok: false, error: 'Ese apartado no existe.' };
+    const titulo = texto(campos.titulo).trim();
+    if (!titulo) return { ok: false, error: 'Escribe qué hay que hacer.' };
+    const id = `loc-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const nueva = { id, titulo, fecha: campos.fecha, prioridad: campos.prioridad, hecho: false, notas: campos.notas };
+    if (s === 'instituto') {
+      nueva.asignatura = campos.asignatura;
+      nueva.tipo = campos.tipo;
+    }
+    const tarea = normalizarTarea(nueva, s, 0);
+    est.cambios.anadidas[s].push(tarea);
+    persistir();
+    recalcular();
+    return { ok: true, tarea };
+  }
+
+  function borrar(id) {
+    const r = buscar(id);
+    if (!r) return null;
+    const hecho = tieneClave(est.cambios.hechos, id) ? est.cambios.hechos[id] : undefined;
+    const lista = est.cambios.anadidas[r.s];
+    const pos = lista.findIndex((x) => x.id === id);
+    if (pos >= 0) {
+      ultimoBorrado = { tipo: 'anadida', s: r.s, tarea: lista[pos], pos, hecho };
+      lista.splice(pos, 1);
+    } else {
+      ultimoBorrado = { tipo: 'base', id, hecho };
+      est.cambios.borradas.push(id);
+    }
+    persistir();
+    recalcular();
+    return r.t;
+  }
+
+  function deshacerBorrado() {
+    const u = ultimoBorrado;
+    if (!u) return false;
+    ultimoBorrado = null;
+    if (u.tipo === 'anadida') {
+      est.cambios.anadidas[u.s].splice(u.pos, 0, u.tarea);
+      if (u.hecho !== undefined) est.cambios.hechos[u.tarea.id] = u.hecho;
+    } else {
+      est.cambios.borradas = est.cambios.borradas.filter((x) => x !== u.id);
+    }
+    persistir();
+    recalcular();
+    return true;
+  }
+
+  function importarTexto(entrada) {
+    const r = interpretarTexto(entrada);
+    if (!r.ok) return r;
+    const avisos = [...r.avisos];
+    if (!r.datos.actualizado) {
+      r.datos.actualizado = ahoraISO();
+      avisos.push('Los datos no traían una fecha "actualizado" válida; se ha puesto la de ahora.');
+    }
+    est.importado = { datos: r.datos, cuando: ahoraISO() };
+    if (!guardar(CLAVES.importado, est.importado)) {
+      avisos.push('No se han podido guardar en este dispositivo (¿navegación privada o memoria llena?).');
+    }
+    recalcular();
+    return { ok: true, avisos, usado: est.origen === 'importado', datos: r.datos };
+  }
+
+  function exportarTexto() {
+    return JSON.stringify(est.vista, null, 2);
+  }
+
+  function contarCambios() {
+    return {
+      hechos: Object.keys(est.cambios.hechos).length,
+      anadidas: SECCIONES_TAREAS.reduce((n, s) => n + est.cambios.anadidas[s].length, 0),
+      borradas: est.cambios.borradas.length,
+    };
+  }
+
+  function olvidarImportado() {
+    est.importado = null;
+    guardar(CLAVES.importado, null);
+    recalcular();
+  }
+
+  function borrarCambios() {
+    est.cambios = cambiosVacios();
+    ultimoBorrado = null;
+    persistir();
+    recalcular();
+  }
+
+  function cambiarUrl(nueva) {
+    const url = texto(nueva).trim();
+    if (url) {
+      let u;
+      try {
+        u = new URL(url, location.href);
+      } catch {
+        return { ok: false, error: 'Esa dirección no es válida.' };
+      }
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') {
+        return { ok: false, error: 'La dirección tiene que empezar por https://' };
+      }
+    }
+    est.url = url;
+    guardar(CLAVES.url, url || null);
+    est.remoto = null;
+    guardar(CLAVES.remoto, null);
+    return { ok: true, carga: descargar() };
+  }
+
+  return {
+    estado: () => est,
+    iniciar,
+    descargar,
+    alternar,
+    anadir,
+    borrar,
+    deshacerBorrado,
+    importarTexto,
+    exportarTexto,
+    contarCambios,
+    olvidarImportado,
+    borrarCambios,
+    cambiarUrl,
+  };
+}

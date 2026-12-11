@@ -1,0 +1,71 @@
+// Service worker de PlanGRV.
+// Siempre intenta la red primero (para tener lo último) y, si no hay conexión,
+// usa la copia guardada. Si cambias archivos, sube el número de CACHE.
+const CACHE = 'plangrv-v1';
+const ARCHIVOS = [
+  './',
+  'index.html',
+  'css/estilos.css',
+  'js/app.js',
+  'js/datos.js',
+  'js/vistas.js',
+  'datos.json',
+  'manifest.webmanifest',
+  'favicon.ico',
+  'iconos/icono.svg',
+  'iconos/icono-192.png',
+  'iconos/icono-512.png',
+  'iconos/apple-touch-icon.png',
+];
+
+self.addEventListener('install', (evento) => {
+  evento.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(ARCHIVOS))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (evento) => {
+  evento.waitUntil(
+    caches
+      .keys()
+      .then((claves) => Promise.all(claves.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (evento) => {
+  const peticion = evento.request;
+  if (peticion.method !== 'GET') return;
+  const url = new URL(peticion.url);
+  if (url.origin !== self.location.origin) return;
+  // Se guarda sin "?t=..." para que datos.json ocupe una sola entrada.
+  const clave = url.origin + url.pathname;
+
+  evento.respondWith(
+    (async () => {
+      try {
+        const respuesta =
+          peticion.mode === 'navigate' ? await fetch(peticion) : await fetch(peticion, { cache: 'no-cache' });
+        if (respuesta.ok && respuesta.type === 'basic') {
+          const copia = respuesta.clone();
+          evento.waitUntil(caches.open(CACHE).then((cache) => cache.put(clave, copia)));
+        }
+        return respuesta;
+      } catch (error) {
+        const guardada = await caches.match(clave);
+        if (guardada) return guardada;
+        if (peticion.mode === 'navigate') {
+          const inicio = await caches.match(new URL('./', self.registration.scope).href);
+          if (inicio) return inicio;
+        }
+        return new Response('Sin conexión', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
+      }
+    })(),
+  );
+});

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "ejemplo": true,
+  "actualizado": "2026-12-01T07:00:00",
+  "mensaje_del_dia": "Prioriza el examen de Historia del martes y prepara la clase de judo del viernes.",
+  "instituto": {
+    "tareas": [
+      {
+        "id": "ins-001",
+        "titulo": "Ejercicios del tema 4 (págs. 82-83)",
+        "asignatura": "Matemáticas",
+        "tipo": "deberes",
+        "fecha": "2026-12-11",
+        "prioridad": "alta",
+        "hecho": false,
+        "notas": ""
+      },
+      {
+        "id": "ins-002",
+        "titulo": "Examen de la Revolución Francesa",
+        "asignatura": "Historia",
+        "tipo": "examen",
+        "fecha": "2026-12-15",
+        "prioridad": "alta",
+        "hecho": false,
+        "notas": "Entran los temas 3 y 4"
+      },
+      {
+        "id": "ins-003",
+        "titulo": "Trabajo en grupo sobre energías renovables",
+        "asignatura": "Física y Química",
+        "tipo": "trabajo",
+        "fecha": "2026-12-18",
+        "prioridad": "media",
+        "hecho": false,
+        "notas": ""
+      },
+      {
+        "id": "ins-004",
+        "titulo": "Redacción en inglés: My weekend",
+        "asignatura": "Inglés",
+        "tipo": "deberes",
+        "fecha": "2026-12-10",
+        "prioridad": "media",
+        "hecho": false,
+        "notas": ""
+      },
+      {
+        "id": "ins-005",
+        "titulo": "Leer el capítulo 5 del libro de lectura",
+        "asignatura": "Lengua",
+        "tipo": "deberes",
+        "fecha": "2026-12-09",
+        "prioridad": "baja",
+        "hecho": true,
+        "notas": ""
+      }
+    ]
+  },
+  "personal": {
+    "tareas": [
+      {
+        "id": "per-001",
+        "titulo": "Pedir cita en el dentista",
+        "fecha": "2026-12-11",
+        "prioridad": "media",
+        "hecho": false
+      },
+      {
+        "id": "per-002",
+        "titulo": "Renovar el abono de transporte",
+        "fecha": "2026-12-14",
+        "prioridad": "alta",
+        "hecho": false
+      },
+      {
+        "id": "per-003",
+        "titulo": "Comprar un regalo de cumpleaños",
+        "fecha": "2026-12-17",
+        "prioridad": "media",
+        "hecho": false
+      },
+      {
+        "id": "per-004",
+        "titulo": "Ordenar la habitación",
+        "fecha": "",
+        "prioridad": "baja",
+        "hecho": false
+      }
+    ]
+  },
+  "judo": {
+    "clases": [
+      { "dia": "lunes", "hora": "17:30", "grupo": "Infantil (6-9 años)", "lugar": "Polideportivo" },
+      { "dia": "miércoles", "hora": "17:30", "grupo": "Infantil (6-9 años)", "lugar": "Polideportivo" },
+      { "dia": "miércoles", "hora": "18:45", "grupo": "Alevín (10-12 años)", "lugar": "Polideportivo" },
+      { "dia": "viernes", "hora": "18:00", "grupo": "Alevín (10-12 años)", "lugar": "Polideportivo" }
+    ],
+    "tareas": [
+      {
+        "id": "jud-001",
+        "titulo": "Preparar la clase del viernes: ukemis y juegos",
+        "fecha": "2026-12-11",
+        "prioridad": "alta",
+        "hecho": false
+      },
+      {
+        "id": "jud-002",
+        "titulo": "Enviar a las familias la información del torneo de Navidad",
+        "fecha": "2026-12-13",
+        "prioridad": "media",
+        "hecho": false
+      },
+      {
+        "id": "jud-003",
+        "titulo": "Revisar la lista de alumnos para el examen de cinturón",
+        "fecha": "2026-12-19",
+        "prioridad": "media",
+        "hecho": false
+      }
+    ]
+  },
+  "gastos": {
+    "mes": "2026-12",
+    "ingresos": 600,
+    "objetivo_ahorro": 150,
+    "categorias": [
+      { "nombre": "Comida fuera", "presupuesto": 80, "gastado": 62 },
+      { "nombre": "Ocio", "presupuesto": 100, "gastado": 95 },
+      { "nombre": "Transporte", "presupuesto": 40, "gastado": 20 },
+      { "nombre": "Ropa", "presupuesto": 60, "gastado": 75 },
+      { "nombre": "Suscripciones", "presupuesto": 25, "gastado": 25 },
+      { "nombre": "Regalos de Navidad", "presupuesto": 120, "gastado": 30 },
+      { "nombre": "Otros", "presupuesto": 40, "gastado": 12 }
+    ],
+    "recortes": [
+      { "categoria": "Regalos de Navidad", "cantidad": 15, "consejo": "Pon un tope de 20 € por regalo." },
+      { "categoria": "Comida fuera", "cantidad": 10, "consejo": "Llévate la merienda dos días a la semana." },
+      { "categoria": "Ocio", "cantidad": 5, "consejo": "Ya llevas el 95 %: deja los planes de pago para enero." }
+    ],
+    "resumen": "Con el presupuesto actual ahorrarías 120 €, 30 € menos que tu objetivo. En Ropa ya te has pasado 15 €. Si aplicas los tres recortes llegarás justo a los 150 €."
+  }
+}
