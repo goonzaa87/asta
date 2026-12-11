@@ -142,7 +142,7 @@ function htmlTarea(t, s, hoy, conSeccion = false, serie = null) {
   if (repite) meta.push(`<span class="serie">${icono('recargar')}${esc(repite)}</span>`);
   if (t.asignatura) meta.push(`<span>${esc(t.asignatura)}</span>`);
   if (t.tipo) {
-    meta.push(`<span class="tipo${t.tipo === 'examen' ? ' examen' : ''}">${esc(NOMBRE_TIPO[t.tipo] || capital(t.tipo))}</span>`);
+    meta.push(`<span class="tipo${t.tipo === 'examen' ? ' examen' : ''}">${esc(NOMBRE_TIPO[t.tipo] || capital(String(t.tipo)))}</span>`);
   }
   const prioridad =
     t.prioridad === 'alta' && !t.hecho

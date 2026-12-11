@@ -503,13 +503,21 @@ function progreso(vista, hoy) {
   return respuesta(bloques, r.pct >= 80 ? 'contento' : 'hablando');
 }
 
+/** Ids de las repeticiones futuras de las series diarias, que la web no enseña hasta su día. */
+function idsOcultos(vista, hoy) {
+  const ids = new Set();
+  for (const s of SECCIONES_TAREAS) for (const id of ocultasEnProximas(vista[s].tareas, hoy)) ids.add(id);
+  return ids;
+}
+
 function consejo(vista, hoy) {
   const { atrasadas: a, deHoy } = pendientesHasta(vista, hoy);
   const candidatas = [...a, ...deHoy];
   let primera = candidatas.find((t) => t.prioridad === 'alta') || candidatas[0];
   if (!primera) {
+    const ocultas = idsOcultos(vista, hoy);
     primera = todasLasTareas(vista)
-      .filter((t) => !t.hecho && t.fecha && diasHasta(t.fecha, hoy) > 0)
+      .filter((t) => !t.hecho && !ocultas.has(t.id) && t.fecha && diasHasta(t.fecha, hoy) > 0)
       .sort(ordenTareas)[0];
   }
   const bloques = [];
@@ -526,11 +534,13 @@ function consejo(vista, hoy) {
 }
 
 function general(vista, hoy) {
-  const todas = todasLasTareas(vista).filter((t) => !t.hecho);
-  if (!todas.length) return respuesta([T('No tienes nada pendiente. ¡Todo hecho!')], 'contento');
+  const ocultas = idsOcultos(vista, hoy);
+  const todas = todasLasTareas(vista).filter((t) => !t.hecho && !ocultas.has(t.id));
+  const mas = ocultas.size ? `, sin contar ${plural(ocultas.size, 'repetición diaria', 'repeticiones diarias')} de los próximos días` : '';
+  if (!todas.length) return respuesta([T(ocultas.size ? `No tienes nada más pendiente por hoy${mas}.` : 'No tienes nada pendiente. ¡Todo hecho!')], 'contento');
   const ordenadas = [...todas].sort(ordenTareas);
   return respuesta([
-    T(`Tienes ${plural(todas.length, 'tarea pendiente', 'tareas pendientes')} en total. Estas son las más cercanas:`),
+    T(`Tienes ${plural(todas.length, 'tarea pendiente', 'tareas pendientes')} en total${mas}. Estas son las más cercanas:`),
     L(ordenadas.slice(0, 8).map((t) => itemTarea(t, hoy))),
   ]);
 }
@@ -661,7 +671,11 @@ function planMarcar(n, vista, hoy) {
     .replace(RE_MARCAR, ' ')
     .replace(/\b(?:ya|lo|la|el|de|del|como|hech[oa]|completad[oa]|terminad[oa]|tarea|que|he|hecho)\b/g, ' ')
     .trim();
-  const pendientes = buscarTareas(consulta, vista, { soloPendientes: true });
+  // Si una tarea diaria coincide, vale la de hoy (o la atrasada), no sus repeticiones futuras.
+  const ocultas = idsOcultos(vista, hoy);
+  const candidatas = buscarTareas(consulta, vista, { soloPendientes: true });
+  const visibles = candidatas.filter((t) => !ocultas.has(t.id));
+  const pendientes = visibles.length ? visibles : candidatas;
   if (consulta && !pendientes.length) {
     const [hecha] = buscarTareas(consulta, vista).filter((t) => t.hecho);
     if (hecha && hecha.parecido >= 0.5) {

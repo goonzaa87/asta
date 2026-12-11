@@ -93,6 +93,10 @@ function restaurarFoco(foco) {
   } else if (foco.accion) el = foco.zona.querySelector(`[data-accion="${foco.accion}"]`);
   else if (foco.href) el = foco.zona.querySelector(`a[href="${CSS.escape(foco.href)}"]`);
   if (!el) return;
+  // Si el elemento ha ido a parar a un desplegable cerrado (p. ej. «Repeticiones de los próximos días»),
+  // el foco va a la cabecera de ese desplegable en vez de perderse.
+  const cerrado = el.closest('details:not([open])');
+  if (cerrado && cerrado.querySelector('summary')) el = cerrado.querySelector('summary');
   el.focus({ preventScroll: true });
   if (typeof foco.ini === 'number' && typeof el.setSelectionRange === 'function') {
     try {

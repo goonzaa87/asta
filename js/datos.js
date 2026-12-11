@@ -514,8 +514,9 @@ export function resumenHoy(vista, hoy = hoyISO()) {
 /** Tareas pendientes en cada uno de los próximos 7 días (hoy incluido), para las minigráficas. */
 export function cargaSemana(tareas, hoy = hoyISO()) {
   const dias = Array.from({ length: 7 }, (_, i) => ({ fecha: sumarDias(hoy, i), n: 0 }));
+  const ocultas = ocultasEnProximas(tareas, hoy); // como en «Próximos días»
   for (const t of tareas) {
-    if (t.hecho || !t.fecha) continue;
+    if (t.hecho || !t.fecha || ocultas.has(t.id)) continue;
     const d = diasHasta(t.fecha, hoy);
     if (d >= 0 && d < 7) dias[d].n += 1;
   }
