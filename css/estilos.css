@@ -89,19 +89,19 @@
     --tinta-3: rgba(29, 29, 31, 0.48);
     --linea: rgba(29, 29, 31, 0.08);
 
-    --rojo: #c8213b;
-    --rojo-rgb: 200, 33, 59;
+    --rojo: #b81e36;
+    --rojo-rgb: 184, 30, 54;
     --rojo-claro: #ff7d90;
     --rojo-oscuro: #8f1230;
     --rojo-texto: #b0142f;
-    --rojo-tenue: rgba(200, 33, 59, 0.12);
-    --urgente: #c8213b;
+    --rojo-tenue: rgba(184, 30, 54, 0.12);
+    --urgente: #b81e36;
     --sombra-rgb: 96, 14, 32;
 
     --c-instituto: #e0475f;
     --c-personal: #ee7a4c;
     --c-judo: #9e1c3e;
-    --c-gastos: #c8213b;
+    --c-gastos: #b81e36;
 
     --cristal: rgba(255, 243, 244, 0.62);
     --cristal-fuerte: rgba(255, 246, 247, 0.78);
