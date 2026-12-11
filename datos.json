@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T23:54:16",
+  "actualizado": "2026-12-12T00:31:20",
   "ejemplo": false,
   "gastos": {
     "categorias": [],
@@ -217,6 +217,15 @@
         "notas": "Hacerlas desde la intranet. Tienen que estar listas el día 21. Todas tienen sus ítems correctamente.",
         "prioridad": "media",
         "titulo": "Evaluaciones trimestrales del curro"
+      },
+      {
+        "fecha": "2026-12-12",
+        "hecho": false,
+        "hora": null,
+        "id": "per-hablar-manuel",
+        "notas": "",
+        "prioridad": "media",
+        "titulo": "Hablar con Manuel, el de la empresa del cole de Fuenlabrada"
       }
     ]
   },
