@@ -14,6 +14,8 @@ const ARCHIVO = 'asta-sync.json';
 const API = 'https://api.github.com';
 const CADA = 30 * 1000; // cada cuánto se miran cambios de otros dispositivos con la web abierta
 const ESPERA_SUBIDA = 1200; // se espera un poco tras un cambio por si haces varios seguidos
+const REINTENTO = 8000; // si falla por la conexión o por choques con otros dispositivos, se reintenta solo
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- combinar (funciones puras, se pueden probar sin navegador) ---------- */
 
@@ -218,6 +220,7 @@ export function crearSync({ almacen, alCambiarEstado = () => {} }) {
     ultima: '',
   };
   let enMarcha = false;
+  let ultimoCodigo = 0; // código de GitHub del último error (401, 403, 404…)
   let otraVez = false;
   let temporizador = 0;
   let reloj = 0;
@@ -227,7 +230,8 @@ export function crearSync({ almacen, alCambiarEstado = () => {} }) {
     alCambiarEstado();
   }
 
-  async function sincronizar() {
+  /** @param forzar sube aunque no haya cambios (al activar, para comprobar que el token puede escribir) */
+  async function sincronizar(forzar = false) {
     if (!cfg) return false;
     if (enMarcha) {
       otraVez = true;
@@ -240,21 +244,29 @@ export function crearSync({ almacen, alCambiarEstado = () => {} }) {
         const { doc: remoto, sha } = await leerRemoto(cfg);
         const combinado = fusionarDocs(almacen.instantanea(), remoto);
         // Si GitHub ya tiene exactamente esto, no se sube nada.
-        const hayQueSubir = !remoto || huella(normalizarDoc(remoto)) !== huella(combinado);
+        const hayQueSubir = forzar === true || !remoto || huella(normalizarDoc(remoto)) !== huella(combinado);
         if (hayQueSubir) {
           const nuevo = await escribirRemoto(cfg, combinado, sha);
-          if (!nuevo) continue; // otro dispositivo ha escrito a la vez: se vuelve a leer y combinar
+          if (!nuevo) {
+            // Otro dispositivo ha escrito a la vez: se espera un poco y se vuelve a leer y combinar.
+            await dormir(250 * (intento + 1) + Math.random() * 250);
+            continue;
+          }
         }
         // Se vuelve a combinar con lo de ahora por si has cambiado algo mientras se esperaba a GitHub
         // (eso se subirá en la siguiente vuelta, que ya está programada).
         almacen.adoptar(fusionarDocs(almacen.instantanea(), combinado));
+        ultimoCodigo = 0;
         ponerEstado({ estado: 'ok', error: '', ultima: ahoraISO() });
         return true;
       }
       throw new ErrorSync('Había demasiados cambios a la vez. Se reintentará en un momento.');
     } catch (e) {
       console.error('Sincronización:', e);
+      ultimoCodigo = e.estado || 0;
       ponerEstado({ estado: 'error', error: e instanceof ErrorSync ? e.message : 'Error inesperado al sincronizar.' });
+      // Los fallos de conexión o de choques se reintentan solos; los del token o el repositorio, no.
+      if (![401, 403, 404].includes(e.estado)) programar(REINTENTO);
       return false;
     } finally {
       enMarcha = false;
@@ -311,8 +323,13 @@ export function crearSync({ almacen, alCambiarEstado = () => {} }) {
     }
     ponerEstado({ activa: true, repo: r, estado: 'pendiente', error: '' });
     arrancarReloj();
-    const ok = await sincronizar();
-    return ok ? { ok: true } : { ok: false, error: est.error };
+    while (enMarcha) await dormir(100); // si aún acababa una vuelta de antes de desactivar, se espera a que termine
+    const ok = await sincronizar(true);
+    if (ok) return { ok: true };
+    const error = est.error;
+    // Si el token o el repositorio no sirven (por ejemplo, el token no puede escribir), no se deja activada.
+    if ([401, 403, 404].includes(ultimoCodigo)) desactivar();
+    return { ok: false, error };
   }
 
   /** Deja de sincronizar en este dispositivo (los datos de aquí y de GitHub se quedan como están). */

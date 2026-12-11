@@ -58,7 +58,7 @@ Para activarla (una vez):
 
 1. En GitHub, crea un repositorio **privado** llamado `asta-datos` (marca «Add a README file»).
 2. **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Nombre: *Asta*. Caducidad: la más larga. **Repository access → Only select repositories →** `asta-datos`. **Permissions → Repository permissions → Contents: Read and write**. Genera el token y cópialo.
-3. En cada dispositivo (en el iPhone, desde la app instalada): **Datos → Sincronización**, pega el token y pulsa **Activar sincronización**.
+3. En cada dispositivo (en el iPhone, desde la app instalada): **Datos → Sincronización**, pega el token y pulsa **Activar sincronización**. Al activar, Asta prueba a escribir en el repositorio: si el token no tiene permiso de escritura, no se activa y te dice qué falta.
 
 Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
 
