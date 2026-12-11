@@ -1,143 +1,206 @@
 {
-  "version": 1,
-  "ejemplo": true,
-  "actualizado": "2026-12-01T07:00:00",
-  "mensaje_del_dia": "Prioriza el examen de Historia del martes y prepara la clase de judo del viernes.",
+  "actualizado": "2026-12-11T18:36:00",
+  "ejemplo": false,
+  "gastos": {
+    "categorias": [],
+    "ingresos": 0,
+    "mes": "2026-12",
+    "moneda": "EUR",
+    "movimientos": []
+  },
   "instituto": {
     "tareas": [
       {
-        "id": "ins-001",
-        "titulo": "Ejercicios del tema 4 (págs. 82-83)",
-        "asignatura": "Matemáticas",
+        "asignatura": "Ampliación de GEFE",
+        "fecha": "2026-12-13",
+        "hecho": false,
+        "hora": "23:59",
+        "id": "ins-1",
+        "notas": "Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
+        "prioridad": "alta",
         "tipo": "deberes",
-        "fecha": "2026-12-11",
-        "prioridad": "alta",
-        "hecho": false,
-        "notas": ""
+        "titulo": "ENTREGA PRESENTACIONES"
       },
       {
-        "id": "ins-002",
-        "titulo": "Examen de la Revolución Francesa",
-        "asignatura": "Historia",
-        "tipo": "examen",
-        "fecha": "2026-12-15",
-        "prioridad": "alta",
+        "asignatura": "Tutoría 1CI",
+        "fecha": "2026-12-22",
         "hecho": false,
-        "notas": "Entran los temas 3 y 4"
-      },
-      {
-        "id": "ins-003",
-        "titulo": "Trabajo en grupo sobre energías renovables",
-        "asignatura": "Física y Química",
+        "hora": "21:00",
+        "id": "ins-7",
+        "notas": null,
+        "prioridad": "alta",
         "tipo": "trabajo",
-        "fecha": "2026-12-18",
-        "prioridad": "media",
-        "hecho": false,
-        "notas": ""
+        "titulo": "Entrega 1 proyecto intermodular"
       },
       {
-        "id": "ins-004",
-        "titulo": "Redacción en inglés: My weekend",
-        "asignatura": "Inglés",
-        "tipo": "deberes",
+        "asignatura": "Logística de Almacenamiento",
         "fecha": "2026-12-10",
-        "prioridad": "media",
-        "hecho": false,
-        "notas": ""
-      },
-      {
-        "id": "ins-005",
-        "titulo": "Leer el capítulo 5 del libro de lectura",
-        "asignatura": "Lengua",
-        "tipo": "deberes",
-        "fecha": "2026-12-09",
-        "prioridad": "baja",
         "hecho": true,
-        "notas": ""
-      }
-    ]
-  },
-  "personal": {
-    "tareas": [
-      {
-        "id": "per-001",
-        "titulo": "Pedir cita en el dentista",
-        "fecha": "2026-12-11",
+        "hora": "23:00",
+        "id": "ins-10",
+        "notas": "Entregada el 11 de diciembre.",
         "prioridad": "media",
-        "hecho": false
+        "tipo": "deberes",
+        "titulo": "Actividad 1"
       },
       {
-        "id": "per-002",
-        "titulo": "Renovar el abono de transporte",
-        "fecha": "2026-12-14",
-        "prioridad": "alta",
-        "hecho": false
-      },
-      {
-        "id": "per-003",
-        "titulo": "Comprar un regalo de cumpleaños",
-        "fecha": "2026-12-17",
+        "asignatura": "Tutoría 1CI",
+        "fecha": "2026-12-09",
+        "hecho": false,
+        "hora": "00:00",
+        "id": "ins-9",
+        "notas": null,
         "prioridad": "media",
-        "hecho": false
+        "tipo": "deberes",
+        "titulo": "Contacto empresa"
       },
       {
-        "id": "per-004",
-        "titulo": "Ordenar la habitación",
-        "fecha": "",
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-12-01",
+        "hecho": false,
+        "hora": "11:30",
+        "id": "ins-2",
+        "notas": null,
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Tarifas transporte aéreo"
+      },
+      {
+        "asignatura": "IPE I",
+        "fecha": "2026-11-30",
+        "hecho": false,
+        "hora": "12:00",
+        "id": "ins-8",
+        "notas": null,
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Estatuto de los trabajadores"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-11-03",
+        "hecho": false,
+        "hora": "13:00",
+        "id": "ins-3",
+        "notas": null,
         "prioridad": "baja",
-        "hecho": false
+        "tipo": "deberes",
+        "titulo": "Ejercicios transporte por ferrocarril"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-27",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-4",
+        "notas": null,
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicio calculo carretera 1 viaje"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-20",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-5",
+        "notas": null,
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Calculo tarifa ferroviario clase"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-13",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-6",
+        "notas": null,
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Tarifa final transporte por carretera"
       }
     ]
   },
   "judo": {
-    "clases": [
-      { "dia": "lunes", "hora": "17:30", "grupo": "Infantil (6-9 años)", "lugar": "Polideportivo" },
-      { "dia": "miércoles", "hora": "17:30", "grupo": "Infantil (6-9 años)", "lugar": "Polideportivo" },
-      { "dia": "miércoles", "hora": "18:45", "grupo": "Alevín (10-12 años)", "lugar": "Polideportivo" },
-      { "dia": "viernes", "hora": "18:00", "grupo": "Alevín (10-12 años)", "lugar": "Polideportivo" }
-    ],
+    "eventos": []
+  },
+  "mensaje_del_dia": "Hoy: envía el Polo de Vinted y prepara la presentación de GEFE del domingo.",
+  "personal": {
     "tareas": [
       {
-        "id": "jud-001",
-        "titulo": "Preparar la clase del viernes: ukemis y juegos",
         "fecha": "2026-12-11",
+        "hecho": false,
+        "hora": null,
+        "id": "per-1",
+        "notas": "Hoy vence el plazo o se cancela el pedido. Comprador cavi11.",
         "prioridad": "alta",
-        "hecho": false
+        "titulo": "Enviar el Polo Largo Zara de Vinted"
       },
       {
-        "id": "jud-002",
-        "titulo": "Enviar a las familias la información del torneo de Navidad",
+        "fecha": "2026-12-11",
+        "hecho": false,
+        "hora": "21:58",
+        "id": "per-2",
+        "notas": null,
+        "prioridad": "alta",
+        "titulo": "Confirmar que todo está bien con el pedido KAWS de Vinted"
+      },
+      {
+        "fecha": "2026-12-24",
+        "hecho": false,
+        "hora": null,
+        "id": "per-3",
+        "notas": "Pedido 40330354285, pantalón balloon gris talla M. Pablo Iglesias 23, Fuenlabrada.",
+        "prioridad": "media",
+        "titulo": "Recoger pedido Bershka Loranca"
+      },
+      {
+        "fecha": "2026-12-11",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "per-4",
+        "notas": null,
+        "prioridad": "media",
+        "titulo": "Ponte las férulas de los dientes"
+      },
+      {
+        "fecha": "2026-12-12",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "per-5",
+        "notas": null,
+        "prioridad": "media",
+        "titulo": "Ponte las férulas de los dientes"
+      },
+      {
         "fecha": "2026-12-13",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "per-6",
+        "notas": null,
         "prioridad": "media",
-        "hecho": false
+        "titulo": "Ponte las férulas de los dientes"
       },
       {
-        "id": "jud-003",
-        "titulo": "Revisar la lista de alumnos para el examen de cinturón",
-        "fecha": "2026-12-19",
+        "fecha": "2026-12-14",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "per-7",
+        "notas": null,
         "prioridad": "media",
-        "hecho": false
+        "titulo": "Ponte las férulas de los dientes"
+      },
+      {
+        "fecha": "2026-12-15",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "per-8",
+        "notas": null,
+        "prioridad": "media",
+        "titulo": "Ponte las férulas de los dientes"
       }
     ]
   },
-  "gastos": {
-    "mes": "2026-12",
-    "ingresos": 600,
-    "objetivo_ahorro": 150,
-    "categorias": [
-      { "nombre": "Comida fuera", "presupuesto": 80, "gastado": 62 },
-      { "nombre": "Ocio", "presupuesto": 100, "gastado": 95 },
-      { "nombre": "Transporte", "presupuesto": 40, "gastado": 20 },
-      { "nombre": "Ropa", "presupuesto": 60, "gastado": 75 },
-      { "nombre": "Suscripciones", "presupuesto": 25, "gastado": 25 },
-      { "nombre": "Regalos de Navidad", "presupuesto": 120, "gastado": 30 },
-      { "nombre": "Otros", "presupuesto": 40, "gastado": 12 }
-    ],
-    "recortes": [
-      { "categoria": "Regalos de Navidad", "cantidad": 15, "consejo": "Pon un tope de 20 € por regalo." },
-      { "categoria": "Comida fuera", "cantidad": 10, "consejo": "Llévate la merienda dos días a la semana." },
-      { "categoria": "Ocio", "cantidad": 5, "consejo": "Ya llevas el 95 %: deja los planes de pago para enero." }
-    ],
-    "resumen": "Con el presupuesto actual ahorrarías 120 €, 30 € menos que tu objetivo. En Ropa ya te has pasado 15 €. Si aplicas los tres recortes llegarás justo a los 150 €."
-  }
+  "version": 1
 }
