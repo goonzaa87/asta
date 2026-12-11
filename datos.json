@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-11T19:51:00",
+  "actualizado": "2026-12-11T23:54:16",
   "ejemplo": false,
   "gastos": {
     "categorias": [],
@@ -208,6 +208,15 @@
         "notas": null,
         "prioridad": "media",
         "titulo": "Ponte las férulas de los dientes"
+      },
+      {
+        "fecha": "2026-12-21",
+        "hecho": false,
+        "hora": null,
+        "id": "per-eval-curro",
+        "notas": "Hacerlas desde la intranet. Tienen que estar listas el día 21. Todas tienen sus ítems correctamente.",
+        "prioridad": "media",
+        "titulo": "Evaluaciones trimestrales del curro"
       }
     ]
   },
