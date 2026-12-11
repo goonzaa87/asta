@@ -18,6 +18,7 @@ import {
   redondear,
 } from './datos.js';
 import { icono } from './iconos.js';
+import { htmlAstaMini } from './asta.js';
 
 export const SECCIONES = {
   instituto: { nombre: 'Instituto', lema: 'Deberes, exámenes y trabajos', rapida: 'Tarea de instituto', rapidaSub: 'Deberes, examen o trabajo' },
@@ -87,8 +88,11 @@ const porcentaje = (parte, total) => (total > 0 ? Math.max(0, Math.min(100, Math
 /* ---------- piezas comunes ---------- */
 
 function cabeceraPagina(titulo, subtituloHtml, acciones = '', botonDatos = true) {
+  // En el móvil, la foto de perfil (Asta) lleva a los datos y ajustes, como en las apps de Apple.
   const datos = botonDatos
-    ? `<a class="boton-icono cristal solo-movil" href="#/datos" aria-label="Datos y ajustes" title="Datos y ajustes">${icono('datos')}</a>`
+    ? `<a class="perfil solo-movil" href="#/datos" aria-label="Datos y ajustes" title="Datos y ajustes">
+        <img src="imagenes/asta-cara.jpg" alt="" width="40" height="40"><span class="perfil-ajustes">${icono('datos')}</span>
+      </a>`
     : '';
   return `<header class="cabecera-pagina aparece" style="--i:0">
     <div class="cabecera-texto"><h1>${esc(titulo)}</h1>${subtituloHtml ? `<p>${subtituloHtml}</p>` : ''}</div>
@@ -205,7 +209,7 @@ export function vistaLateral(est, r) {
         : 'Sin datos todavía'
       : `Actualizado ${textoActualizado(est.vista.actualizado)}`;
   return `<div class="lateral-marca">
-      <img src="iconos/icono.svg" alt="" width="38" height="38">
+      <img src="imagenes/asta-cara.jpg" alt="" width="40" height="40">
       <div><strong>Asta</strong><span>Tu organizador</span></div>
     </div>
     <div class="lateral-estado">${icono('reloj')}<span>${esc(estado)}</span></div>
@@ -220,6 +224,11 @@ export function vistaLateral(est, r) {
       ${enlace('datos', 'Datos', 'datos')}
     </nav>
     <div class="lateral-pie">
+      <button type="button" class="lateral-asta" data-abrir-asistente aria-haspopup="dialog">
+        ${htmlAstaMini()}
+        <span class="lateral-asta-texto"><strong>Habla con Asta</strong><span class="lateral-asta-estado"><i></i><span class="asta-estado-texto"></span></span></span>
+        ${icono('burbuja', 'lateral-asta-icono')}
+      </button>
       <button type="button" class="lateral-enlace" data-accion="copiar">${icono('copiar')}<span>Copiar para la IA</span></button>
     </div>`;
 }

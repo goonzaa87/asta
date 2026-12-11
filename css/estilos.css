@@ -1,4 +1,7 @@
-/* Asta — diseño de cristal translúcido en tonos rojos, al estilo de Apple. */
+/* Asta — diseño de cristal translúcido al estilo de Apple, con dos temas:
+   - móvil (menos de 900 px): blanco y azul lavanda, como el fondo de Luffy;
+   - ordenador (900 px o más): rojo, como el fondo de Asta.
+   Los colores están en variables (:root) y cada tema pone las suyas. */
 
 /* Inter: la letra más parecida a la de Apple (SF Pro) para Windows y Android.
    En iPhone, iPad y Mac se usa directamente la letra del sistema (SF Pro). */
@@ -28,21 +31,10 @@
   --fuente-serif: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --fuente-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
-  --tinta: #1d1d1f;
-  --tinta-2: rgba(29, 29, 31, 0.64);
-  --tinta-3: rgba(29, 29, 31, 0.46);
-  --linea: rgba(29, 29, 31, 0.08);
-
-  --rojo: #c8213b;
-  --rojo-claro: #e2475e;
-  --rojo-oscuro: #8f1230;
-  --rojo-texto: #b0142f;
-  --rojo-tenue: rgba(200, 33, 59, 0.12);
-
-  --c-instituto: #e0475f;
-  --c-personal: #ee7a4c;
-  --c-judo: #9e1c3e;
-  --c-gastos: #c8213b;
+  --radio: 26px;
+  --radio-pequeno: 16px;
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --desenfoque: saturate(170%) blur(26px);
 
   --bien-texto: #1d7a3a;
   --bien-fondo: rgba(52, 199, 89, 0.16);
@@ -50,20 +42,90 @@
   --cerca-fondo: rgba(255, 159, 10, 0.16);
   --pasado: #c4102b;
 
-  --cristal: rgba(255, 255, 255, 0.42);
-  --cristal-fuerte: rgba(255, 255, 255, 0.66);
-  --cristal-borde: rgba(255, 255, 255, 0.6);
-  --desenfoque: saturate(170%) blur(26px);
-  --sombra: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 14px 34px -18px rgba(110, 24, 38, 0.38);
-  --radio: 26px;
-  --radio-pequeno: 16px;
-  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* ---- tema del móvil: blanco nube y azul lavanda (fondo de Luffy) ---- */
+  --tinta: #1b1d2a;
+  --tinta-2: rgba(27, 29, 42, 0.64);
+  --tinta-3: rgba(27, 29, 42, 0.46);
+  --linea: rgba(27, 29, 42, 0.08);
+
+  /* "rojo" es el color de acento de cada tema; en el móvil es azul lavanda */
+  --rojo: #535bd6;
+  --rojo-rgb: 83, 91, 214;
+  --rojo-claro: #8d95f2;
+  --rojo-oscuro: #2f3592;
+  --rojo-texto: #4048c2;
+  --rojo-tenue: rgba(83, 91, 214, 0.12);
+  --urgente: #e5484d;
+  --sombra-rgb: 52, 58, 120;
+
+  --c-instituto: #3d8be8;
+  --c-personal: #ef6461;
+  --c-judo: #ec9437;
+  --c-gastos: #535bd6;
+
+  --cristal: rgba(255, 255, 255, 0.56);
+  --cristal-fuerte: rgba(255, 255, 255, 0.74);
+  --cristal-borde: rgba(255, 255, 255, 0.78);
+  --sombra: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 14px 34px -18px rgba(var(--sombra-rgb), 0.36);
+
+  /* tarjetas destacadas: lavanda con brillo blanco, como el aura de Luffy */
+  --destacado: linear-gradient(145deg, rgba(122, 132, 240, 0.95) 0%, rgba(88, 96, 220, 0.95) 52%, rgba(55, 59, 168, 0.97) 100%);
+  --destacado-sombra: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 0 0 1px rgba(255, 255, 255, 0.28) inset,
+    0 18px 40px -18px rgba(47, 53, 146, 0.65), 0 0 34px -10px rgba(255, 255, 255, 0.9);
+  --destacado-brillo: rgba(255, 255, 255, 0.3);
+  --boton-acento: linear-gradient(180deg, #6870e6 0%, #4a51c9 100%);
+  --aviso-accion: #aab1ff;
+
+  --fondo-color: #dfe3f0;
+  --fondo-velo: linear-gradient(180deg, rgba(247, 248, 253, 0.55) 0, rgba(247, 248, 253, 0.12) 150px, rgba(247, 248, 253, 0.08) 45%, rgba(247, 248, 253, 0.26) 100%);
+  --lateral-fondo: rgba(255, 255, 255, 0.6);
+}
+
+/* ---- tema del ordenador: rojo Asta (fondo de Asta) ---- */
+@media (min-width: 900px) {
+  :root {
+    --tinta: #1d1d1f;
+    --tinta-2: rgba(29, 29, 31, 0.66);
+    --tinta-3: rgba(29, 29, 31, 0.48);
+    --linea: rgba(29, 29, 31, 0.08);
+
+    --rojo: #c8213b;
+    --rojo-rgb: 200, 33, 59;
+    --rojo-claro: #ff7d90;
+    --rojo-oscuro: #8f1230;
+    --rojo-texto: #b0142f;
+    --rojo-tenue: rgba(200, 33, 59, 0.12);
+    --urgente: #c8213b;
+    --sombra-rgb: 96, 14, 32;
+
+    --c-instituto: #e0475f;
+    --c-personal: #ee7a4c;
+    --c-judo: #9e1c3e;
+    --c-gastos: #c8213b;
+
+    --cristal: rgba(255, 243, 244, 0.62);
+    --cristal-fuerte: rgba(255, 246, 247, 0.78);
+    --cristal-borde: rgba(255, 255, 255, 0.6);
+    --sombra: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 14px 34px -18px rgba(var(--sombra-rgb), 0.5);
+
+    --destacado: linear-gradient(140deg, rgba(206, 40, 66, 0.94) 0%, rgba(168, 24, 52, 0.94) 55%, rgba(118, 10, 34, 0.96) 100%);
+    --destacado-sombra: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 18px 40px -18px rgba(118, 10, 34, 0.75);
+    --destacado-brillo: rgba(255, 140, 150, 0.2);
+    --boton-acento: linear-gradient(180deg, #df3a53 0%, #bf1d39 100%);
+    --aviso-accion: #ff9aa8;
+
+    --fondo-color: #e9c2c4;
+    --fondo-velo: linear-gradient(180deg, rgba(255, 238, 240, 0.72) 0, rgba(255, 238, 240, 0.5) 90px, rgba(255, 238, 240, 0) 170px),
+      linear-gradient(100deg, rgba(255, 236, 238, 0.42) 0%, rgba(255, 236, 238, 0.16) 45%, rgba(255, 236, 238, 0.24) 100%);
+    --lateral-fondo: rgba(255, 243, 244, 0.66);
+  }
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
-    --cristal: rgba(255, 248, 245, 0.86);
-    --cristal-fuerte: rgba(255, 250, 248, 0.94);
+    --cristal: rgba(252, 250, 252, 0.88);
+    --cristal-fuerte: rgba(252, 250, 252, 0.95);
+    --lateral-fondo: rgba(252, 250, 252, 0.92);
   }
 }
 
@@ -90,14 +152,14 @@ body {
   font-size: 15px;
   line-height: 1.45;
   color: var(--tinta);
-  background: #ecc8bd;
+  background: var(--fondo-color);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background: rgba(200, 33, 59, 0.22);
+  background: rgba(var(--rojo-rgb), 0.22);
 }
 
 h1,
@@ -166,45 +228,30 @@ code {
   vertical-align: -0.2em;
 }
 
-/* ---------- fondo (imagen degradada) ---------- */
+/* ---------- fondo: foto desenfocada (Luffy en el móvil, Asta en el ordenador) ---------- */
 
 .fondo {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background:
-    radial-gradient(70% 55% at 8% 0%, #fbe8de 0%, rgba(251, 232, 222, 0) 62%),
-    radial-gradient(55% 55% at 100% 8%, #e6a3a1 0%, rgba(230, 163, 161, 0) 62%),
-    radial-gradient(70% 60% at 88% 100%, #c65a67 0%, rgba(198, 90, 103, 0) 62%),
-    radial-gradient(60% 50% at 0% 100%, #ebb9a6 0%, rgba(235, 185, 166, 0) 66%),
-    linear-gradient(165deg, #f5e0d6 0%, #eac3b8 48%, #d99c98 100%);
+  background: var(--fondo-color) url('../fondos/movil.jpg') center / cover no-repeat;
 }
 
-.fondo::before,
+/* velo claro encima de la foto, más fuerte arriba para que se lean los títulos */
 .fondo::after {
   content: '';
   position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
+  inset: 0;
+  background: var(--fondo-velo);
 }
 
-.fondo::before {
-  width: 60vmax;
-  height: 60vmax;
-  left: -18vmax;
-  top: 28%;
-  background: #f8d2bf;
-  opacity: 0.6;
-}
-
-.fondo::after {
-  width: 48vmax;
-  height: 48vmax;
-  right: -14vmax;
-  top: -16vmax;
-  background: #b73a4e;
-  opacity: 0.32;
+@media (min-width: 900px) {
+  /* la cara de Asta queda a la derecha, junto al contenido */
+  .fondo {
+    background-image: url('../fondos/ordenador.jpg');
+    background-position: 62% 40%;
+  }
 }
 
 /* ---------- piezas de cristal ---------- */
@@ -219,11 +266,11 @@ code {
 
 .rojo {
   color: #fff;
-  background: linear-gradient(140deg, rgba(206, 40, 66, 0.93) 0%, rgba(168, 24, 52, 0.93) 55%, rgba(128, 14, 40, 0.95) 100%);
+  background: var(--destacado);
   -webkit-backdrop-filter: var(--desenfoque);
   backdrop-filter: var(--desenfoque);
   border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 18px 40px -18px rgba(128, 14, 40, 0.7);
+  box-shadow: var(--destacado-sombra);
 }
 
 .rojo a {
@@ -236,7 +283,8 @@ code {
   width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 22px) 16px calc(112px + env(safe-area-inset-bottom));
+  /* abajo deja sitio a la barra de pestañas y a la burbuja de Asta */
+  padding: calc(env(safe-area-inset-top) + 22px) 16px calc(170px + env(safe-area-inset-bottom));
   container: pagina / inline-size;
 }
 
@@ -265,7 +313,7 @@ code {
     padding: 18px 14px 14px;
     overflow-y: auto;
     border-radius: 30px;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--lateral-fondo);
     -webkit-backdrop-filter: saturate(170%) blur(34px);
     backdrop-filter: saturate(170%) blur(34px);
     border: 1px solid rgba(255, 255, 255, 0.55);
@@ -298,8 +346,11 @@ code {
 }
 
 .lateral-marca img {
-  border-radius: 11px;
-  box-shadow: 0 6px 14px -6px rgba(128, 14, 40, 0.6);
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(var(--rojo-rgb), 0.55), 0 6px 14px -6px rgba(var(--sombra-rgb), 0.7);
 }
 
 .lateral-marca strong {
@@ -375,7 +426,7 @@ code {
 .lateral-enlace[aria-current='page'] {
   background: rgba(255, 255, 255, 0.9);
   font-weight: 600;
-  box-shadow: 0 6px 16px -8px rgba(110, 24, 38, 0.4);
+  box-shadow: 0 6px 16px -8px rgba(var(--sombra-rgb), 0.4);
 }
 
 .lateral-enlace[aria-current='page'] > .ico {
@@ -397,7 +448,7 @@ code {
 }
 
 .insignia.urgente {
-  background: var(--rojo);
+  background: var(--urgente);
   color: #fff;
 }
 
@@ -411,6 +462,129 @@ code {
   margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--linea);
+}
+
+/* pestaña del asistente, encima de "Copiar para la IA" */
+.lateral-asta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 9px 12px 9px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.56));
+  color: var(--tinta);
+  text-align: left;
+  box-shadow: 0 10px 24px -14px rgba(var(--sombra-rgb), 0.7);
+  transition: transform 0.2s var(--curva), box-shadow 0.2s;
+}
+
+.lateral-asta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -14px rgba(var(--rojo-rgb), 0.6);
+}
+
+.lateral-asta:active {
+  transform: scale(0.98);
+}
+
+.lateral-asta .asta-mini {
+  width: 42px;
+  height: 42px;
+}
+
+.lateral-asta-texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.lateral-asta-texto strong {
+  font-size: 14.5px;
+}
+
+.lateral-asta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+.lateral-asta-estado i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #34c759;
+}
+
+html[data-asta='pensando'] .lateral-asta-estado i {
+  background: #ffb340;
+}
+
+.lateral-asta-estado .asta-estado-texto {
+  display: inline-block;
+}
+
+.lateral-asta-estado .asta-estado-texto::first-letter {
+  text-transform: uppercase;
+}
+
+.lateral-asta-icono {
+  width: 19px;
+  height: 19px;
+  color: var(--rojo);
+}
+
+/* foto de perfil (Asta) en la cabecera del móvil: lleva a Datos y ajustes */
+.perfil {
+  position: relative;
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  transition: transform 0.15s var(--curva);
+}
+
+.perfil:active {
+  transform: scale(0.94);
+}
+
+.perfil img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(var(--rojo-rgb), 0.5), 0 8px 18px -8px rgba(var(--sombra-rgb), 0.7);
+}
+
+.perfil-ajustes {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--tinta);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(var(--sombra-rgb), 0.35);
+}
+
+.perfil-ajustes .ico {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
 }
 
 /* pestañas de abajo en el móvil: una píldora de cristal flotante */
@@ -430,7 +604,7 @@ code {
   -webkit-backdrop-filter: saturate(180%) blur(30px);
   backdrop-filter: saturate(180%) blur(30px);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 16px 40px -14px rgba(110, 24, 38, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 16px 40px -14px rgba(var(--sombra-rgb), 0.45);
 }
 
 .pestanas:empty {
@@ -463,7 +637,7 @@ code {
 .pestanas a[aria-current='page'] {
   color: var(--rojo);
   background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 4px 12px -6px rgba(110, 24, 38, 0.35);
+  box-shadow: 0 4px 12px -6px rgba(var(--sombra-rgb), 0.35);
 }
 
 .pestana-icono {
@@ -488,7 +662,7 @@ code {
 }
 
 .punto-insignia.urgente {
-  background: var(--rojo);
+  background: var(--urgente);
 }
 
 /* ---------- cabecera de cada página ---------- */
@@ -561,14 +735,14 @@ code {
 
 .boton.rojo {
   color: #fff;
-  background: linear-gradient(180deg, #df3a53 0%, #bf1d39 100%);
+  background: var(--boton-acento);
   border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 18px -8px rgba(191, 29, 57, 0.75);
+  box-shadow: 0 8px 18px -8px rgba(var(--rojo-rgb), 0.6);
 }
 
 .boton.oscuro {
   color: #fff;
-  background: #1d1d1f;
+  background: var(--tinta);
   box-shadow: 0 8px 18px -10px rgba(29, 29, 31, 0.7);
 }
 
@@ -588,7 +762,7 @@ code {
 .boton.blanco {
   color: var(--rojo-oscuro);
   background: #fff;
-  box-shadow: 0 8px 18px -10px rgba(60, 0, 15, 0.6);
+  box-shadow: 0 8px 18px -10px rgba(var(--sombra-rgb), 0.6);
 }
 
 .boton.contorno {
@@ -767,7 +941,7 @@ code {
   pointer-events: none;
   background:
     radial-gradient(60% 80% at 100% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%),
-    radial-gradient(50% 60% at 0% 100%, rgba(255, 140, 150, 0.2), rgba(255, 140, 150, 0) 70%);
+    radial-gradient(50% 60% at 0% 100%, var(--destacado-brillo), transparent 70%);
 }
 
 .hero-cuerpo {
@@ -997,7 +1171,7 @@ code {
     border: 1px solid rgba(255, 255, 255, 0.45);
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    box-shadow: 0 6px 14px -6px rgba(60, 0, 15, 0.6);
+    box-shadow: 0 6px 14px -6px rgba(var(--sombra-rgb), 0.6);
     transition: transform 0.2s var(--curva), background-color 0.2s;
   }
 
@@ -1138,7 +1312,7 @@ code {
 }
 
 .cal-celda.sel {
-  background: #1d1d1f;
+  background: var(--tinta);
   color: #fff;
   box-shadow: 0 8px 16px -8px rgba(29, 29, 31, 0.7);
 }
@@ -1152,7 +1326,7 @@ code {
 }
 
 .cal-celda.sel i.hay {
-  background: #ff8a9b;
+  background: var(--rojo-claro);
 }
 
 .cal-eventos {
@@ -1577,7 +1751,7 @@ code {
 
 .check:hover {
   border-color: var(--rojo);
-  color: rgba(200, 33, 59, 0.45);
+  color: rgba(var(--rojo-rgb), 0.45);
 }
 
 .check:active {
@@ -1838,9 +2012,9 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: rgba(200, 33, 59, 0.55);
+  border-color: rgba(var(--rojo-rgb), 0.55);
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 4px rgba(200, 33, 59, 0.16);
+  box-shadow: 0 0 0 4px rgba(var(--rojo-rgb), 0.16);
 }
 
 select {
@@ -2246,7 +2420,7 @@ textarea {
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  color: #ff9aa8;
+  color: var(--aviso-accion);
   background: rgba(255, 255, 255, 0.1);
 }
 

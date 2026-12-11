@@ -13,6 +13,7 @@ import {
   euros,
   textoActualizado,
 } from './vistas.js';
+import { crearAsistente } from './asistente.js';
 
 const contenido = document.getElementById('contenido');
 const lateral = document.getElementById('lateral');
@@ -385,6 +386,15 @@ document.addEventListener('visibilitychange', () => {
 
 empezarAnimacion();
 almacen.iniciar();
+
+crearAsistente({
+  almacen,
+  alAbrirRuta: (r) => {
+    const destino = `#/${r}`;
+    if (location.hash === destino || (r === '' && ruta() === '')) pintar();
+    else location.hash = destino;
+  },
+});
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

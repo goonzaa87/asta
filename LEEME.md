@@ -1,6 +1,6 @@
 # Asta
 
-Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de cristal translúcido en tonos rojos inspirado en Apple. Tiene una portada (el "hall") con widgets y cuatro apartados:
+Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de cristal translúcido inspirado en Apple. Cada versión tiene sus colores: en el móvil, blanco y azul lavanda con el fondo de Luffy; en el ordenador, rojo con el fondo de Asta. Tiene una portada (el "hall") con widgets y cuatro apartados:
 
 - **Instituto**: deberes, exámenes y trabajos.
 - **Personal**: tus cosas pendientes.
@@ -8,6 +8,19 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 - **Gastos**: presupuesto del mes, objetivo de ahorro y cuánto recortar.
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
+
+## Asta, el asistente
+
+En el ordenador, pulsa **Habla con Asta** en la barra lateral (encima de "Copiar para la IA"); en el móvil, la burbuja con su cara que flota encima de la barra de abajo. Se abre una "videollamada" con Asta animado: respira y parpadea cuando espera, se pone con el portátil cuando piensa, asiente cuando responde y da saltitos cuando algo sale bien.
+
+Asta funciona dentro de la web, gratis y sin internet, y solo usa tus datos (no los envía a ningún sitio). Le puedes decir cosas como:
+
+- «¿Qué tengo hoy?», «¿y el viernes?», «¿qué tengo esta semana?»
+- «¿Cuándo es mi próximo examen?», «¿cuándo tengo judo?», «¿cómo voy de gastos?», «¿por dónde empiezo?»
+- «Apunta estudiar historia para el jueves» (añade la tarea en su apartado)
+- «Ya he hecho lo del dentista» (la marca como hecha; siempre puedes deshacerlo)
+
+Lo que no sepa, pulsa **Pregúntaselo a Claude**: Asta copia tu pregunta junto con tus datos y abre claude.ai en otra pestaña. Allí solo tienes que pegarlo y enviarlo.
 
 Dirección: <https://goonzaa87.github.io/asta/>
 
@@ -44,11 +57,16 @@ La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita
 | Archivo | Para qué sirve |
 |---|---|
 | `index.html` | Esqueleto de la página. |
-| `css/estilos.css` | Colores, cristal, widgets y diseño para móvil y ordenador. |
+| `css/estilos.css` | Colores de cada tema, cristal, widgets y diseño para móvil y ordenador. |
+| `css/asistente.css` | El panel del asistente y las animaciones de Asta. |
 | `js/app.js` | Navegación entre pantallas y botones. |
 | `js/datos.js` | Lectura, comprobación y guardado de los datos. |
 | `js/vistas.js` | Lo que se ve en cada pantalla. |
 | `js/iconos.js` | Los iconos de línea. |
+| `js/asta.js` | Asta animado: su foto, los párpados para parpadear y su estado de ánimo. |
+| `js/cerebro.js` | Lo que entiende Asta y cómo responde. |
+| `js/asistente.js` | El chat con Asta y el botón para preguntar a Claude. |
+| `fondos/`, `imagenes/` | Fondos desenfocados (móvil y ordenador) y las fotos de Asta. |
 | `fuentes/` | Letra Inter (la más parecida a la de Apple) para Windows y Android. En iPhone y Mac se usa la del sistema. |
 | `datos.json` | Datos de ejemplo. |
 | `manifest.webmanifest`, `sw.js`, `iconos/` | Para que se pueda instalar y funcione sin conexión. |
@@ -66,6 +84,7 @@ Después abre <http://localhost:8080/>.
 ## Para quien la programe
 
 - No hace falta compilar nada: HTML, CSS y JavaScript normales.
-- Si cambias archivos, sube el número de `CACHE` en `sw.js` (`asta-v1` → `asta-v2`…).
+- Si cambias archivos, sube el número de `CACHE` en `sw.js` (`asta-v2` → `asta-v3`…) y añade los archivos nuevos a `ARCHIVOS`.
+- Las imágenes de los fondos y de Asta son ilustraciones de anime con derechos de sus autores; están en el repositorio público solo para uso personal.
 - Los cambios del dispositivo se guardan en `localStorage`, con las claves `asta.*`. Antes la web se llamaba PlanGRV: si encuentra claves `plangrv.*`, las pasa a `asta.*` la primera vez.
 - La letra Inter tiene licencia SIL Open Font License (ver `fuentes/LICENCIA-Inter.txt`).

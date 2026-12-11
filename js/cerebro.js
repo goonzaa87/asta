@@ -1,0 +1,787 @@
+// Cerebro de Asta: entiende frases sencillas en español sobre tus datos y decide qué responder o qué hacer.
+// Funciona sin internet y no envía nada fuera: solo usa los datos que ya tiene la web.
+// Lo que no sabe resolver lo marca como "desconocido" para ofrecer preguntárselo a Claude.
+//
+// pensar() devuelve una de estas cosas:
+//   { tipo: 'respuesta', bloques, estado }        lo que Asta tiene que decir
+//   { tipo: 'anadir', seccion, campos }           apuntar una tarea nueva
+//   { tipo: 'marcar', id, titulo, seccion }       marcar una tarea como hecha
+// Los bloques son { t: 'texto', v }, { t: 'lista', items } y { t: 'botones', v }.
+
+import {
+  SECCIONES_TAREAS,
+  hoyISO,
+  diasHasta,
+  sumarDias,
+  diaSemana,
+  indiceDia,
+  eventosDelDia,
+  resumenHoy,
+  resumenGastos,
+  redondear,
+} from './datos.js';
+
+export const NOMBRES = { instituto: 'Instituto', personal: 'Personal', judo: 'Judo', gastos: 'Gastos' };
+const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const DIAS_N = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const NUMEROS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, quince: 15 };
+
+/* ---------- texto ---------- */
+
+/** Minúsculas, sin tildes ni signos: "¿Qué tengo MAÑANA?" → "que tengo manana". */
+export function normalizar(s) {
+  return String(s ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9/ -]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Para buscar en el texto original (con tildes y eñes) con patrones escritos sin tildes.
+const LETRAS = { a: '[aá]', e: '[eé]', i: '[ií]', o: '[oó]', u: '[uúü]', n: '[nñ]' };
+const flexible = (patron) => patron.replace(/[aeioun]/g, (c) => LETRAS[c]);
+
+const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+const euros0 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const euros2 = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function euros(n) {
+  const r = redondear(n);
+  return (Number.isInteger(r) ? euros0 : euros2).format(r);
+}
+
+function lista(items) {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}
+
+/* ---------- fechas ---------- */
+
+function fechaValida(a, m, d) {
+  const f = new Date(Date.UTC(a, m - 1, d));
+  if (f.getUTCFullYear() !== a || f.getUTCMonth() !== m - 1 || f.getUTCDate() !== d) return '';
+  return `${a}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** "hoy", "mañana", "el viernes", "el 3 de enero"… */
+export function fechaRelativa(fecha, hoy = hoyISO()) {
+  const d = diasHasta(fecha, hoy);
+  if (d === 0) return 'hoy';
+  if (d === 1) return 'mañana';
+  if (d === 2) return 'pasado mañana';
+  if (d === -1) return 'ayer';
+  if (d < -1 && d > -7) return `el ${DIAS[diaSemana(fecha)]} pasado`;
+  const [a, m, dia] = fecha.split('-').map(Number);
+  if (d > 2 && d < 7) return `el ${DIAS[diaSemana(fecha)]} ${dia}`;
+  return `el ${dia} de ${MESES[m - 1]}${a !== Number(hoy.slice(0, 4)) ? ` de ${a}` : ''}`;
+}
+
+const PREVIO = '(?:(?:para|hasta|antes\\s+del?|desde|el|este|esta|del|de|la|en|a\\s+partir\\s+del?)\\s+)*';
+const NOMBRE_DIA = DIAS_N.join('|');
+const NOMBRE_MES = MESES.join('|');
+const NUMERO = `\\d{1,2}|${Object.keys(NUMEROS).join('|')}`;
+
+// Cada patrón está escrito para el texto normalizado; flexible() lo adapta al original.
+const PATRONES_FECHA = [
+  { re: `\\b${PREVIO}pasado\\s+manana\\b`, f: (m, hoy) => ({ tipo: 'dia', fecha: sumarDias(hoy, 2) }) },
+  { re: `\\b${PREVIO}manana\\b`, f: (m, hoy) => ({ tipo: 'dia', fecha: sumarDias(hoy, 1) }) },
+  { re: `\\b${PREVIO}(?:hoy|esta\\s+tarde|esta\\s+noche)\\b`, f: (m, hoy) => ({ tipo: 'dia', fecha: hoy }) },
+  { re: `\\b${PREVIO}ayer\\b`, f: (m, hoy) => ({ tipo: 'dia', fecha: sumarDias(hoy, -1) }) },
+  {
+    re: `\\b${PREVIO}(?:semana\\s+que\\s+viene|proxima\\s+semana|siguiente\\s+semana)\\b`,
+    f: (m, hoy) => {
+      const lunes = sumarDias(hoy, 7 - diaSemana(hoy));
+      return { tipo: 'rango', desde: lunes, hasta: sumarDias(lunes, 6), nombre: 'la semana que viene' };
+    },
+  },
+  {
+    re: `\\b${PREVIO}(?:fin\\s+de\\s+semana|finde)\\b`,
+    f: (m, hoy) => {
+      const ds = diaSemana(hoy);
+      const sabado = ds === 6 ? sumarDias(hoy, -1) : sumarDias(hoy, 5 - ds);
+      return { tipo: 'rango', desde: ds === 6 ? hoy : sabado, hasta: sumarDias(sabado, 1), nombre: 'el fin de semana' };
+    },
+  },
+  {
+    re: `\\b${PREVIO}(?:esta\\s+semana|semana)\\b`,
+    f: (m, hoy) => ({ tipo: 'rango', desde: hoy, hasta: sumarDias(hoy, 6), nombre: 'los próximos 7 días' }),
+  },
+  {
+    re: `\\b${PREVIO}(${NOMBRE_DIA})(?:\\s+(que\\s+viene|proximo|siguiente))?\\b`,
+    f: (m, hoy) => {
+      const destino = DIAS_N.indexOf(m[1]);
+      let delta = (destino - diaSemana(hoy) + 7) % 7;
+      if (delta === 0 && m[2]) delta = 7;
+      return { tipo: 'dia', fecha: sumarDias(hoy, delta) };
+    },
+  },
+  {
+    re: `\\b${PREVIO}(?:dentro\\s+de|en)\\s+(${NUMERO})\\s+(dias?|semanas?)\\b`,
+    f: (m, hoy) => {
+      const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMEROS[m[1]];
+      return { tipo: 'dia', fecha: sumarDias(hoy, m[2].startsWith('semana') ? n * 7 : n) };
+    },
+  },
+  {
+    re: `\\b${PREVIO}(?:dia\\s+)?(\\d{1,2})\\s+de\\s+(${NOMBRE_MES})(?:\\s+(?:de|del)\\s+(\\d{4}))?\\b`,
+    f: (m, hoy) => {
+      const mes = MESES.indexOf(m[2]) + 1;
+      let a = m[3] ? Number(m[3]) : Number(hoy.slice(0, 4));
+      let fecha = fechaValida(a, mes, Number(m[1]));
+      if (fecha && !m[3] && diasHasta(fecha, hoy) < -60) {
+        a += 1;
+        fecha = fechaValida(a, mes, Number(m[1]));
+      }
+      return fecha ? { tipo: 'dia', fecha } : null;
+    },
+  },
+  {
+    re: `\\b${PREVIO}(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?\\b`,
+    f: (m, hoy) => {
+      let a = m[3] ? Number(m[3].length === 2 ? `20${m[3]}` : m[3]) : Number(hoy.slice(0, 4));
+      let fecha = fechaValida(a, Number(m[2]), Number(m[1]));
+      if (fecha && !m[3] && diasHasta(fecha, hoy) < -60) {
+        a += 1;
+        fecha = fechaValida(a, Number(m[2]), Number(m[1]));
+      }
+      return fecha ? { tipo: 'dia', fecha } : null;
+    },
+  },
+  {
+    re: `\\b(?:el|dia|para\\s+el|del|hasta\\s+el)\\s+(?:dia\\s+)?(\\d{1,2})\\b(?!\\s*(?:h\\b|horas|:|euros|paginas|pags|ejercicios))`,
+    f: (m, hoy) => {
+      const d = Number(m[1]);
+      let [a, mes] = hoy.split('-').map(Number);
+      if (d < Number(hoy.slice(8))) {
+        mes += 1;
+        if (mes > 12) {
+          mes = 1;
+          a += 1;
+        }
+      }
+      const fecha = fechaValida(a, mes, d);
+      return fecha ? { tipo: 'dia', fecha } : null;
+    },
+  },
+];
+
+/** Busca una fecha en el texto. Devuelve { tipo: 'dia', fecha } o { tipo: 'rango', desde, hasta }, más el patrón que encajó. */
+export function leerFecha(texto, hoy = hoyISO()) {
+  // "por la mañana" es una hora del día, no el día de mañana; "esta mañana" es hoy.
+  const n = normalizar(texto)
+    .replace(/\b(?:por|de|a)\s+la\s+manana\b/g, ' ')
+    .replace(/\besta\s+manana\b/g, 'hoy');
+  for (const p of PATRONES_FECHA) {
+    const m = new RegExp(p.re).exec(n);
+    if (!m) continue;
+    const r = p.f(m, hoy);
+    if (r) return { ...r, patron: p.re };
+  }
+  return null;
+}
+
+/* ---------- buscar tareas por parecido ---------- */
+
+const VACIAS = new Set(
+  'el la los las lo de del a al en y o u un una unos unas que con por para mi mis tu tus su sus le les me se ya he ha has hay tarea tareas hecho hecha hechos hechas esta este eso esa como cuando es son tengo tienes toca marca marcar tacha completa termina terminado terminada acabado acabada entregado entregada'.split(' '),
+);
+const ALIAS = {
+  mates: 'matematicas',
+  mate: 'matematicas',
+  matematica: 'matematicas',
+  fyq: 'fisica',
+  quimica: 'fisica',
+  geo: 'geografia',
+  ingle: 'ingles',
+  edfisica: 'educacion',
+  gimnasia: 'educacion',
+  profe: 'profesor',
+};
+
+function palabras(s) {
+  return normalizar(s)
+    .split(/[\s/-]+/)
+    .filter((w) => w.length >= 3 && !VACIAS.has(w))
+    .map((w) => ALIAS[w] || w);
+}
+
+function parecido(a, b) {
+  if (a === b) return 1;
+  if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return 0.85;
+  if (a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5)) return 0.7;
+  return 0;
+}
+
+function puntuar(consulta, tarea) {
+  const q = palabras(consulta);
+  if (!q.length) return 0;
+  const t = palabras(`${tarea.titulo} ${tarea.asignatura || ''} ${tarea.tipo || ''}`);
+  if (!t.length) return 0;
+  let suma = 0;
+  for (const w of q) suma += Math.max(0, ...t.map((x) => parecido(w, x)));
+  return suma / q.length;
+}
+
+function todasLasTareas(vista) {
+  const r = [];
+  for (const s of SECCIONES_TAREAS) for (const t of vista[s].tareas) r.push({ ...t, seccion: s });
+  return r;
+}
+
+function ordenFecha(a, b) {
+  if (!a.fecha && !b.fecha) return 0;
+  if (!a.fecha) return 1;
+  if (!b.fecha) return -1;
+  return a.fecha.localeCompare(b.fecha);
+}
+
+/** Las tareas que más se parecen a la consulta, de más a menos. */
+export function buscarTareas(consulta, vista, { soloPendientes = false } = {}) {
+  return todasLasTareas(vista)
+    .filter((t) => !soloPendientes || !t.hecho)
+    .map((t) => ({ t, p: puntuar(consulta, t) }))
+    .filter((x) => x.p > 0)
+    .sort((a, b) => b.p - a.p || Number(a.t.hecho) - Number(b.t.hecho) || ordenFecha(a.t, b.t))
+    .map((x) => ({ ...x.t, parecido: x.p }));
+}
+
+/* ---------- piezas de las respuestas ---------- */
+
+const T = (v) => ({ t: 'texto', v });
+const L = (items) => ({ t: 'lista', items });
+const B = (v) => ({ t: 'botones', v });
+const respuesta = (bloques, estado = 'hablando', extra = {}) => ({ tipo: 'respuesta', bloques, estado, ...extra });
+
+function itemTarea(t, hoy, conFecha = true) {
+  const detalle = [];
+  if (conFecha && t.fecha) {
+    const d = diasHasta(t.fecha, hoy);
+    detalle.push(d < 0 && !t.hecho ? `Atrasada, ${fechaRelativa(t.fecha, hoy)}` : capital(fechaRelativa(t.fecha, hoy)));
+  }
+  if (t.asignatura) detalle.push(t.asignatura);
+  else detalle.push(NOMBRES[t.seccion]);
+  return { id: t.id, titulo: t.titulo, seccion: t.seccion, detalle: detalle.join(' · '), hecho: !!t.hecho, alta: t.prioridad === 'alta' };
+}
+
+function itemClase(c) {
+  return { titulo: `${c.hora ? `${c.hora} · ` : ''}${c.grupo || 'Clase de judo'}`, seccion: 'judo', detalle: c.lugar || 'Clase de judo', hecho: false, clase: true };
+}
+
+const PESO = { alta: 0, media: 1, baja: 2 };
+function ordenTareas(a, b) {
+  return ordenFecha(a, b) || (PESO[a.prioridad] ?? 1) - (PESO[b.prioridad] ?? 1);
+}
+
+function pendientesHasta(vista, hoy) {
+  const atrasadas = [];
+  const deHoy = [];
+  for (const t of todasLasTareas(vista)) {
+    if (t.hecho || !t.fecha) continue;
+    const d = diasHasta(t.fecha, hoy);
+    if (d < 0) atrasadas.push(t);
+    else if (d === 0) deHoy.push(t);
+  }
+  return { atrasadas: atrasadas.sort(ordenTareas), deHoy: deHoy.sort(ordenTareas) };
+}
+
+function clasesDelDia(vista, fecha) {
+  return vista.judo.clases.filter((c) => indiceDia(c.dia) === diaSemana(fecha)).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
+}
+
+function horaActual(ahora) {
+  return `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
+}
+
+/** La próxima clase de judo a partir de ahora. */
+function proximaClase(vista, hoy, ahora) {
+  const hora = horaActual(ahora);
+  for (let i = 0; i < 8; i += 1) {
+    const fecha = sumarDias(hoy, i);
+    const clases = clasesDelDia(vista, fecha).filter((c) => i > 0 || !c.hora || c.hora >= hora);
+    if (clases.length) return { fecha, clase: clases[0] };
+  }
+  return null;
+}
+
+function frasePendientes(vista, hoy) {
+  const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
+  const clases = clasesDelDia(vista, hoy);
+  const partes = [];
+  if (deHoy.length) partes.push(plural(deHoy.length, 'cosa para hoy', 'cosas para hoy'));
+  if (atrasadas.length) partes.push(plural(atrasadas.length, 'atrasada', 'atrasadas'));
+  if (clases.length) partes.push(`clase de judo a las ${lista(clases.map((c) => c.hora || '—'))}`);
+  if (!partes.length) return 'Hoy no tienes nada pendiente.';
+  return `Tienes ${lista(partes)}.`;
+}
+
+/* ---------- lo que Asta sabe hacer ---------- */
+
+function saludo(vista, hoy, ahora) {
+  const h = ahora.getHours();
+  const hola = h < 6 ? '¡Buenas noches' : h < 14 ? '¡Buenos días' : h < 21 ? '¡Buenas tardes' : '¡Buenas noches';
+  return respuesta([T(`${hola}! Aquí Asta, listo para darlo todo. ${frasePendientes(vista, hoy)}`), T('¿En qué te echo una mano?')], 'contento');
+}
+
+/** Lo primero que dice Asta al abrirlo. */
+export function saludoInicial(vista, hoy = hoyISO(), ahora = new Date()) {
+  return saludo(vista, hoy, ahora);
+}
+
+function ayuda() {
+  return respuesta([
+    T('¡Te ayudo con todo lo que hay en Asta! Prueba a decirme cosas como:'),
+    L([
+      { titulo: '«¿Qué tengo hoy?» o «¿y el viernes?»', detalle: 'Te digo tus tareas y clases de ese día', seccion: 'personal', hecho: false },
+      { titulo: '«Apunta estudiar historia para el jueves»', detalle: 'Apunto tareas nuevas por ti', seccion: 'instituto', hecho: false },
+      { titulo: '«Ya he hecho lo del dentista»', detalle: 'Marco tareas como hechas', seccion: 'personal', hecho: false },
+      { titulo: '«¿Cuándo es el examen de historia?»', detalle: 'Busco en tus tareas', seccion: 'instituto', hecho: false },
+      { titulo: '«¿Cuándo tengo judo?»', detalle: 'Tu horario y la próxima clase', seccion: 'judo', hecho: false },
+      { titulo: '«¿Cómo voy de gastos?»', detalle: 'Ahorro, objetivo y recortes', seccion: 'gastos', hecho: false },
+    ]),
+    T('Y lo que yo no sepa, se lo preguntamos a Claude.'),
+  ]);
+}
+
+function quienSoy() {
+  return respuesta([
+    T('¡Soy Asta, tu asistente! Vivo aquí dentro y me sé tus tareas, tu horario de judo y tus gastos.'),
+    T('Puedo decirte qué te toca, apuntar cosas y marcarlas como hechas. Lo que se me escape, se lo pasamos a Claude.'),
+  ], 'contento');
+}
+
+function delDia(vista, fecha, hoy) {
+  const eventos = eventosDelDia(vista, fecha);
+  const pendientes = eventos.filter((e) => !e.hecho);
+  const cuando = fechaRelativa(fecha, hoy);
+  if (diasHasta(fecha, hoy) === 0) {
+    const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
+    const clases = clasesDelDia(vista, hoy);
+    if (!atrasadas.length && !deHoy.length && !clases.length) {
+      return respuesta([T('Hoy no tienes nada pendiente. ¡Buen momento para adelantar algo!')], 'contento');
+    }
+    const items = [...atrasadas.map((t) => itemTarea(t, hoy)), ...deHoy.map((t) => itemTarea(t, hoy)), ...clases.map(itemClase)];
+    const animo = atrasadas.length + deHoy.length > 3 ? 'Hay bastante, pero paso a paso se saca todo.' : '¡Vamos a por ello!';
+    return respuesta([T(`${frasePendientes(vista, hoy)} ${animo}`), L(items)]);
+  }
+  if (!pendientes.length) {
+    return respuesta([T(`${capital(cuando)} no tienes nada${eventos.length ? ' pendiente: ¡ya está todo hecho!' : '. Día libre.'}`)], 'contento');
+  }
+  const tareas = pendientes.filter((e) => e.tipo === 'tarea');
+  const clases = pendientes.filter((e) => e.tipo === 'clase');
+  const partes = [];
+  if (tareas.length) partes.push(plural(tareas.length, 'tarea', 'tareas'));
+  if (clases.length) partes.push(plural(clases.length, 'clase de judo', 'clases de judo'));
+  const items = pendientes.map((e) =>
+    e.tipo === 'clase'
+      ? { titulo: `${e.hora ? `${e.hora} · ` : ''}${e.titulo}`, seccion: 'judo', detalle: e.sub || 'Clase de judo', hecho: false, clase: true }
+      : itemTarea({ ...todasLasTareas(vista).find((t) => t.id === e.id), seccion: e.seccion }, hoy, false),
+  );
+  return respuesta([T(`${capital(cuando)} tienes ${lista(partes)}:`), L(items)]);
+}
+
+function delRango(vista, r, hoy) {
+  const items = [];
+  let tareas = 0;
+  for (let f = r.desde; f <= r.hasta; f = sumarDias(f, 1)) {
+    for (const e of eventosDelDia(vista, f)) {
+      if (e.hecho) continue;
+      const cuando = capital(fechaRelativa(f, hoy));
+      if (e.tipo === 'clase') items.push({ titulo: `${e.titulo}`, seccion: 'judo', detalle: `${cuando}${e.hora ? ` a las ${e.hora}` : ''}`, hecho: false, clase: true });
+      else {
+        tareas += 1;
+        const t = todasLasTareas(vista).find((x) => x.id === e.id);
+        items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando} · ${t.asignatura || NOMBRES[e.seccion]}` });
+      }
+    }
+  }
+  if (!items.length) return respuesta([T(`Para ${r.nombre} no tienes nada apuntado. ¡Tranquilidad total!`)], 'contento');
+  const clases = items.length - tareas;
+  const partes = [];
+  if (tareas) partes.push(plural(tareas, 'tarea pendiente', 'tareas pendientes'));
+  if (clases) partes.push(plural(clases, 'clase de judo', 'clases de judo'));
+  return respuesta([T(`Para ${r.nombre} tienes ${lista(partes)}:`), L(items.slice(0, 12))]);
+}
+
+function atrasadas(vista, hoy) {
+  const { atrasadas: a } = pendientesHasta(vista, hoy);
+  if (!a.length) return respuesta([T('No tienes nada atrasado. ¡Así me gusta!')], 'contento');
+  return respuesta([T(`Tienes ${plural(a.length, 'cosa atrasada', 'cosas atrasadas')}. Yo empezaría por la primera:`), L(a.map((t) => itemTarea(t, hoy)))]);
+}
+
+function deTipo(vista, tipo, texto, hoy) {
+  let tareas = vista.instituto.tareas
+    .filter((t) => !t.hecho && t.tipo === tipo && (!t.fecha || diasHasta(t.fecha, hoy) >= -30))
+    .map((t) => ({ ...t, seccion: 'instituto' }));
+  const resto = palabras(texto).filter((w) => !/^(examen|examenes|control|controles|prueba|pruebas|deberes|trabajo|trabajos|proximo|proximos|siguiente|cual|cuales|queda|quedan|falta|faltan|dime)$/.test(w));
+  if (resto.length) {
+    const filtradas = tareas.filter((t) => puntuar(resto.join(' '), t) >= 0.5);
+    if (filtradas.length) tareas = filtradas;
+  }
+  tareas.sort(ordenTareas);
+  const nombre = {
+    examen: ['examen pendiente', 'exámenes pendientes', 'exámenes'],
+    deberes: ['tarea de deberes pendiente', 'tareas de deberes pendientes', 'deberes'],
+    trabajo: ['trabajo pendiente', 'trabajos pendientes', 'trabajos'],
+  }[tipo];
+  if (!tareas.length) return respuesta([T(`No tienes ${nombre[2]} pendientes. ¡Bien!`)], 'contento');
+  const primero = tareas.find((t) => t.fecha && diasHasta(t.fecha, hoy) >= 0);
+  let frase;
+  if (tipo === 'examen' && primero) {
+    const d = diasHasta(primero.fecha, hoy);
+    const queda = d > 1 ? ` Quedan ${d} días: ¡a estudiar!` : d === 1 ? ' ¡Es mañana, repasa hoy!' : ' ¡Es hoy, mucha suerte!';
+    frase = `Tu próximo examen es «${primero.titulo}»${primero.asignatura ? ` (${primero.asignatura})` : ''}, ${fechaRelativa(primero.fecha, hoy)}.${queda}`;
+  } else {
+    frase = `Tienes ${plural(tareas.length, nombre[0], nombre[1])}:`;
+  }
+  return respuesta([T(frase), L(tareas.slice(0, 8).map((t) => itemTarea(t, hoy)))]);
+}
+
+function deSeccion(vista, s, hoy) {
+  const pendientes = vista[s].tareas.filter((t) => !t.hecho).map((t) => ({ ...t, seccion: s })).sort(ordenTareas);
+  if (!pendientes.length) return respuesta([T(`En ${NOMBRES[s]} lo tienes todo hecho. ¡Crack!`)], 'contento');
+  return respuesta([T(`En ${NOMBRES[s]} tienes ${plural(pendientes.length, 'cosa pendiente', 'cosas pendientes')}:`), L(pendientes.slice(0, 10).map((t) => itemTarea(t, hoy)))]);
+}
+
+function horarioJudo(vista, hoy, ahora) {
+  const clases = [...vista.judo.clases].sort((a, b) => {
+    const ia = indiceDia(a.dia);
+    const ib = indiceDia(b.dia);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (a.hora || '').localeCompare(b.hora || '');
+  });
+  if (!clases.length) return respuesta([T('Todavía no tienes clases de judo en el horario. La IA puede añadirlas en los datos.')], 'dudando');
+  const prox = proximaClase(vista, hoy, ahora);
+  const bloques = [];
+  if (prox) {
+    const c = prox.clase;
+    bloques.push(T(`Tu próxima clase es ${fechaRelativa(prox.fecha, hoy)}${c.hora ? ` a las ${c.hora}` : ''}: ${c.grupo || 'judo'}${c.lugar ? `, en ${c.lugar}` : ''}. ¡A darlo todo en el tatami!`));
+  }
+  bloques.push(L(clases.map((c) => ({ titulo: `${capital(c.dia)}${c.hora ? ` · ${c.hora}` : ''}`, seccion: 'judo', detalle: [c.grupo, c.lugar].filter(Boolean).join(' · '), hecho: false, clase: true }))));
+  return respuesta(bloques);
+}
+
+function gastos(vista) {
+  const g = vista.gastos;
+  const r = resumenGastos(g);
+  if (!r.hayDatos) return respuesta([T('Aún no tengo datos de gastos de este mes. Cuando la IA los ponga, te los cuento.')], 'dudando');
+  const bloques = [T(`Este mes llevas ${euros(r.gastado)} gastados de ${euros(r.presupuesto)} presupuestados. Ahorro previsto: ${euros(r.previsto)}${r.objetivo > 0 ? ` (tu objetivo es ${euros(r.objetivo)})` : ''}.`)];
+  const pasadas = g.categorias.filter((c) => c.gastado > c.presupuesto);
+  if (pasadas.length) bloques.push(T(`Ojo: te has pasado en ${lista(pasadas.map((c) => `${c.nombre} (${euros(c.gastado - c.presupuesto)})`))}.`));
+  if (r.objetivo > 0 && r.faltan > 0) {
+    bloques.push(T(`Te faltan ${euros(r.faltan)} para el objetivo.${g.recortes.length ? ' Estos recortes te ayudan:' : ''}`));
+    if (g.recortes.length) {
+      bloques.push(L(g.recortes.map((x) => ({ titulo: `${x.categoria || 'General'}: −${euros(x.cantidad)}`, seccion: 'gastos', detalle: x.consejo || '', hecho: false }))));
+    }
+    return respuesta(bloques);
+  }
+  if (r.objetivo > 0) bloques.push(T(`¡Llegas al objetivo y te sobran ${euros(-r.faltan)}! Sigue así.`));
+  return respuesta(bloques, r.objetivo > 0 ? 'contento' : 'hablando');
+}
+
+function progreso(vista, hoy) {
+  const r = resumenHoy(vista, hoy);
+  const porSeccion = SECCIONES_TAREAS.map((s) => `${NOMBRES[s]}: ${vista[s].tareas.filter((t) => !t.hecho).length}`);
+  const bloques = [];
+  if (r.total) bloques.push(T(`Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy${r.pct >= 80 ? '. ¡Vas como un tiro!' : r.pct >= 50 ? '. ¡Buen ritmo!' : '. ¡Ánimo, que se puede!'}`));
+  else bloques.push(T('No había nada con fecha hasta hoy, así que vas al día.'));
+  bloques.push(T(`Pendientes por apartado → ${porSeccion.join(' · ')}.`));
+  const g = resumenGastos(vista.gastos);
+  if (g.hayDatos && g.objetivo > 0) {
+    bloques.push(T(g.faltan > 0 ? `En gastos te faltan ${euros(g.faltan)} para tu objetivo de ahorro.` : 'En gastos vas cumpliendo tu objetivo de ahorro.'));
+  }
+  return respuesta(bloques, r.pct >= 80 ? 'contento' : 'hablando');
+}
+
+function consejo(vista, hoy) {
+  const { atrasadas: a, deHoy } = pendientesHasta(vista, hoy);
+  const candidatas = [...a, ...deHoy];
+  let primera = candidatas.find((t) => t.prioridad === 'alta') || candidatas[0];
+  if (!primera) {
+    primera = todasLasTareas(vista)
+      .filter((t) => !t.hecho && t.fecha && diasHasta(t.fecha, hoy) > 0)
+      .sort(ordenTareas)[0];
+  }
+  const bloques = [];
+  if (primera) {
+    const d = primera.fecha ? diasHasta(primera.fecha, hoy) : null;
+    const cuando = d === null ? '' : d < 0 ? ', que va atrasada' : d === 0 ? ', que es para hoy' : `, que es para ${fechaRelativa(primera.fecha, hoy)}`;
+    bloques.push(T(`Yo empezaría por «${primera.titulo}»${cuando}. Cuando la termines, dímelo y la marco.`));
+    bloques.push(L([itemTarea(primera, hoy)]));
+  } else {
+    bloques.push(T('No tienes nada pendiente. ¡Aprovecha para descansar o entrenar!'));
+  }
+  if (vista.mensaje_del_dia) bloques.push(T(`El consejo de hoy: ${vista.mensaje_del_dia}`));
+  return respuesta(bloques);
+}
+
+function general(vista, hoy) {
+  const todas = todasLasTareas(vista).filter((t) => !t.hecho);
+  if (!todas.length) return respuesta([T('No tienes nada pendiente. ¡Todo hecho!')], 'contento');
+  const ordenadas = [...todas].sort(ordenTareas);
+  return respuesta([
+    T(`Tienes ${plural(todas.length, 'tarea pendiente', 'tareas pendientes')} en total. Estas son las más cercanas:`),
+    L(ordenadas.slice(0, 8).map((t) => itemTarea(t, hoy))),
+  ]);
+}
+
+function sobreTarea(t, hoy) {
+  if (t.hecho) return respuesta([T(`«${t.titulo}» ya está hecha. ¡Una menos!`), L([itemTarea(t, hoy)])], 'contento');
+  if (!t.fecha) return respuesta([T(`«${t.titulo}» está en ${NOMBRES[t.seccion]}, sin fecha.`), L([itemTarea(t, hoy)])]);
+  const d = diasHasta(t.fecha, hoy);
+  const extra = d < 0 ? ' Va atrasada: ¡vamos a sacarla!' : d === 0 ? ' ¡Que no se te pase!' : d === 1 ? ' ¡Ve preparándolo!' : ` Quedan ${d} días.`;
+  return respuesta([T(`«${t.titulo}» es ${fechaRelativa(t.fecha, hoy)}.${extra}`), L([itemTarea(t, hoy)])]);
+}
+
+function desconocido() {
+  return respuesta(
+    [
+      T(azar(['Eso se me escapa… ¡pero Claude seguro que lo sabe!', 'Uf, de eso no sé. ¡Se lo preguntamos a Claude!', 'Ahí no llego yo solo, pero Claude sí.'])),
+      T('Le copio tu pregunta junto con tus datos y te abro Claude: solo tienes que pegarlo.'),
+      B([{ texto: 'Preguntar a Claude', accion: 'claude' }]),
+    ],
+    'dudando',
+    { desconocido: true },
+  );
+}
+
+/* ---------- apuntar tareas ---------- */
+
+const RE_ANADIR =
+  /^(?:oye\s+|porfa\s+|por\s+favor\s+|asta\s+)?(?:anade(?:me)?|anadir|apunta(?:me)?|apuntar|anota(?:me)?|anotar|agrega(?:me)?|agregar|recuerdame|nueva\s+tarea|crea(?:me)?\s+(?:una\s+)?(?:tarea|recordatorio|nota))\b/;
+
+const ASIGNATURAS = [
+  [/\b(?:matematicas?|mates?)\b/, 'Matemáticas'],
+  [/\blengua\b/, 'Lengua'],
+  [/\bliteratura\b/, 'Literatura'],
+  [/\bingles\b/, 'Inglés'],
+  [/\bfrances\b/, 'Francés'],
+  [/\baleman\b/, 'Alemán'],
+  [/\bhistoria\b/, 'Historia'],
+  [/\bgeografia\b/, 'Geografía'],
+  [/\b(?:fisica\s+y\s+quimica|fyq|quimica)\b/, 'Física y Química'],
+  [/\b(?:educacion\s+fisica|gimnasia)\b/, 'Educación Física'],
+  [/\bfisica\b/, 'Física y Química'],
+  [/\bbiologia\b/, 'Biología'],
+  [/\btecnologia\b/, 'Tecnología'],
+  [/\binformatica\b/, 'Informática'],
+  [/\bfilosofia\b/, 'Filosofía'],
+  [/\blatin\b/, 'Latín'],
+  [/\bgriego\b/, 'Griego'],
+  [/\beconomia\b/, 'Economía'],
+  [/\bmusica\b/, 'Música'],
+  [/\b(?:plastica|dibujo)\b/, 'Plástica'],
+  [/\breligion\b/, 'Religión'],
+];
+const PALABRAS_INSTITUTO = /\b(?:instituto|insti|examen|examenes|control|deberes|ejercicios?|tema|redaccion|lectura|libro|estudiar|repasar|exposicion|selectividad|evau|ebau|recuperacion)\b/;
+const PALABRAS_JUDO = /\b(?:judo|cinturon|cinturones|kata|randori|ukemis?|torneo|tatami|dojo|alumnos|entreno|entrenamiento|alevin|alevines|infantil|infantiles|competicion|judogi|kimono|grado|club)\b/;
+
+function asignaturaDe(n, vista) {
+  for (const [re, nombre] of ASIGNATURAS) if (re.test(n)) return nombre;
+  for (const t of vista.instituto.tareas) {
+    if (t.asignatura && new RegExp(`\\b${normalizar(t.asignatura)}\\b`).test(n)) return t.asignatura;
+  }
+  return '';
+}
+
+function limpiarTitulo(original, fecha) {
+  let s = original
+    .replace(/^[\s¿¡"'«“]+/, '')
+    .replace(/^asta\s*[,:]?\s+/i, '')
+    .replace(new RegExp(flexible('\\s*,?\\s*\\b(?:por\\s+favor|porfa)\\b'), 'gi'), ' ');
+  s = s.replace(new RegExp(flexible(RE_ANADIR.source.replace('^', '^\\s*')), 'i'), ' ');
+  s = s.replace(new RegExp(`^\\s*(?:${flexible('(?:una|la|otra|esta)\\s+')})?${flexible('(?:tarea|recordatorio|cosa|nota)')}(?:\\s*:|\\s+${flexible('(?:de|para|que)')}\\b)?`, 'i'), ' ');
+  s = s.replace(/^\s*(?:que|de|:)\s+/i, ' ');
+  if (fecha) s = s.replace(new RegExp(flexible(fecha.patron), 'i'), ' ');
+  s = s.replace(new RegExp(flexible('\\b(?:en|al|a)\\s+(?:el\\s+)?(?:apartado\\s+de\\s+|seccion\\s+de\\s+)?(?:instituto|personal|judo)\\b'), 'i'), ' ');
+  s = s.replace(new RegExp(flexible('\\b(?:es\\s+)?(?:muy\\s+)?(?:urgente|importante|con\\s+prioridad\\s+(?:alta|media|baja)|prioridad\\s+(?:alta|media|baja)|sin\\s+prisa)\\b'), 'gi'), ' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/^(?:[,:;.-]\s*)+|(?:\s*[,:;.-])+$/g, '').trim();
+  s = s.replace(new RegExp(`^${flexible('(?:que|de|para|el|la|a)')}\\s+`, 'i'), '');
+  s = s.replace(new RegExp(`\\s+${flexible('(?:para|el|la|de|del|a|y|en)')}$`, 'i'), '');
+  return capital(s.trim()).slice(0, 200);
+}
+
+function planAnadir(original, n, vista, hoy) {
+  const fecha = leerFecha(n, hoy);
+  let seccion = '';
+  if (/\b(?:en|al|a)\s+(?:el\s+)?(?:apartado\s+de\s+|seccion\s+de\s+)?instituto\b/.test(n)) seccion = 'instituto';
+  else if (/\b(?:en|al|a)\s+(?:el\s+)?(?:apartado\s+de\s+|seccion\s+de\s+)?personal\b/.test(n)) seccion = 'personal';
+  else if (/\b(?:en|al|a)\s+(?:el\s+)?(?:apartado\s+de\s+|seccion\s+de\s+)?judo\b/.test(n)) seccion = 'judo';
+  const asignatura = asignaturaDe(n, vista);
+  if (!seccion) seccion = PALABRAS_JUDO.test(n) ? 'judo' : asignatura || PALABRAS_INSTITUTO.test(n) ? 'instituto' : 'personal';
+  const titulo = limpiarTitulo(original, fecha);
+  if (!titulo) {
+    return respuesta([T('¿Qué quieres que apunte? Dímelo así: «Apunta estudiar historia para el jueves».')], 'dudando');
+  }
+  let prioridad = 'media';
+  if (/\b(?:urgente|importante|prioridad\s+alta|con\s+prioridad\s+alta)\b/.test(n)) prioridad = 'alta';
+  else if (/\b(?:sin\s+prisa|prioridad\s+baja|cuando\s+pueda)\b/.test(n)) prioridad = 'baja';
+  const campos = { titulo, fecha: fecha ? (fecha.tipo === 'dia' ? fecha.fecha : fecha.desde) : '', prioridad, notas: '' };
+  if (seccion === 'instituto') {
+    campos.asignatura = asignatura;
+    campos.tipo = /\b(?:examen|control|prueba|recuperacion)\b/.test(n) ? 'examen' : /\b(?:trabajo|proyecto|exposicion|presentacion)\b/.test(n) ? 'trabajo' : 'deberes';
+  }
+  return { tipo: 'anadir', seccion, campos };
+}
+
+/** Lo que dice Asta después de apuntar una tarea. */
+export function textoAnadida(tarea, seccion, hoy = hoyISO()) {
+  const cuando = tarea.fecha ? ` para ${fechaRelativa(tarea.fecha, hoy)}` : ' sin fecha';
+  return respuesta(
+    [
+      T(`${azar(['¡Apuntado!', '¡Hecho, apuntada!', '¡Marchando!'])} «${tarea.titulo}» en ${NOMBRES[seccion]}${cuando}.`),
+      L([itemTarea({ ...tarea, seccion }, hoy)]),
+      B([
+        { texto: 'Deshacer', accion: 'deshacer-anadir', id: tarea.id },
+        { texto: `Ver ${NOMBRES[seccion]}`, accion: 'ir', ruta: seccion },
+      ]),
+    ],
+    'contento',
+  );
+}
+
+/* ---------- marcar tareas como hechas ---------- */
+
+const RE_MARCAR =
+  /^(?:marca(?:me)?|marcar|tacha(?:me)?|tachar|completa|completar|termina|terminar|finaliza|cierra)\b|\b(?:ya\s+)?(?:he|hemos|acabo\s+de)\s+(?:hecho|terminado|acabado|completado|entregado|hacer|terminar|acabar|entregar)\b|\bya\s+(?:hice|termine|acabe|entregue|esta\s+hech[oa]|tengo\s+hech[oa])\b|\bcomo\s+(?:hech[oa]|completad[oa]|terminad[oa])\b/;
+
+function planMarcar(n, vista, hoy) {
+  const consulta = n
+    .replace(RE_MARCAR, ' ')
+    .replace(/\b(?:ya|lo|la|el|de|del|como|hech[oa]|completad[oa]|terminad[oa]|tarea|que|he|hecho)\b/g, ' ')
+    .trim();
+  const pendientes = buscarTareas(consulta, vista, { soloPendientes: true });
+  if (consulta && !pendientes.length) {
+    const [hecha] = buscarTareas(consulta, vista).filter((t) => t.hecho);
+    if (hecha && hecha.parecido >= 0.5) {
+      return respuesta([T(`«${hecha.titulo}» ya la tenías marcada como hecha. ¡Bien hecho!`), L([itemTarea(hecha, hoy)])], 'contento');
+    }
+  }
+  if (!consulta || !pendientes.length) {
+    const { atrasadas: a, deHoy } = pendientesHasta(vista, hoy);
+    const opciones = [...a, ...deHoy];
+    if (!opciones.length) {
+      return respuesta([T('No encuentro esa tarea entre las pendientes. Dime alguna palabra de su título y la busco.')], 'dudando');
+    }
+    return respuesta(
+      [T(consulta ? 'No encuentro esa tarea. ¿Es alguna de estas? Toca el círculo para marcarla:' : '¿Cuál has terminado? Toca el círculo para marcarla:'), L(opciones.map((t) => itemTarea(t, hoy)))],
+      'dudando',
+    );
+  }
+  const [mejor, segunda] = pendientes;
+  const claro = mejor.parecido >= 0.5 && (!segunda || mejor.parecido - segunda.parecido >= 0.15);
+  if (claro) return { tipo: 'marcar', id: mejor.id, titulo: mejor.titulo, seccion: mejor.seccion };
+  const parecidas = pendientes.filter((t) => t.parecido >= Math.max(0.34, mejor.parecido - 0.2)).slice(0, 5);
+  return respuesta([T('Tengo varias que se parecen. ¿Cuál es? Toca el círculo para marcarla:'), L(parecidas.map((t) => itemTarea(t, hoy)))], 'dudando');
+}
+
+/** Lo que dice Asta después de marcar una tarea como hecha. */
+export function textoMarcada(tarea, hoy = hoyISO()) {
+  return respuesta(
+    [
+      T(`${azar(['¡Una menos!', '¡Así se hace!', '¡Toma ya!'])} He marcado «${tarea.titulo}» como hecha.`),
+      B([{ texto: 'Deshacer', accion: 'deshacer-marcar', id: tarea.id }]),
+    ],
+    'contento',
+  );
+}
+
+/* ---------- entender la frase ---------- */
+
+const RE = {
+  ayuda: /\b(?:ayuda|que\s+(?:puedes|sabes)\s+hacer|como\s+(?:funcionas|te\s+uso)|comandos|instrucciones)\b/,
+  quien: /\b(?:quien\s+eres|como\s+te\s+llamas|que\s+eres|presentate)\b/,
+  saludo: /^(?:hola+|holi|buenas|buenos\s+dias|buenas\s+(?:tardes|noches)|hey|ey|que\s+tal|que\s+pasa|saludos)\b/,
+  gracias: /\b(?:gracias|grax|thanks?|genial|perfecto|guay|vale|ok|okey|okay|jaja\w*|jeje\w*|crack|maquina|top)\b/,
+  atrasadas: /\b(?:atrasad[ao]s?|retrasad[ao]s?|vencid[ao]s?|se\s+me\s+(?:ha|han)\s+pasado|llevo\s+tarde)\b/,
+  examen: /\b(?:examen|examenes|control|controles|prueba|pruebas)\b/,
+  deberes: /\bdeberes\b/,
+  trabajo: /\btrabajos?\b/,
+  gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?)\b/,
+  progreso: /\b(?:como\s+voy|que\s+tal\s+voy|resumen|progreso|estado|cuanto\s+llevo|balance|cuant[ao]s?\s+(?:tareas\s+|cosas\s+)?(?:he\s+(?:hecho|terminado|acabado)|llevo\s+hech[ao]s))\b/,
+  consejo: /\b(?:consejo|que\s+hago|por\s+donde\s+empiezo|que\s+me\s+recomiendas|prioridad(?:es)?|motivame|animo|que\s+deberia)\b/,
+  clases: /\b(?:clases|horario|entreno|entrenar|tatami|dar\s+clase|proxima\s+clase|clase\s+de\s+judo)\b/,
+  judo: /\bjudo\b/,
+  instituto: /\b(?:instituto|insti|cole)\b/,
+  personal: /\bpersonal(?:es)?\b/,
+  buscar: /^(?:y\s+)?(?:cuando|para\s+cuando|que\s+dia|donde\s+esta|busca|buscame)\b/,
+  general: /\b(?:tareas|pendientes?|que\s+tengo|que\s+me\s+queda|que\s+hay|que\s+toca|me\s+toca)\b/,
+  pregunta: /^(?:que|cuant|cuales|como)/,
+};
+
+// Palabras de "tema" que no sirven para reconocer una tarea concreta.
+const TEMAS = /\b(?:judo|clases?|instituto|insti|personal|gastos?|hoy|manana|semana|proxima|proximo|siguiente)\b/g;
+
+/**
+ * Entiende lo que le escribes a Asta.
+ * @param {string} entrada lo que ha escrito la persona
+ * @param {object} vista los datos que se ven en la web
+ */
+export function pensar(entrada, vista, hoy = hoyISO(), ahora = new Date()) {
+  const n = normalizar(entrada);
+  if (!n) return respuesta([T('¿Me dices algo? Escríbeme lo que necesites.')], 'dudando');
+
+  if (RE_ANADIR.test(n)) return planAnadir(String(entrada), n, vista, hoy);
+  if (RE_MARCAR.test(n) && !RE.pregunta.test(n)) return planMarcar(n, vista, hoy);
+  if (RE.ayuda.test(n)) return ayuda();
+  if (RE.quien.test(n)) return quienSoy();
+  const corta = n.split(' ').length <= 4;
+  if (RE.gracias.test(n) && corta) {
+    return respuesta([T(azar(['¡A mandar! Aquí estoy para lo que necesites.', '¡De nada! Seguimos dándolo todo.', '¡Para eso estoy!']))], 'contento');
+  }
+  // Un saludo solo ("hola", "buenas") se contesta con el resumen; si trae pregunta, se contesta la pregunta.
+  const sinSaludo = n.replace(RE.saludo, ' ').replace(/\basta\b/g, ' ').trim();
+  if (RE.saludo.test(n) && !sinSaludo) return saludo(vista, hoy, ahora);
+  const q = sinSaludo || n;
+
+  // "¿Cuándo es…?": primero se busca una tarea concreta (los exámenes, deberes y trabajos van aparte).
+  if (RE.buscar.test(q) && !RE.examen.test(q) && !RE.deberes.test(q) && !RE.trabajo.test(q)) {
+    const consulta = q.replace(RE.buscar, ' ').replace(TEMAS, ' ');
+    const encontradas = buscarTareas(consulta, vista);
+    if (encontradas.length && encontradas[0].parecido >= 0.5) return sobreTarea(encontradas[0], hoy);
+  }
+
+  if (RE.gastos.test(q)) return gastos(vista);
+  if (RE.atrasadas.test(q)) return atrasadas(vista, hoy);
+  if (RE.examen.test(q)) return deTipo(vista, 'examen', q, hoy);
+  if (RE.deberes.test(q)) return deTipo(vista, 'deberes', q, hoy);
+  if (RE.progreso.test(q)) return progreso(vista, hoy);
+  if (RE.consejo.test(q)) return consejo(vista, hoy);
+  if (RE.judo.test(q) || RE.clases.test(q)) {
+    if (RE.clases.test(q) || /\bcuando\b/.test(q) || !vista.judo.tareas.some((t) => !t.hecho)) return horarioJudo(vista, hoy, ahora);
+    return deSeccion(vista, 'judo', hoy);
+  }
+  if (RE.trabajo.test(q)) return deTipo(vista, 'trabajo', q, hoy);
+
+  const fecha = leerFecha(q, hoy);
+  if (fecha) return fecha.tipo === 'dia' ? delDia(vista, fecha.fecha, hoy) : delRango(vista, fecha, hoy);
+  if (RE.instituto.test(q)) return deSeccion(vista, 'instituto', hoy);
+  if (RE.personal.test(q)) return deSeccion(vista, 'personal', hoy);
+  if (RE.general.test(q)) return general(vista, hoy);
+
+  // ¿Habla de alguna tarea concreta? ("lo del dentista")
+  const encontradas = buscarTareas(q.replace(TEMAS, ' '), vista);
+  if (encontradas.length && encontradas[0].parecido >= 0.67) return sobreTarea(encontradas[0], hoy);
+  if (RE.saludo.test(n)) return saludo(vista, hoy, ahora);
+  return desconocido();
+}
+
+/** Texto que se copia para Claude: la pregunta, la fecha y todos los datos. */
+export function textoParaClaude(pregunta, datosJson, hoy = hoyISO()) {
+  const [a, m, d] = hoy.split('-').map(Number);
+  const fecha = `${DIAS[diaSemana(hoy)]} ${d} de ${MESES[m - 1]} de ${a}`;
+  const p = String(pregunta || '').trim();
+  return [
+    'Hola, Claude. Te escribo desde Asta, mi organizador personal (instituto, cosas personales, las clases de judo que doy y mis gastos del mes).',
+    `Hoy es ${fecha}. Estos son mis datos actuales en JSON:`,
+    '```json',
+    datosJson,
+    '```',
+    p ? `Mi pregunta: ${p}` : 'Ayúdame a organizarme con estos datos.',
+    'Respóndeme en español, de forma breve y práctica.',
+  ].join('\n');
+}

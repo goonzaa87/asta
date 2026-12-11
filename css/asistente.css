@@ -1,0 +1,1202 @@
+/* Asistente Asta: avatares, burbuja del móvil, panel con la "videollamada" y el chat.
+   Las animaciones dependen del estado de Asta, que está en <html data-asta="…">:
+   reposo, pensando, hablando, contento o dudando. */
+
+:root {
+  /* móvil: noche azul con chispas blancas (va con el tema blanco) */
+  --asta-escena-1: #1c2350;
+  --asta-escena-2: #090b1d;
+  --asta-aura: rgba(140, 156, 255, 0.5);
+  --asta-particula: #e8ecff;
+  --asta-logo: #9aa3ff;
+}
+
+@media (min-width: 900px) {
+  :root {
+    /* ordenador: rojo antimagia con chispas rojas */
+    --asta-escena-1: #4d0a19;
+    --asta-escena-2: #130307;
+    --asta-aura: rgba(255, 36, 66, 0.5);
+    --asta-particula: #ff4357;
+    --asta-logo: #ff5a6b;
+  }
+}
+
+/* ---------- Asta (SVG con la foto y los párpados) ---------- */
+
+.asta-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.asta-pestana {
+  fill: none;
+  stroke: #2a1714;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.asta-brillo-ojo {
+  mix-blend-mode: screen;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: asta-ojo 3s ease-in-out infinite;
+}
+
+/* avatar redondo pequeño */
+.asta-mini {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+
+/* texto del estado ("en línea", "pensando…") */
+.asta-estado-texto::after {
+  content: 'en línea';
+}
+
+html[data-asta='pensando'] .asta-estado-texto::after {
+  content: 'pensando…';
+}
+
+html[data-asta='hablando'] .asta-estado-texto::after {
+  content: 'escribiendo…';
+}
+
+html[data-asta='contento'] .asta-estado-texto::after {
+  content: '¡a tope!';
+}
+
+html[data-asta='dudando'] .asta-estado-texto::after {
+  content: 'dudando…';
+}
+
+/* ---------- burbuja flotante del móvil ---------- */
+
+.boton-asta {
+  position: fixed;
+  z-index: 11;
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: transform 0.35s var(--curva), opacity 0.25s;
+}
+
+.boton-asta .asta-mini {
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px rgba(var(--rojo-rgb), 0.55), 0 14px 26px -10px rgba(var(--sombra-rgb), 0.85),
+    0 0 28px -4px rgba(var(--rojo-rgb), 0.55);
+  animation: asta-flotar 3.4s ease-in-out infinite;
+}
+
+/* puntito verde de "en línea" */
+.boton-asta::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #34c759;
+  border: 2.5px solid #fff;
+  animation: asta-flotar 3.4s ease-in-out infinite;
+}
+
+html[data-asta='pensando'] .boton-asta::after {
+  background: #ffb340;
+}
+
+.boton-asta:active {
+  transform: scale(0.92);
+}
+
+/* si sale un aviso abajo, la burbuja se aparta hacia arriba */
+body:has(.aviso:not([hidden])) .boton-asta {
+  transform: translateY(-58px);
+}
+
+html.asistente-abierto .boton-asta {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .boton-asta {
+    display: none;
+  }
+}
+
+/* ---------- panel (diálogo) ---------- */
+
+html.asistente-abierto {
+  overflow: hidden;
+}
+
+.asistente {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 560px;
+  height: min(94dvh, 820px);
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 30px 30px 0 0;
+  background: transparent;
+  color: var(--tinta);
+  overflow: visible;
+}
+
+.asistente[open] {
+  display: flex;
+  animation: asta-hoja 0.45s var(--curva);
+}
+
+.asistente::backdrop {
+  background: rgba(16, 14, 30, 0.32);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+@media (min-width: 900px) {
+  .asistente {
+    inset: 16px 16px 16px auto;
+    width: 430px;
+    max-width: calc(100vw - 32px);
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    margin: 0;
+    border-radius: 30px;
+  }
+
+  .asistente[open] {
+    animation-name: asta-lado;
+  }
+}
+
+.asta-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--cristal-fuerte);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 30px 70px -20px rgba(var(--sombra-rgb), 0.6);
+}
+
+/* ---------- escenario: la "videollamada" ---------- */
+
+.asta-escenario {
+  position: relative;
+  flex: none;
+  height: clamp(220px, 34dvh, 290px);
+  overflow: hidden;
+  color: #fff;
+  background: radial-gradient(90% 110% at 50% 40%, #000 0%, #000 26%, var(--asta-escena-1) 62%, var(--asta-escena-2) 100%);
+}
+
+/* asa de la hoja (solo móvil) */
+.asta-escenario::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  left: 50%;
+  width: 38px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.42);
+  transform: translateX(-50%);
+}
+
+@media (min-width: 900px) {
+  .asta-escenario {
+    height: clamp(220px, 40vh, 300px);
+  }
+
+  .asta-escenario::before {
+    display: none;
+  }
+}
+
+.asta-escena {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.asta-aura {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(0, 0, 0, 0) 22%, var(--asta-aura) 37%, rgba(0, 0, 0, 0) 58%);
+  animation: asta-aura 5s ease-in-out infinite;
+}
+
+html[data-asta='pensando'] .asta-aura {
+  animation-duration: 1.6s;
+}
+
+.asta-chispas i {
+  --deriva: 16px;
+  position: absolute;
+  bottom: -8px;
+  left: calc(4% + var(--n) * 8%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--asta-particula);
+  box-shadow: 0 0 8px 2px var(--asta-particula);
+  opacity: 0;
+  animation: asta-chispa calc(4.2s + var(--n) * 0.31s) linear infinite;
+  animation-delay: calc(var(--n) * -0.83s);
+}
+
+.asta-chispas i:nth-child(odd) {
+  --deriva: -16px;
+  width: 3px;
+  height: 3px;
+}
+
+.asta-cuerpo {
+  position: absolute;
+  left: 50%;
+  top: -24%;
+  height: 128%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  transform-origin: 50% 85%;
+  transition: transform 0.6s var(--curva);
+}
+
+.asta-movimiento {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 78%;
+}
+
+.asta-grande {
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, rgba(0, 0, 0, 0) 99%);
+  mask-image: radial-gradient(closest-side, #000 72%, rgba(0, 0, 0, 0) 99%);
+}
+
+/* reposo: respira y se balancea; nunca está quieto */
+html[data-asta='reposo'] .asta-escena .asta-movimiento {
+  animation: asta-respirar 6s ease-in-out infinite;
+}
+
+/* pensando: se inclina hacia el portátil y teclea */
+html[data-asta='pensando'] .asta-escena .asta-cuerpo {
+  transform: translateY(6%) scale(1.02);
+}
+
+html[data-asta='pensando'] .asta-escena .asta-movimiento {
+  animation: asta-teclear 0.34s ease-in-out infinite;
+}
+
+/* hablando: asiente mientras escribe la respuesta */
+html[data-asta='hablando'] .asta-escena .asta-movimiento {
+  animation: asta-hablar 0.75s ease-in-out infinite;
+}
+
+/* contento: da saltitos */
+html[data-asta='contento'] .asta-escena .asta-movimiento {
+  animation: asta-saltar 0.95s var(--curva) infinite;
+}
+
+/* dudando: ladea la cabeza */
+html[data-asta='dudando'] .asta-escena .asta-cuerpo {
+  transform: rotate(5deg) translateX(2%);
+}
+
+html[data-asta='dudando'] .asta-escena .asta-movimiento {
+  animation: asta-respirar 4s ease-in-out infinite;
+}
+
+/* gestos sueltos cuando está en reposo */
+.asta-escena[data-gesto='salto'] .asta-cuerpo {
+  animation: asta-saltito 1.1s var(--curva);
+}
+
+.asta-escena[data-gesto='ladeo'] .asta-cuerpo {
+  animation: asta-ladear 1.5s ease-in-out;
+}
+
+.asta-escena[data-gesto='mirada'] .asta-cuerpo {
+  animation: asta-mirar 1.5s ease-in-out;
+}
+
+.asta-escena[data-gesto='brillo'] .asta-brillo-ojo {
+  animation: asta-ojo-fuerte 1.4s ease-in-out;
+}
+
+/* portátil (solo cuando piensa) */
+.asta-portatil {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: -2px;
+  width: min(230px, 62%);
+  transform: translate(-50%, 115%);
+  transition: transform 0.55s var(--curva);
+  filter: drop-shadow(0 -8px 18px rgba(0, 0, 0, 0.55));
+}
+
+.portatil {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+html[data-asta='pensando'] .asta-portatil {
+  transform: translate(-50%, 0);
+}
+
+.portatil-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: asta-logo 1.6s ease-in-out infinite;
+}
+
+/* luz de la pantalla reflejada en la cara */
+.asta-luz-pantalla {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 80%;
+  height: 72%;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 62% at 50% 100%, rgba(165, 205, 255, 0.6), rgba(165, 205, 255, 0) 100%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+html[data-asta='pensando'] .asta-luz-pantalla {
+  opacity: 1;
+  animation: asta-pantalla 1.8s steps(6) infinite;
+}
+
+/* código que sale del portátil */
+.asta-codigo span {
+  --x: 0px;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 30%;
+  font: 700 12px/1 var(--fuente-mono);
+  color: rgba(210, 228, 255, 0.92);
+  text-shadow: 0 0 8px rgba(140, 180, 255, 0.9);
+  opacity: 0;
+}
+
+.asta-codigo span:nth-child(1) {
+  --x: -84px;
+}
+
+.asta-codigo span:nth-child(2) {
+  --x: -30px;
+  animation-delay: 0.55s !important;
+}
+
+.asta-codigo span:nth-child(3) {
+  --x: 26px;
+  animation-delay: 1.1s !important;
+}
+
+.asta-codigo span:nth-child(4) {
+  --x: 74px;
+  animation-delay: 1.65s !important;
+}
+
+html[data-asta='pensando'] .asta-codigo span {
+  animation: asta-codigo 2.2s ease-out infinite;
+}
+
+/* bocadillo con puntos suspensivos */
+.asta-bocadillo {
+  position: absolute;
+  z-index: 2;
+  right: 13%;
+  top: 25%;
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 14px 14px 14px 4px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: 0 100%;
+  transition: opacity 0.25s, transform 0.35s var(--curva);
+}
+
+.asta-bocadillo i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3a3c48;
+  animation: asta-punto 1s ease-in-out infinite;
+}
+
+.asta-bocadillo i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.asta-bocadillo i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+html[data-asta='pensando'] .asta-bocadillo {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* interrogación cuando duda */
+.asta-signo {
+  position: absolute;
+  z-index: 2;
+  right: 15%;
+  top: 22%;
+  font: 800 44px/1 var(--fuente);
+  color: #fff;
+  text-shadow: 0 0 16px var(--asta-particula);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+html[data-asta='dudando'] .asta-signo {
+  opacity: 1;
+  animation: asta-signo 1.2s ease-in-out infinite;
+}
+
+/* destellos cuando está contento */
+.asta-destellos i {
+  position: absolute;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0;
+}
+
+.asta-destellos i:nth-child(1) {
+  left: 21%;
+  top: 30%;
+}
+
+.asta-destellos i:nth-child(2) {
+  right: 19%;
+  top: 44%;
+  width: 22px;
+  height: 22px;
+  animation-delay: 0.35s !important;
+}
+
+.asta-destellos i:nth-child(3) {
+  left: 30%;
+  top: 66%;
+  width: 13px;
+  height: 13px;
+  animation-delay: 0.7s !important;
+}
+
+html[data-asta='contento'] .asta-destellos i,
+.asta-escena[data-gesto='brillo'] .asta-destellos i {
+  animation: asta-destello 1.1s ease-out infinite;
+}
+
+/* barra de arriba: nombre, estado y cerrar */
+.asta-barra {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 14px 34px 18px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+}
+
+.asta-nombre h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.asta-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.asta-estado .asta-estado-texto {
+  display: inline-block;
+}
+
+.asta-estado .asta-estado-texto::first-letter {
+  text-transform: uppercase;
+}
+
+.asta-estado i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+  animation: asta-latido 2.2s ease-out infinite;
+}
+
+html[data-asta='pensando'] .asta-estado i {
+  background: #ffb340;
+  animation-duration: 0.9s;
+}
+
+html[data-asta='hablando'] .asta-estado i,
+html[data-asta='contento'] .asta-estado i {
+  background: var(--rojo-claro);
+}
+
+.asta-cerrar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.asta-cerrar:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.asta-cerrar:active {
+  transform: scale(0.92);
+}
+
+.asta-cerrar .ico {
+  width: 18px;
+  height: 18px;
+}
+
+.asta-cerrar:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- chat ---------- */
+
+.asta-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.asta-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.asta-msg.yo {
+  justify-content: flex-end;
+}
+
+.asta-msg-cara .asta-mini {
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.asta-burbuja {
+  max-width: 86%;
+  min-width: 0;
+  padding: 10px 13px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.asta-msg.asta .asta-burbuja {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 6px 16px -12px rgba(var(--sombra-rgb), 0.55);
+  animation: aparecer 0.35s var(--curva) both;
+}
+
+.asta-msg.yo .asta-burbuja {
+  color: #fff;
+  background: var(--boton-acento);
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 8px 18px -12px rgba(var(--rojo-rgb), 0.8);
+  animation: aparecer 0.3s var(--curva) both;
+}
+
+.asta-aparece {
+  animation: aparecer 0.4s var(--curva) both;
+}
+
+.asta-lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asta-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 2px;
+  border-top: 1px solid var(--linea);
+}
+
+.asta-item:first-child {
+  border-top: 0;
+}
+
+.asta-item .check {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.asta-item .check .ico {
+  width: 13px;
+  height: 13px;
+}
+
+.asta-item-icono {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--color-seccion, var(--rojo));
+}
+
+.asta-item-icono .ico {
+  width: 14px;
+  height: 14px;
+}
+
+.asta-item-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.asta-item-texto strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.asta-item-texto > span {
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+
+.asta-item.hecha strong {
+  color: var(--tinta-3);
+  text-decoration: line-through;
+}
+
+.asta-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.asta-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid rgba(var(--rojo-rgb), 0.3);
+  border-radius: 999px;
+  background: rgba(var(--rojo-rgb), 0.08);
+  color: var(--rojo-texto);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.asta-boton:hover {
+  background: rgba(var(--rojo-rgb), 0.15);
+}
+
+.asta-boton:active {
+  transform: scale(0.96);
+}
+
+.asta-boton.claude {
+  color: #fff;
+  background: var(--boton-acento);
+  border-color: transparent;
+}
+
+.asta-boton .ico {
+  width: 15px;
+  height: 15px;
+}
+
+.asta-boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- pie: sugerencias, campo y Claude ---------- */
+
+.asta-pie {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linea);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.asta-sugerencias {
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 1px 12px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.asta-sugerencias::-webkit-scrollbar {
+  display: none;
+}
+
+.asta-sugerencia {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px -8px rgba(var(--sombra-rgb), 0.6);
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.asta-sugerencia:hover {
+  background: #fff;
+}
+
+.asta-sugerencia:active {
+  transform: scale(0.96);
+}
+
+.asta-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.asta-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-family: var(--fuente);
+}
+
+.asta-enviar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--boton-acento);
+  box-shadow: 0 8px 18px -8px rgba(var(--rojo-rgb), 0.8);
+  transition: transform 0.15s, opacity 0.2s;
+}
+
+.asta-enviar:active {
+  transform: scale(0.92);
+}
+
+.asta-enviar .ico {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+
+.asta-form.ocupado .asta-enviar {
+  opacity: 0.5;
+}
+
+.asta-claude {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  color: var(--tinta-2);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: 13px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.asta-claude:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.asta-claude strong {
+  color: var(--rojo-texto);
+}
+
+.asta-claude .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--rojo);
+}
+
+.asta-claude .ico:last-child {
+  margin-left: auto;
+  color: var(--tinta-3);
+}
+
+/* ---------- animaciones ---------- */
+
+@keyframes asta-hoja {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+@keyframes asta-lado {
+  from {
+    opacity: 0;
+    transform: translateX(32px) scale(0.98);
+  }
+}
+
+@keyframes asta-flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes asta-latido {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes asta-ojo {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes asta-ojo-fuerte {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes asta-aura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+@keyframes asta-chispa {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--deriva), -280px) scale(0.3);
+  }
+}
+
+@keyframes asta-respirar {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translate(-1.2%, -0.8%) rotate(-1.4deg) scale(1.012);
+  }
+  50% {
+    transform: translate(0, -1.6%) rotate(0deg) scale(1.022);
+  }
+  75% {
+    transform: translate(1.2%, -0.8%) rotate(1.4deg) scale(1.012);
+  }
+}
+
+@keyframes asta-teclear {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-0.5%, 0.5%) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate(0.3%, -0.2%) rotate(0.3deg);
+  }
+  75% {
+    transform: translate(0.5%, 0.6%) rotate(0.2deg);
+  }
+}
+
+@keyframes asta-hablar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-1.3%) rotate(-1.3deg);
+  }
+  45% {
+    transform: translateY(0.6%) rotate(0.9deg);
+  }
+  70% {
+    transform: translateY(-0.6%) rotate(-0.4deg);
+  }
+}
+
+@keyframes asta-saltar {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(1%) scale(1.03, 0.97);
+  }
+  40% {
+    transform: translateY(-7%) scale(0.98, 1.03);
+  }
+  62% {
+    transform: translateY(0.5%) scale(1.03, 0.97);
+  }
+  80% {
+    transform: translateY(-1.5%) scale(1, 1);
+  }
+}
+
+@keyframes asta-saltito {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-6%) rotate(-2deg);
+  }
+  55% {
+    transform: translateY(0);
+  }
+  72% {
+    transform: translateY(-2%);
+  }
+}
+
+@keyframes asta-ladear {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: rotate(-6deg) translateX(-2%);
+  }
+}
+
+@keyframes asta-mirar {
+  0%,
+  100% {
+    transform: none;
+  }
+  22%,
+  40% {
+    transform: translateX(-4%) rotate(-2deg);
+  }
+  60%,
+  78% {
+    transform: translateX(4%) rotate(2deg);
+  }
+}
+
+@keyframes asta-logo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes asta-pantalla {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  30% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.68;
+  }
+  80% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes asta-codigo {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x), 10px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.3), -64px) scale(1.05);
+  }
+}
+
+@keyframes asta-punto {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes asta-signo {
+  0%,
+  100% {
+    transform: rotate(8deg) translateY(0);
+  }
+  50% {
+    transform: rotate(16deg) translateY(-5px);
+  }
+}
+
+@keyframes asta-destello {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg);
+  }
+}

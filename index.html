@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-asta="reposo">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Asta</title>
   <meta name="description" content="Asta: tu organizador para el instituto, tus cosas personales, el judo y los gastos del mes.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f1d7cd">
+  <meta name="theme-color" content="#e6e9f4" media="(max-width: 899px)">
+  <meta name="theme-color" content="#f3d3d5" media="(min-width: 900px)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Asta">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="iconos/icono-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <link rel="preload" href="imagenes/asta.jpg" as="image">
   <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/asistente.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -29,6 +32,10 @@
   </main>
 
   <nav class="pestanas" id="pestanas" aria-label="Menú principal"></nav>
+
+  <button type="button" class="boton-asta" id="boton-asta" data-abrir-asistente aria-haspopup="dialog" aria-label="Hablar con Asta, tu asistente" title="Hablar con Asta"></button>
+
+  <dialog id="asistente" class="asistente" aria-labelledby="asistente-titulo"></dialog>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 </body>
