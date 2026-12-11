@@ -381,8 +381,64 @@ function ordenTareas(a, b) {
   );
 }
 
+/* Series diarias: la misma tarea repetida en días seguidos (p. ej. «Ponte las férulas» cada
+   noche). Los datos no cambian: solo se decide qué se enseña en «Próximos días». */
+
+const claveTitulo = (titulo) => sinTildes(String(titulo)).toLowerCase().replace(/\s+/g, ' ').trim();
+
+/**
+ * Tareas de un apartado que forman parte de una serie diaria: mismo título (sin contar
+ * mayúsculas, tildes ni espacios de más) en dos o más días seguidos. Cuentan también las ya
+ * hechas. Devuelve un Map id → { desde, hasta } con el primer y el último día de su serie.
+ */
+export function seriesDiarias(tareas) {
+  const porTitulo = new Map();
+  for (const t of tareas) {
+    if (!t.fecha) continue;
+    const k = claveTitulo(t.titulo);
+    if (!porTitulo.has(k)) porTitulo.set(k, []);
+    porTitulo.get(k).push(t);
+  }
+  const series = new Map();
+  for (const grupo of porTitulo.values()) {
+    if (grupo.length < 2) continue;
+    const fechas = [...new Set(grupo.map((t) => t.fecha))].sort();
+    let inicio = 0;
+    for (let i = 1; i <= fechas.length; i += 1) {
+      if (i < fechas.length && sumarDias(fechas[i - 1], 1) === fechas[i]) continue;
+      if (i - inicio >= 2) {
+        const desde = fechas[inicio];
+        const hasta = fechas[i - 1];
+        for (const t of grupo) if (t.fecha >= desde && t.fecha <= hasta) series.set(t.id, { desde, hasta });
+      }
+      inicio = i;
+    }
+  }
+  return series;
+}
+
+/**
+ * Ids que no se enseñan en «Próximos días» por ser repeticiones futuras de una serie diaria.
+ * Si la serie ya ha empezado (tiene algún día hoy o antes), no sale ninguna de las que quedan:
+ * cada una aparece en «Hoy» el día que le toca. Si aún no ha empezado, sale solo su primer
+ * día pendiente, para que no pille por sorpresa.
+ */
+export function ocultasEnProximas(tareas, hoy = hoyISO(), series = seriesDiarias(tareas)) {
+  const ocultas = new Set();
+  const primeras = new Set();
+  const futuras = tareas.filter((t) => !t.hecho && series.has(t.id) && diasHasta(t.fecha, hoy) > 0).sort(ordenTareas);
+  for (const t of futuras) {
+    const { desde } = series.get(t.id);
+    const k = `${claveTitulo(t.titulo)}|${desde}`;
+    if (diasHasta(desde, hoy) <= 0 || primeras.has(k)) ocultas.add(t.id);
+    else primeras.add(k);
+  }
+  return ocultas;
+}
+
 export function agruparTareas(tareas, hoy = hoyISO()) {
   const g = { atrasadas: [], hoy: [], proximas: [], sinFecha: [], hechas: [] };
+  const ocultas = ocultasEnProximas(tareas, hoy);
   for (const t of tareas) {
     if (t.hecho) g.hechas.push(t);
     else if (!t.fecha) g.sinFecha.push(t);
@@ -390,15 +446,17 @@ export function agruparTareas(tareas, hoy = hoyISO()) {
       const d = diasHasta(t.fecha, hoy);
       if (d < 0) g.atrasadas.push(t);
       else if (d === 0) g.hoy.push(t);
-      else g.proximas.push(t);
+      else if (!ocultas.has(t.id)) g.proximas.push(t);
     }
   }
   for (const lista of Object.values(g)) lista.sort(ordenTareas);
   return g;
 }
 
+/** Lo pendiente sin las repeticiones futuras de las series diarias (las que no se enseñan). */
 export function resumenSeccion(tareas, hoy = hoyISO()) {
-  const pendientes = tareas.filter((t) => !t.hecho);
+  const ocultas = ocultasEnProximas(tareas, hoy);
+  const pendientes = tareas.filter((t) => !t.hecho && !ocultas.has(t.id));
   const conFecha = pendientes.filter((t) => t.fecha).sort(ordenTareas);
   return {
     total: tareas.length,
@@ -428,6 +486,7 @@ export function resumenHoy(vista, hoy = hoyISO()) {
   let hechas = 0;
   let total = 0;
   for (const s of SECCIONES_TAREAS) {
+    const ocultas = ocultasEnProximas(vista[s].tareas, hoy);
     for (const t of vista[s].tareas) {
       if (!t.fecha) continue;
       const d = diasHasta(t.fecha, hoy);
@@ -436,7 +495,7 @@ export function resumenHoy(vista, hoy = hoyISO()) {
         if (t.hecho) hechas += 1;
         else if (d < 0) atrasadas += 1;
         else paraHoy += 1;
-      } else if (d <= 7 && !t.hecho) {
+      } else if (d <= 7 && !t.hecho && !ocultas.has(t.id)) {
         semana += 1;
       }
     }

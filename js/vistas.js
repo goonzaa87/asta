@@ -9,6 +9,7 @@ import {
   diaSemana,
   indiceDia,
   agruparTareas,
+  seriesDiarias,
   resumenSeccion,
   tareasParaHoy,
   resumenGastos,
@@ -54,6 +55,15 @@ function fechaLocal(fecha) {
 
 function fechaCorta(fecha) {
   return fechaLocal(fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+const diaMes = (fecha) => fechaLocal(fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+
+/** Aviso de serie diaria en una tarea pendiente: «Cada día hasta el 15 dic». */
+function textoSerie(t, serie, hoy) {
+  if (!serie || t.hecho || t.fecha >= serie.hasta) return '';
+  if (diasHasta(serie.desde, hoy) > 0) return `Cada día del ${diaMes(serie.desde)} al ${diaMes(serie.hasta)}`;
+  return `Cada día hasta el ${diaMes(serie.hasta)}`;
 }
 
 export function textoFecha(fecha, hoy = hoyISO()) {
@@ -121,13 +131,15 @@ function bannerCarga(est) {
   return '';
 }
 
-function htmlTarea(t, s, hoy, conSeccion = false) {
+function htmlTarea(t, s, hoy, conSeccion = false, serie = null) {
   const meta = [];
   if (conSeccion) meta.push(`<span class="chip ${s}">${icono(s)}${SECCIONES[s].nombre}</span>`);
   if (t.fecha) {
     const atrasada = !t.hecho && diasHasta(t.fecha, hoy) < 0;
     meta.push(`<span class="fecha${atrasada ? ' atrasada' : ''}">${icono('calendario')}${esc(textoFecha(t.fecha, hoy))}</span>`);
   }
+  const repite = textoSerie(t, serie, hoy);
+  if (repite) meta.push(`<span class="serie">${icono('recargar')}${esc(repite)}</span>`);
   if (t.asignatura) meta.push(`<span>${esc(t.asignatura)}</span>`);
   if (t.tipo) {
     meta.push(`<span class="tipo${t.tipo === 'examen' ? ' examen' : ''}">${esc(NOMBRE_TIPO[t.tipo] || capital(t.tipo))}</span>`);
@@ -148,8 +160,14 @@ function htmlTarea(t, s, hoy, conSeccion = false) {
   </li>`;
 }
 
-function listaTareas(tareas, s, hoy, conSeccion = false) {
-  return `<ul class="lista">${tareas.map((t) => htmlTarea(t, conSeccion ? t.seccion : s, hoy, conSeccion)).join('')}</ul>`;
+/** series: { apartado: Map id → { desde, hasta } } de seriesDiarias, para el aviso «Cada día…». */
+function listaTareas(tareas, s, hoy, conSeccion = false, series = {}) {
+  return `<ul class="lista">${tareas
+    .map((t) => {
+      const sec = conSeccion ? t.seccion : s;
+      return htmlTarea(t, sec, hoy, conSeccion, series[sec]?.get(t.id));
+    })
+    .join('')}</ul>`;
 }
 
 function formAnadir(s, est, ui, i) {
@@ -440,6 +458,7 @@ export function vistaHall(est, ui) {
   const acciones = `<button type="button" class="boton cristal solo-escritorio" data-accion="copiar">${icono('copiar')}Copiar para la IA</button>
     <a class="boton oscuro solo-escritorio" href="#/datos">${icono('pegar')}Pegar datos</a>`;
   const paraHoy = tareasParaHoy(est.vista, hoy);
+  const series = Object.fromEntries(SECCIONES_TAREAS.map((s) => [s, seriesDiarias(est.vista[s].tareas)]));
   return `${cabeceraPagina(saludo, sub, acciones)}
     ${bannerEjemplo(est)}
     ${bannerCarga(est)}
@@ -451,7 +470,7 @@ export function vistaHall(est, ui) {
       ${accionesRapidas(7)}
       <section class="panel cristal para-hoy aparece" style="--i:8" id="para-hoy" tabindex="-1" aria-label="Para hoy">
         <div class="panel-cab"><h2>Para hoy</h2><span class="contador">${paraHoy.length}</span></div>
-        ${paraHoy.length ? listaTareas(paraHoy, '', hoy, true) : '<p class="vacio">Nada pendiente para hoy</p>'}
+        ${paraHoy.length ? listaTareas(paraHoy, '', hoy, true, series) : '<p class="vacio">Nada pendiente para hoy</p>'}
       </section>
     </div>`;
 }
@@ -484,7 +503,9 @@ export function vistaSeccion(est, s, ui) {
   const info = SECCIONES[s];
   const tareas = est.vista[s].tareas;
   const g = agruparTareas(tareas, hoy);
-  const pendientes = tareas.length - g.hechas.length;
+  // Las repeticiones futuras de una serie diaria no se enseñan ni se cuentan aquí.
+  const pendientes = g.atrasadas.length + g.hoy.length + g.proximas.length + g.sinFecha.length;
+  const series = { [s]: seriesDiarias(tareas) };
   const acciones = `<button type="button" class="boton oscuro solo-escritorio" data-accion="anadir-rapido" data-seccion="${s}">${icono('mas')}Nueva tarea</button>`;
   let html = cabeceraPagina(info.nombre, `${esc(info.lema)} · ${plural(pendientes, 'pendiente', 'pendientes')}`, acciones);
   html += bannerEjemplo(est);
@@ -509,7 +530,7 @@ export function vistaSeccion(est, s, ui) {
     hayPendientes = true;
     html += `<section class="panel cristal grupo-${clave} aparece" style="--i:${i++}" aria-label="${titulo}">
       <div class="panel-cab"><h2>${titulo}</h2><span class="contador">${g[clave].length}</span></div>
-      ${listaTareas(g[clave], s, hoy)}
+      ${listaTareas(g[clave], s, hoy, false, series)}
     </section>`;
   }
   if (!hayPendientes) {
