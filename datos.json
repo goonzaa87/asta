@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T08:07:22",
+  "actualizado": "2026-12-12T09:46:07",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -350,11 +350,11 @@
         ],
         "aprox": true,
         "fecha": "2026-12-19",
-        "hasta": "",
+        "hasta": "2026-12-22",
         "hora": "09:00",
         "id": "jud-torrelavega-2026",
         "lugar": "Torrelavega, Cantabria",
-        "notas": "",
+        "notas": "Vuelta a casa el martes 22 de diciembre de 2026 por la tarde.",
         "tipo": "competicion",
         "titulo": "Competición en Torrelavega"
       }
@@ -458,7 +458,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-eval-curro",
-        "notas": "Hacerlas desde la intranet. Tienen que estar listas el día 21. Todas tienen sus ítems correctamente.",
+        "notas": "Hacerlas desde la intranet. Tienen que estar listas el día 21. Todas tienen sus ítems correctamente. Vencen el 21 de diciembre de 2026 y ese día aún estarás en Cantabria, así que tienen que quedar hechas antes de viajar el 18 de diciembre; idealmente el 17 de diciembre como muy tarde.",
         "prioridad": "media",
         "titulo": "Evaluaciones trimestrales del curro"
       },
