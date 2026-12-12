@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T17:37:24",
+  "actualizado": "2026-12-12T17:41:48",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -218,6 +218,18 @@
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
+      },
+      {
+        "asignatura": "IPE I",
+        "fecha": "2026-12-14",
+        "hacer": "2026-12-13",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-11",
+        "notas": "Tema en la página 77 aprox. del libro. Mirarlo también en el BOE.",
+        "prioridad": "alta",
+        "tipo": "trabajo",
+        "titulo": "Explicar en clase como el profe: relaciones laborales especiales, incluido autónomos"
       }
     ]
   },
