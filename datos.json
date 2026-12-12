@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T01:01:19",
+  "actualizado": "2026-12-12T08:07:22",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -96,26 +96,81 @@
   "instituto": {
     "tareas": [
       {
-        "asignatura": "Ampliación de GEFE",
-        "fecha": "2026-12-13",
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-13",
         "hecho": false,
-        "hora": "23:59",
-        "id": "ins-1",
-        "notas": "Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
-        "prioridad": "alta",
+        "hora": null,
+        "id": "ins-6",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "prioridad": "baja",
         "tipo": "deberes",
-        "titulo": "ENTREGA PRESENTACIONES"
+        "titulo": "Tarifa final transporte por carretera"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-20",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-5",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Calculo tarifa ferroviario clase"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-10-27",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-4",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicio calculo carretera 1 viaje"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-11-03",
+        "hecho": false,
+        "hora": "13:00",
+        "id": "ins-3",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicios transporte por ferrocarril"
+      },
+      {
+        "asignatura": "IPE I",
+        "fecha": "2026-11-30",
+        "hecho": false,
+        "hora": "12:00",
+        "id": "ins-8",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I) - Alba. Atrasada, sin entregar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Estatuto de los trabajadores"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-12-01",
+        "hecho": false,
+        "hora": "11:30",
+        "id": "ins-2",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Tarifas transporte aéreo"
       },
       {
         "asignatura": "Tutoría 1CI",
-        "fecha": "2026-12-22",
+        "fecha": "2026-12-09",
         "hecho": false,
-        "hora": "21:00",
-        "id": "ins-7",
-        "notas": null,
-        "prioridad": "alta",
-        "tipo": "trabajo",
-        "titulo": "Entrega 1 proyecto intermodular"
+        "hora": "00:00",
+        "id": "ins-9",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Atrasada, sin entregar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Contacto empresa"
       },
       {
         "asignatura": "Logística de Almacenamiento",
@@ -129,81 +184,26 @@
         "titulo": "Actividad 1"
       },
       {
+        "asignatura": "Ampliación de GEFE",
+        "fecha": "2026-12-13",
+        "hecho": false,
+        "hora": "23:59",
+        "id": "ins-1",
+        "notas": "Classroom · AMPLIACIÓN DE GEFE. En plazo (la más próxima). Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
+        "prioridad": "alta",
+        "tipo": "deberes",
+        "titulo": "ENTREGA PRESENTACIONES"
+      },
+      {
         "asignatura": "Tutoría 1CI",
-        "fecha": "2026-12-09",
+        "fecha": "2026-12-22",
         "hecho": false,
-        "hora": "00:00",
-        "id": "ins-9",
-        "notas": null,
-        "prioridad": "media",
-        "tipo": "deberes",
-        "titulo": "Contacto empresa"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-12-01",
-        "hecho": false,
-        "hora": "11:30",
-        "id": "ins-2",
-        "notas": null,
-        "prioridad": "media",
-        "tipo": "deberes",
-        "titulo": "Tarifas transporte aéreo"
-      },
-      {
-        "asignatura": "IPE I",
-        "fecha": "2026-11-30",
-        "hecho": false,
-        "hora": "12:00",
-        "id": "ins-8",
-        "notas": null,
-        "prioridad": "media",
-        "tipo": "deberes",
-        "titulo": "Estatuto de los trabajadores"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-11-03",
-        "hecho": false,
-        "hora": "13:00",
-        "id": "ins-3",
-        "notas": null,
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Ejercicios transporte por ferrocarril"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-10-27",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-4",
-        "notas": null,
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Ejercicio calculo carretera 1 viaje"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-10-20",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-5",
-        "notas": null,
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Calculo tarifa ferroviario clase"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-10-13",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-6",
-        "notas": null,
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Tarifa final transporte por carretera"
+        "hora": "21:00",
+        "id": "ins-7",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo.",
+        "prioridad": "alta",
+        "tipo": "trabajo",
+        "titulo": "Entrega 1 proyecto intermodular"
       }
     ]
   },
@@ -360,35 +360,44 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy: confirma el pedido KAWS de Vinted antes de las 21:58 y prepara la presentación de GEFE del domingo. El Polo y el Funko ya están enviados.",
+  "mensaje_del_dia": "Hoy: habla con Manuel y diles a tus padres lo del stage de Cantabria. Mañana domingo a las 23:59 vence la entrega de GEFE (sube el PDF) y tienes 7 entregas atrasadas de instituto.",
   "personal": {
     "tareas": [
       {
-        "fecha": "2026-12-11",
-        "hecho": true,
+        "fecha": "2026-12-29",
+        "hecho": false,
         "hora": null,
         "id": "per-1",
         "notas": "Enviado el 11 de diciembre. Entrega estimada: del 22 al 29 de diciembre. Comprador cavi11.",
         "prioridad": "alta",
-        "titulo": "Enviar el Polo Largo Zara de Vinted"
+        "titulo": "Vinted: «Polo Largo Zara» enviado"
       },
       {
-        "fecha": "2026-12-11",
-        "hecho": true,
+        "fecha": "2026-12-22",
+        "hecho": false,
         "hora": null,
         "id": "per-9",
         "notas": "Enviado el 11 de diciembre. Entrega estimada: del 18 al 22 de diciembre.",
         "prioridad": "media",
-        "titulo": "Envío del Funko Pop Luka Dončić"
+        "titulo": "Vinted: «Funko Pop: Luka Dončić» enviado"
       },
       {
-        "fecha": "2026-12-11",
+        "fecha": "",
         "hecho": false,
-        "hora": "21:58",
+        "hora": null,
         "id": "per-2",
-        "notas": null,
+        "notas": "Sin fecha límite conocida.",
         "prioridad": "alta",
-        "titulo": "Confirmar que todo está bien con el pedido KAWS de Vinted"
+        "titulo": "Vinted: valorar al vendedor form-lab por la compra «KAWS»"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-supreme",
+        "notas": "Esperando a que la compradora lo recoja. Sin fecha límite conocida.",
+        "prioridad": "media",
+        "titulo": "Vinted: «Camiseta de manga marga Supreme» esperando recogida"
       },
       {
         "fecha": "2026-12-24",
