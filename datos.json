@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T09:56:28",
+  "actualizado": "2026-12-12T10:00:02",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -494,7 +494,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-avisar-clases-cantabria",
-        "notas": "Lunes 21 clase en Fuenlabrada 16:30-18:00 estando en Cantabria. Martes 22 clase en Embajadores 16:00-17:00 y vuelves por la tarde, puede que no llegues. Avisar o buscar sustituto para las dos.",
+        "notas": "Primero revisa si ya hay vacaciones en las extraescolares y no hace falta que vayas: en Madrid las vacaciones escolares empiezan el 23 de diciembre, pero las extraescolares pueden parar antes, así que confírmalo con la empresa. Lunes 21 clase en Fuenlabrada 16:30-18:00 estando en Cantabria. Martes 22 clase en Embajadores 16:00-17:00 y vuelves por la tarde, puede que no llegues. Avisar o buscar sustituto para las dos.",
         "prioridad": "alta",
         "titulo": "Avisar de las clases del 21 y 22 por Cantabria"
       }
