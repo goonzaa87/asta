@@ -19,6 +19,7 @@ import {
   semanaJudo,
   eventosVigentes,
   esViaje,
+  puntosEvento,
   resumenHoy,
   resumenSeccion,
   ocultasEnProximas,
@@ -448,7 +449,7 @@ function delRango(vista, r, hoy) {
       } else {
         tareas += 1;
         const t = todasLasTareas(vista).find((x) => x.id === e.id);
-        items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando} · ${t.asignatura || NOMBRES[e.seccion]}` });
+        items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando}${t.hora ? ` a las ${t.hora}` : ''} · ${t.asignatura || NOMBRES[e.seccion]}` });
       }
     }
   }
@@ -526,8 +527,7 @@ function horarioJudo(vista, hoy, ahora) {
   const bloques = [];
   for (const e of eventos.slice(0, 2)) {
     bloques.push(T(fraseEvento(e, hoy)));
-    const puntos = e.agenda.length ? e.agenda : [{ fecha: e.fecha, hora: e.hora, aprox: e.aprox, texto: e.titulo }];
-    const agenda = puntos.map((a) => ({
+    const agenda = puntosEvento(e).map((a) => ({
       titulo: `${a.fecha ? capital(fechaRelativa(a.fecha, hoy)) : 'Después'} · ${a.texto}`,
       seccion: 'judo',
       detalle: a.hora ? horario(a) : e.lugar || 'Competición',
@@ -598,7 +598,7 @@ function gastos(vista, hoy) {
   if (!r.hayDatos) return respuesta([T('Aún no tengo datos de gastos de este mes. Cuando la IA los ponga, te los cuento.')], 'dudando');
   const p = planMeta(g, hoy);
   if (p || g.fuentes_ingresos.length) {
-    const mes = g.mes ? MESES[Number(g.mes.slice(5, 7)) - 1] : 'este mes';
+    const mes = (/^\d{4}-\d{2}$/.test(g.mes) && MESES[Number(g.mes.slice(5, 7)) - 1]) || 'este mes';
     const enCuenta = g.fuentes_ingresos.filter((f) => f.en_cuenta && f.cantidad !== null);
     const hasta = g.gastado_hasta ? ` hasta el ${Number(g.gastado_hasta.slice(8, 10))}` : '';
     let frase = `En ${mes} has cobrado ${euros(r.ingresos)}${r.efectivo > 0 ? ' en la cuenta' : ''}${enCuenta.length > 1 ? ` (${lista(enCuenta.map((f) => `${f.nombre}: ${euros(f.cantidad)}`))})` : ''}`;
@@ -625,8 +625,8 @@ function gastos(vista, hoy) {
     for (const f of enCuenta.filter((x) => x.nota)) bloques.push(T(`Ojo con ${f.nombre}: ${f.nota}`));
     return respuesta(bloques);
   }
-  const bloques = [T(`Este mes llevas ${euros(r.gastado)} gastados de ${euros(r.presupuesto)} presupuestados. Ahorro previsto: ${euros(r.previsto)}${r.objetivo > 0 ? ` (tu objetivo es ${euros(r.objetivo)})` : ''}.`)];
-  const pasadas = g.categorias.filter((c) => c.gastado > c.presupuesto);
+  const bloques = [T(`Este mes llevas ${euros(r.gastado)} gastados${r.conPresupuesto ? ` de ${euros(r.presupuesto)} presupuestados` : ''}. Ahorro previsto: ${euros(r.previsto)}${r.objetivo > 0 ? ` (tu objetivo es ${euros(r.objetivo)})` : ''}.`)];
+  const pasadas = g.categorias.filter((c) => c.presupuesto !== null && c.gastado > c.presupuesto);
   if (pasadas.length) bloques.push(T(`Ojo: te has pasado en ${lista(pasadas.map((c) => `${c.nombre} (${euros(c.gastado - c.presupuesto)})`))}.`));
   if (r.objetivo > 0 && r.faltan > 0) {
     bloques.push(T(`Te faltan ${euros(r.faltan)} para el objetivo.${g.recortes.length ? ' Estos recortes te ayudan:' : ''}`));
@@ -648,7 +648,9 @@ function progreso(vista, hoy) {
   bloques.push(T(`Pendientes por apartado → ${porSeccion.join(' · ')}.`));
   const g = resumenGastos(vista.gastos);
   const p = planMeta(vista.gastos, hoy);
-  if (p && p.falta > 0 && !p.vencida) {
+  if (p && p.vencida && p.falta > 0) {
+    bloques.push(T(`La fecha de «${p.titulo}» ya ha pasado y faltaban ${euros(p.falta)}.`));
+  } else if (p && p.falta > 0) {
     bloques.push(T(p.esteMes !== null ? `Para «${p.titulo}»: la idea es apartar ${euros(p.esteMes)} este mes.` : p.ritmo ? `Para «${p.titulo}»: aparta ${euros(p.ritmo)} al mes.` : `Para «${p.titulo}» te faltan ${euros(p.falta)}.`));
   } else if (g.hayDatos && g.objetivo > 0) {
     bloques.push(T(g.faltan > 0 ? `En gastos te faltan ${euros(g.faltan)} para tu objetivo de ahorro.` : 'En gastos vas cumpliendo tu objetivo de ahorro.'));

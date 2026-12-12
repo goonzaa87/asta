@@ -197,14 +197,22 @@ function porDias(lista, que, avisos) {
   });
 }
 
+/** Hora de judo («9:00» → «09:00»); vacía si no hay; si no se entiende, aviso y vacía. */
+function horaJudo(v, que, avisos) {
+  if (texto(v).trim() === '') return '';
+  const h = horaTarea(v);
+  if (!h) avisos.push(`En "judo", no entiendo la hora "${texto(v)}" de ${que} (el formato es 18:30).`);
+  return h || '';
+}
+
 /** Las clases que das: día, hora de inicio y fin, grupo, sitio, dirección y edades del grupo. */
 function normalizarClases(lista, avisos) {
   return porDias(listaJudo(lista, 'clases', avisos)
     .map((c) => ({
       ...c,
       dia: texto(c.dia).trim().toLowerCase(),
-      hora: texto(c.hora).trim(),
-      hasta: texto(c.hasta).trim(),
+      hora: horaJudo(c.hora, `la clase "${texto(c.grupo).trim()}"`, avisos),
+      hasta: horaJudo(c.hasta, `la clase "${texto(c.grupo).trim()}"`, avisos),
       grupo: texto(c.grupo).trim(),
       lugar: texto(c.lugar).trim(),
       direccion: texto(c.direccion).trim(),
@@ -219,8 +227,8 @@ function normalizarEntrenamientos(lista, avisos) {
     .map((e) => ({
       ...e,
       dia: texto(e.dia).trim().toLowerCase(),
-      hora: texto(e.hora).trim(),
-      hasta: texto(e.hasta).trim(),
+      hora: horaJudo(e.hora, `el entreno "${texto(e.titulo).trim()}"`, avisos),
+      hasta: horaJudo(e.hasta, `el entreno "${texto(e.titulo).trim()}"`, avisos),
       aprox: siNo(e.aprox),
       titulo: texto(e.titulo).trim() || 'Entrenamiento',
       lugar: texto(e.lugar).trim(),
@@ -231,7 +239,15 @@ function normalizarEntrenamientos(lista, avisos) {
 
 /** Competiciones y otros eventos con fecha. «hasta» vacío = vuelta sin confirmar. */
 function normalizarEventos(lista, avisos) {
+  const fechaMala = (v) => texto(v).trim() !== '' && !soloFecha(v);
   return listaJudo(lista, 'eventos', avisos)
+    .filter((e) => {
+      if (!texto(e.titulo).trim() || !soloFecha(e.fecha)) {
+        avisos.push(`En "judo", el evento "${texto(e.titulo).trim() || 'sin título'}" necesita "titulo" y una "fecha" como 2026-12-19; se ha ignorado.`);
+        return false;
+      }
+      return true;
+    })
     .map((e, i) => ({
       ...e,
       id: texto(e.id).trim() || `jud-evento-${i + 1}`,
@@ -239,13 +255,18 @@ function normalizarEventos(lista, avisos) {
       titulo: texto(e.titulo).trim(),
       lugar: texto(e.lugar).trim(),
       fecha: soloFecha(e.fecha),
-      hora: texto(e.hora).trim(),
+      hora: horaJudo(e.hora, `"${texto(e.titulo).trim()}"`, avisos),
       aprox: siNo(e.aprox),
-      hasta: soloFecha(e.hasta),
+      hasta: fechaMala(e.hasta) ? (avisos.push(`En "judo", no entiendo la vuelta "${texto(e.hasta)}" de "${texto(e.titulo).trim()}"; se deja sin confirmar.`), '') : soloFecha(e.hasta),
       notas: texto(e.notas).trim(),
       agenda: (Array.isArray(e.agenda) ? e.agenda : [])
         .filter(esObjeto)
-        .map((a) => ({ ...a, fecha: soloFecha(a.fecha), hora: texto(a.hora).trim(), aprox: siNo(a.aprox), texto: texto(a.texto).trim() }))
+        .filter((a) => {
+          if (!fechaMala(a.fecha)) return true;
+          avisos.push(`En "judo", no entiendo la fecha "${texto(a.fecha)}" de "${texto(a.texto).trim()}" (el formato es 2026-12-19); se ha ignorado.`);
+          return false;
+        })
+        .map((a) => ({ ...a, fecha: soloFecha(a.fecha), hora: horaJudo(a.hora, `"${texto(a.texto).trim()}"`, avisos), aprox: siNo(a.aprox), texto: texto(a.texto).trim() }))
         .filter((a) => a.texto),
     }))
     .filter((e) => e.titulo && e.fecha);
@@ -326,6 +347,10 @@ function normalizarGastos(g, avisos = []) {
   } else {
     if (o.meta !== undefined && o.meta !== null) avisos.push('En "gastos", "meta" necesita una "cantidad" mayor que 0; se ha ignorado.');
     delete r.meta;
+  }
+  if (r.mes && !/^\d{4}-(0[1-9]|1[0-2])$/.test(r.mes)) {
+    avisos.push(`En "gastos", no entiendo el mes "${r.mes}" (el formato es 2026-12).`);
+    r.mes = '';
   }
   const hasta = soloFecha(o.gastado_hasta);
   if (hasta) r.gastado_hasta = hasta;
@@ -713,15 +738,23 @@ export function eventosVigentes(judo, hoy = hoyISO()) {
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
+/** La agenda del evento con el propio evento incluido si ningún punto cae en su fecha (los de «después», al final). */
+export function puntosEvento(e) {
+  const agenda = e.agenda || [];
+  const principal = { fecha: e.fecha, hora: e.hora, aprox: e.aprox, texto: e.titulo };
+  const puntos = agenda.some((a) => a.fecha === e.fecha) ? [...agenda] : [...agenda, principal];
+  return puntos.sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
+}
+
 /** Lo de un evento en una fecha concreta: los puntos de su agenda con esa fecha (o el propio evento). */
 function agendaDelDia(e, fecha) {
   const agenda = e.agenda || [];
-  const delDia = agenda.length
-    ? agenda.filter((a) => a.fecha === fecha).map((a) => ({ hora: a.hora, aprox: a.aprox, texto: a.texto }))
-    : e.fecha === fecha
-      ? [{ hora: e.hora, aprox: e.aprox, texto: e.titulo }]
-      : [];
+  const delDia = puntosEvento(e)
+    .filter((a) => a.fecha === fecha)
+    .map((a) => ({ hora: a.hora, aprox: a.aprox, texto: a.texto }));
   if (delDia.length) return delDia;
+  // Un hueco entre puntos con fecha (p. ej. pesaje el 18 y competición el 20): sigues con el evento, sin entrenos de Madrid.
+  if (fecha > inicioEvento(e) && fecha < ultimoConFecha(e)) return [{ hora: '', aprox: false, texto: e.titulo }];
   // Entre lo último con fecha y la vuelta sigues fuera: lo que está «después» (el training camp) y, el día de la vuelta, la vuelta.
   if (fecha <= ultimoConFecha(e) || fecha > hastaEvento(e)) return [];
   if (e.hasta && fecha === e.hasta) return [{ hora: '', aprox: false, texto: 'Vuelta a casa' }];
@@ -800,7 +833,12 @@ const mesesEntre = (desde, hasta) => {
   const [a2, m2] = hasta.split('-').map(Number);
   return (a2 - a1) * 12 + (m2 - m1);
 };
-const tramo = (desde, hasta) => (desde === hasta ? `en ${nombreMes(desde)}` : `de ${nombreMes(desde)} a ${nombreMes(hasta)}`);
+function tramo(desde, hasta) {
+  if (desde === hasta) return `en ${nombreMes(desde)}`;
+  // Si hay más de un año de por medio, con el año para que no salga «de diciembre a diciembre».
+  if (mesesEntre(desde, hasta) >= 12) return `de ${nombreMes(desde)} de ${desde.slice(0, 4)} a ${nombreMes(hasta)} de ${hasta.slice(0, 4)}`;
+  return `de ${nombreMes(desde)} a ${nombreMes(hasta)}`;
+}
 const haciaArriba = (n) => Math.ceil(Number((n * 100).toFixed(6))) / 100;
 
 /**

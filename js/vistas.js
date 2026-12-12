@@ -20,6 +20,7 @@ import {
   semanaJudo,
   eventosVigentes,
   esViaje,
+  puntosEvento,
   redondear,
 } from './datos.js';
 import { icono } from './iconos.js';
@@ -391,7 +392,7 @@ function calendario(est, ui, hoy) {
   const lista = visibles.length
     ? `<ul class="cal-eventos">${visibles
         .map(
-          (e) => `<li class="evento ${e.seccion} ${e.tipo}${e.hecho ? ' hecho' : ''}">
+          (e) => `<li class="evento ${e.seccion} tipo-${e.tipo}${e.hecho ? ' hecho' : ''}">
             <span class="evento-hora">${e.hora ? esc(e.hora) : icono(e.tipo === 'competicion' ? 'objetivo' : e.seccion)}</span>
             <span class="evento-barra"></span>
             <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'tarea' ? esc([SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · ')) : e.sub ? `${icono('lugar')}${esc(e.sub)}` : esc(NOMBRE_JUDO[e.tipo] || 'Judo')}</span></span>
@@ -460,12 +461,24 @@ function widgetGastos(est, i) {
   } else if (planMeta(est.vista.gastos, hoyISO()) && !r.conPresupuesto) {
     const p = planMeta(est.vista.gastos, hoyISO());
     const meta =
-      p.falta <= 0 ? `${icono('check')}Meta conseguida` : `${icono('objetivo')}${p.esteMes !== null ? `Aparta ${euros(p.esteMes)}` : p.ritmo ? `${euros(p.ritmo)} al mes` : `Faltan ${euros(p.falta)}`}`;
-    const pct = r.ingresos > 0 ? porcentaje(r.gastado, r.ingresos) : 0;
-    cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span><span class="pastilla blanca">${meta}</span></span>
+      p.falta <= 0
+        ? `${icono('check')}Meta conseguida`
+        : p.vencida
+          ? `${icono('aviso')}Meta vencida`
+          : `${icono('objetivo')}${p.esteMes !== null ? `Aparta ${euros(p.esteMes)}` : p.ritmo ? `${euros(p.ritmo)} al mes` : `Faltan ${euros(p.falta)}`}`;
+    if (r.ingresos > 0) {
+      const pct = porcentaje(r.gastado, r.ingresos);
+      cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span><span class="pastilla blanca">${meta}</span></span>
       <strong class="mini-numero" data-contar="${r.queda}" data-formato="euros">${euros(r.queda)}</strong>
       <span class="mini-titulo">Te quedan · gastado ${euros(r.gastado)} de ${euros(r.ingresos)}</span>
       <span class="medidor blanco" role="img" aria-label="Gastado: ${pct} % de lo cobrado"><span style="width:${pct}%"></span></span>`;
+    } else {
+      // Aún sin cobrar este mes: lo que se ve es la meta.
+      cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span><span class="pastilla blanca">${meta}</span></span>
+      <strong class="mini-numero" data-contar="${p.ahorrado}" data-formato="euros">${euros(p.ahorrado)}</strong>
+      <span class="mini-titulo">${esc(p.titulo)} · de ${euros(p.cantidad)}</span>
+      <span class="medidor blanco" role="img" aria-label="Apartado: ${p.pct} % de la meta"><span style="width:${p.pct}%"></span></span>`;
+    }
   } else {
     const pct = r.objetivo > 0 ? porcentaje(r.previsto, r.objetivo) : 100;
     const pastilla =
@@ -538,8 +551,7 @@ export function vistaHall(est, ui) {
 function htmlEvento(e, hoy, i) {
   const d = diasHasta(e.fecha, hoy);
   const cuando = d > 1 ? `Faltan ${d} días` : d === 1 ? 'Mañana' : d === 0 ? 'Hoy' : 'En curso';
-  const agenda = e.agenda.length ? e.agenda : [{ fecha: e.fecha, hora: e.hora, aprox: e.aprox, texto: e.titulo }];
-  const puntos = agenda.map((a) => {
+  const puntos = puntosEvento(e).map((a) => {
     const estado = a.fecha ? (a.fecha < hoy ? ' pasado' : a.fecha === hoy ? ' hoy' : '') : '';
     return `<li class="comp-punto${estado}">
       <span class="comp-cuando">${a.fecha ? esc(capital(fechaCorta(a.fecha))) : 'Después'}</span>

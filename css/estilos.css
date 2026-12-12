@@ -2291,12 +2291,12 @@ textarea {
   margin-top: 2px;
 }
 
-.evento.competicion {
+.evento.tipo-competicion {
   background: rgba(255, 255, 255, 0.78);
   border-color: rgba(var(--rojo-rgb), 0.35);
 }
 
-.evento.competicion .evento-barra {
+.evento.tipo-competicion .evento-barra {
   background: var(--rojo);
 }
 
