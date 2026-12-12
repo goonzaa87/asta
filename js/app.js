@@ -502,6 +502,15 @@ document.addEventListener('visibilitychange', () => {
   almacen.descargar();
 });
 
+// Si la app sigue abierta al cambiar de día, se repinta: «Hoy», el Top 3 y las fechas de los botones
+// de posponer pasan al día nuevo (si no, «Hacer hoy» pondría la fecha de ayer).
+let diaPintado = hoyISO();
+setInterval(() => {
+  if (hoyISO() === diaPintado) return;
+  diaPintado = hoyISO();
+  pintar();
+}, 60 * 1000);
+
 empezarAnimacion();
 almacen.iniciar();
 sync.iniciar();

@@ -506,11 +506,14 @@ export function elegirBase(remoto, importado) {
 
 // "tiempos" guarda cuándo se tocó por última vez cada tarea en este dispositivo (milisegundos).
 // Sirve para la sincronización: si dos dispositivos cambian la misma tarea, gana el cambio más reciente.
-// "hacer" guarda lo pospuesto: id → { de, a }. «a» es la nueva fecha de hacer y «de» la fecha de hacer
-// que tenía la tarea en los datos cuando se pospuso. Si los datos cambian esa fecha después (por ejemplo,
-// la IA la reprograma), manda lo de los datos y lo pospuesto se olvida. Posponer nunca toca la fecha límite.
+// "hacer" guarda lo pospuesto: id → { de, a, v }. «a» es la nueva fecha de hacer, «de» la fecha de hacer
+// que tenía la tarea en los datos cuando se pospuso y «v» el "actualizado" de esos datos. Si llegan datos
+// más nuevos con otra fecha de hacer (por ejemplo, la IA la reprograma o ya copia la pospuesta), manda lo de
+// los datos y lo pospuesto se olvida en todos los dispositivos. Posponer nunca toca la fecha límite.
+// "tiemposHacer" es como "tiempos", pero solo para lo pospuesto: así posponer en un dispositivo no pisa
+// una tarea marcada o borrada en otro.
 export function cambiosVacios() {
-  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], hacer: {}, tiempos: {} };
+  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], hacer: {}, tiempos: {}, tiemposHacer: {} };
 }
 
 /** Los id de las tareas que tienen algún cambio guardado (marcada, añadida, borrada o pospuesta). */
@@ -539,14 +542,15 @@ export function normalizarCambios(c) {
     r.borradas = [...new Set(c.borradas.filter((id) => typeof id === 'string'))];
   }
   if (esObjeto(c.hacer)) {
-    for (const [id, v] of Object.entries(c.hacer)) {
-      const a = esObjeto(v) ? soloFecha(v.a) : '';
-      if (a && id !== '__proto__') r.hacer[id] = { de: soloFecha(v.de), a };
+    for (const [id, p] of Object.entries(c.hacer)) {
+      const a = esObjeto(p) ? soloFecha(p.a) : '';
+      if (a && id !== '__proto__') r.hacer[id] = { de: soloFecha(p.de), a, v: typeof p.v === 'string' ? p.v.slice(0, 40) : '' };
     }
   }
-  if (esObjeto(c.tiempos)) {
-    for (const [id, t] of Object.entries(c.tiempos)) {
-      if (id !== '__proto__' && typeof t === 'number' && Number.isFinite(t) && t > 0) r.tiempos[id] = t;
+  for (const clave of ['tiempos', 'tiemposHacer']) {
+    if (!esObjeto(c[clave])) continue;
+    for (const [id, t] of Object.entries(c[clave])) {
+      if (id !== '__proto__' && typeof t === 'number' && Number.isFinite(t) && t > 0) r[clave][id] = t;
     }
   }
   return r;
@@ -585,17 +589,25 @@ export function limpiarCambios(base, cambios, ahora = Date.now()) {
     if (sobra) delete c.hechos[id];
   }
   c.borradas = c.borradas.filter((id) => enBase.has(id));
-  // Lo pospuesto sobra si la tarea ya no existe, si los datos ya traen esa fecha de hacer
-  // o si los datos han cambiado la fecha de hacer desde que se pospuso (manda lo nuevo).
+  // Lo pospuesto sobra si la tarea ya no existe o si los datos ya traen otra fecha de hacer (la IA
+  // la ha reprogramado o ya ha copiado la pospuesta: manda lo nuevo). Solo se decide con datos al menos
+  // tan nuevos como los de cuando se pospuso; con datos más viejos (un dispositivo que aún no ha cargado
+  // los de hoy) se guarda sin aplicarlo. Al olvidarlo se apunta la hora para que los demás también lo olviden.
   const anadidas = new Map(SECCIONES_TAREAS.flatMap((s) => c.anadidas[s].map((t) => [t.id, t])));
+  const version = texto(base.actualizado);
   for (const [id, p] of Object.entries(c.hacer)) {
     const t = enBase.get(id) || anadidas.get(id);
-    if (!t || fechaHacer(t) !== p.de || p.a === p.de) delete c.hacer[id];
+    const vigente = t && fechaHacer(t) === p.de && p.a !== p.de;
+    if (vigente || (p.a !== p.de && version < p.v)) continue;
+    delete c.hacer[id];
+    c.tiemposHacer[id] = Math.max(ahora, (c.tiemposHacer[id] || 0) + 1);
   }
   // Las horas de tareas sin cambios se olvidan pasados unos meses para que no crezca sin fin.
   const conCambios = idsConCambios(c);
-  for (const [id, t] of Object.entries(c.tiempos)) {
-    if (!conCambios.has(id) && ahora - t > DIAS_TIEMPOS * 86400000) delete c.tiempos[id];
+  for (const clave of ['tiempos', 'tiemposHacer']) {
+    for (const [id, t] of Object.entries(c[clave])) {
+      if (!conCambios.has(id) && ahora - t > DIAS_TIEMPOS * 86400000) delete c[clave][id];
+    }
   }
   return c;
 }
@@ -1087,6 +1099,11 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     est.cambios.tiempos[id] = Math.max(Date.now(), (est.cambios.tiempos[id] || 0) + 1);
   }
 
+  /** Apunta la hora del cambio de la fecha de hacer de una tarea (va aparte de marcar, añadir y borrar). */
+  function tocarHacer(id) {
+    est.cambios.tiemposHacer[id] = Math.max(Date.now(), (est.cambios.tiemposHacer[id] || 0) + 1);
+  }
+
   function ponerImportadoT() {
     est.importadoT = Math.max(Date.now(), est.importadoT + 1);
     guardar(CLAVES.importadoT, est.importadoT);
@@ -1179,8 +1196,8 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     const antes = fechaHacer(r.t);
     const de = hacerOriginal(id);
     if (nueva === de) delete est.cambios.hacer[id];
-    else est.cambios.hacer[id] = { de, a: nueva };
-    tocar(id);
+    else est.cambios.hacer[id] = { de, a: nueva, v: est.base ? texto(est.base.actualizado) : '' };
+    tocarHacer(id);
     persistir();
     recalcular();
     alEditar();
@@ -1189,9 +1206,9 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
 
   /** Deja la fecha de hacer como estaba antes de posponer (lo que devolvió posponer() en «previo»). */
   function restaurarHacer(id, previo) {
-    if (previo && soloFecha(previo.a)) est.cambios.hacer[id] = { de: soloFecha(previo.de), a: soloFecha(previo.a) };
+    if (previo && soloFecha(previo.a)) est.cambios.hacer[id] = { de: soloFecha(previo.de), a: soloFecha(previo.a), v: texto(previo.v) };
     else delete est.cambios.hacer[id];
-    tocar(id);
+    tocarHacer(id);
     persistir();
     recalcular();
     alEditar();
@@ -1201,11 +1218,17 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     const r = buscar(id);
     if (!r) return null;
     const hecho = tieneClave(est.cambios.hechos, id) ? est.cambios.hechos[id] : undefined;
+    const hacer = tieneClave(est.cambios.hacer, id) ? est.cambios.hacer[id] : undefined;
     const lista = est.cambios.anadidas[r.s];
     const pos = lista.findIndex((x) => x.id === id);
     if (pos >= 0) {
-      ultimoBorrado = { tipo: 'anadida', s: r.s, tarea: lista[pos], pos, hecho };
+      ultimoBorrado = { tipo: 'anadida', s: r.s, tarea: lista[pos], pos, hecho, hacer };
       lista.splice(pos, 1);
+      // Una tarea añadida que se borra ya no puede estar pospuesta (si se deshace, se recupera).
+      if (hacer) {
+        delete est.cambios.hacer[id];
+        tocarHacer(id);
+      }
     } else {
       ultimoBorrado = { tipo: 'base', id, hecho };
       est.cambios.borradas.push(id);
@@ -1224,6 +1247,10 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     if (u.tipo === 'anadida') {
       est.cambios.anadidas[u.s].splice(u.pos, 0, u.tarea);
       if (u.hecho !== undefined) est.cambios.hechos[u.tarea.id] = u.hecho;
+      if (u.hacer) {
+        est.cambios.hacer[u.tarea.id] = u.hacer;
+        tocarHacer(u.tarea.id);
+      }
     } else {
       est.cambios.borradas = est.cambios.borradas.filter((x) => x !== u.id);
     }
@@ -1276,9 +1303,11 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
   /** Borra los cambios. Si hay sincronización, el borrado también llega a los demás dispositivos. */
   function borrarCambios() {
     const tiempos = { ...est.cambios.tiempos };
+    const tiemposHacer = { ...est.cambios.tiemposHacer };
     const ahora = Date.now();
     for (const id of idsConCambios(est.cambios)) tiempos[id] = Math.max(ahora, (tiempos[id] || 0) + 1);
-    est.cambios = { ...cambiosVacios(), tiempos };
+    for (const id of Object.keys(est.cambios.hacer)) tiemposHacer[id] = Math.max(ahora, (tiemposHacer[id] || 0) + 1);
+    est.cambios = { ...cambiosVacios(), tiempos, tiemposHacer };
     ultimoBorrado = null;
     persistir();
     recalcular();

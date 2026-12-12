@@ -32,7 +32,7 @@ export function estable(v) {
   return JSON.stringify(v ?? null);
 }
 
-/** Lo que hay guardado de una tarea: h = hecha o no, a = tarea añadida, b = borrada, p = pospuesta (nueva fecha de hacer). */
+/** Lo que hay guardado de una tarea: h = hecha o no, a = tarea añadida, b = borrada. Lo pospuesto va aparte (ver fusionarCambios). */
 function estadoDe(c, id) {
   const e = {};
   if (Object.prototype.hasOwnProperty.call(c.hechos, id)) e.h = c.hechos[id];
@@ -44,7 +44,6 @@ function estadoDe(c, id) {
     }
   }
   if (c.borradas.includes(id)) e.b = true;
-  if (Object.prototype.hasOwnProperty.call(c.hacer, id)) e.p = c.hacer[id];
   return e;
 }
 
@@ -52,7 +51,14 @@ const vacio = (e) => Object.keys(e).length === 0;
 
 /** Combina los cambios de dos dispositivos, tarea por tarea. Siempre da el mismo resultado sea cual sea el orden. */
 export function fusionarCambios(a, b) {
-  const ids = new Set([...idsConCambios(a), ...idsConCambios(b), ...Object.keys(a.tiempos), ...Object.keys(b.tiempos)]);
+  const ids = new Set([
+    ...idsConCambios(a),
+    ...idsConCambios(b),
+    ...Object.keys(a.tiempos),
+    ...Object.keys(b.tiempos),
+    ...Object.keys(a.tiemposHacer),
+    ...Object.keys(b.tiemposHacer),
+  ]);
   const r = cambiosVacios();
   for (const id of ids) {
     const ta = a.tiempos[id] || 0;
@@ -69,7 +75,18 @@ export function fusionarCambios(a, b) {
     if (gana.h !== undefined) r.hechos[id] = gana.h;
     if (gana.a) r.anadidas[gana.a.s].push(gana.a.t);
     if (gana.b) r.borradas.push(id);
-    if (gana.p) r.hacer[id] = gana.p;
+    // Lo pospuesto (fecha de hacer) se decide aparte, con su propia hora: posponer en un dispositivo
+    // no deshace lo que se marcó o borró en otro, y deshacer lo pospuesto también llega a los demás.
+    const pa = Object.prototype.hasOwnProperty.call(a.hacer, id) ? a.hacer[id] : null;
+    const pb = Object.prototype.hasOwnProperty.call(b.hacer, id) ? b.hacer[id] : null;
+    const qa = a.tiemposHacer[id] || 0;
+    const qb = b.tiemposHacer[id] || 0;
+    let p;
+    if (qa !== qb) p = qa > qb ? pa : pb;
+    else if (!pa !== !pb) p = pa || pb;
+    else p = estable(pa) >= estable(pb) ? pa : pb;
+    if (p) r.hacer[id] = p;
+    if (Math.max(qa, qb)) r.tiemposHacer[id] = Math.max(qa, qb);
   }
   for (const s of SECCIONES_TAREAS) r.anadidas[s].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
   r.borradas.sort();
