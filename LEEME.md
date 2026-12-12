@@ -9,7 +9,17 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
 
-Si la misma tarea se repite varios días seguidos (mismo título y mismas notas; por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas pasa a «Atrasadas». Las repeticiones que faltan quedan en un apartado plegado, «Repeticiones de los próximos días», por si quieres marcarlas o borrarlas antes. No se borra nada. Los exámenes y los trabajos nunca se agrupan, y en Instituto tienen que coincidir también la asignatura y el tipo.
+## Hoy, Top 3, atrasadas para revisar y posponer
+
+Cada tarea puede tener una **fecha límite** (cuándo vence de verdad) y una **fecha de hacer** (cuándo toca ponerse con ella). Si solo tiene fecha límite, la fecha de hacer es esa misma, así que los datos antiguos se ven igual que antes.
+
+- **Hoy** solo enseña lo que toca hacer hoy y lo que va atrasado de hacer de 1 a 6 días. Lo futuro sale en «Próximos días» y aparece en «Hoy» el día que toca.
+- En la tarjeta se ve cuándo hay que hacerla y, si vence otro día, «Vence: …» (con la hora del vencimiento). Si va atrasada, lo dice: «Atrasada de hacer» o, si ya pasó su fecha límite, «Vencida».
+- **Top 3 de hoy** (en Inicio): las tres más importantes de hoy, numeradas. Orden: prioridad (alta, media, baja) → fecha límite más cercana (las vencidas primero; sin fecha límite, al final) → más días de retraso → hora → título. Debajo, «También para hoy» con el resto.
+- **Atrasadas para revisar**: lo que lleva **7 días o más** sin hacer sale de «Hoy» y va a este apartado plegado (en Inicio y en cada apartado). Ahí decides una a una: **Hacer hoy**, **Posponer** o **Borrar** (pide confirmación y se puede deshacer). Nada se borra solo.
+- **Posponer**: cada tarea pendiente tiene un botón «Posponer» (o «Cambiar día» si es futura) con **Hoy**, **Mañana**, **En 3 días** y **Semana que viene**, cada uno con la fecha que pondría. «Semana que viene» es dentro de 7 días: el mismo día de la semana que viene. Posponer solo cambia la fecha de hacer (la fecha límite no se toca), la tarea desaparece de «Hoy» hasta ese día, sale el aviso «Deshacer» y se sincroniza con tus otros dispositivos. Si eliges un día después de la fecha límite, el botón lo marca con ⚠ y el aviso te lo recuerda.
+
+Si la misma tarea se repite varios días seguidos (mismo título y mismas notas; por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas sigue en «Hoy» como atrasada (a los 7 días pasa a «Atrasadas para revisar»). Las repeticiones que faltan quedan en un apartado plegado, «Repeticiones de los próximos días», por si quieres marcarlas o borrarlas antes. No se borra nada. Los exámenes y los trabajos nunca se agrupan, y en Instituto tienen que coincidir también la asignatura y el tipo.
 
 ## Asta, el asistente
 
@@ -62,7 +72,7 @@ Para activarla (una vez):
 2. **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Nombre: *Asta*. Caducidad: la más larga. **Repository access → Only select repositories →** `asta-datos`. **Permissions → Repository permissions → Contents: Read and write**. Genera el token y cópialo.
 3. En cada dispositivo (en el iPhone, desde la app instalada): **Datos → Sincronización**, pega el token y pulsa **Activar sincronización**. Al activar, Asta prueba a escribir en el repositorio: si el token no tiene permiso de escritura, no se activa y te dice qué falta.
 
-Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
+Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Lo pospuesto también se sincroniza; si después llegan datos nuevos de la IA con otra fecha de hacer para esa tarea, manda la de la IA. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
 
 ## Privacidad
 

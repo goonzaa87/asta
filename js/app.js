@@ -1,6 +1,6 @@
 // Arranque de Asta: navegación entre pantallas y respuesta a los botones.
 
-import { crearAlmacen } from './datos.js';
+import { crearAlmacen, hoyISO } from './datos.js';
 import {
   vistaHall,
   vistaSeccion,
@@ -12,6 +12,7 @@ import {
   esc,
   euros,
   textoActualizado,
+  fechaCorta,
 } from './vistas.js';
 import { crearAsistente } from './asistente.js';
 import { crearSync, repoPorDefecto } from './sincronizar.js';
@@ -314,6 +315,26 @@ document.addEventListener('click', async (e) => {
     case 'borrar': {
       const t = almacen.borrar(id);
       if (t) mostrarAviso(`Borrada: ${t.titulo}`, 'Deshacer', () => almacen.deshacerBorrado());
+      break;
+    }
+    case 'borrar-triaje':
+      // Desde «Atrasadas para revisar» se borra solo si lo confirmas (y aún se puede deshacer).
+      confirmarYHacer(boton, () => {
+        const t = almacen.borrar(id);
+        if (t) mostrarAviso(`Borrada: ${t.titulo}`, 'Deshacer', () => almacen.deshacerBorrado());
+      });
+      break;
+    case 'posponer': {
+      // Cambia solo la fecha de hacer (nunca la fecha límite) y se puede deshacer.
+      const r = almacen.posponer(id, boton.dataset.fecha);
+      if (!r) break;
+      const hoy = hoyISO();
+      let texto = r.fecha === hoy ? `Para hoy: ${r.tarea.titulo}` : `Pospuesta al ${fechaCorta(r.fecha)}`;
+      if (r.limite && r.fecha > r.limite) texto += ` · ojo, vence el ${fechaCorta(r.limite)}`;
+      mostrarAviso(texto, 'Deshacer', () => {
+        almacen.restaurarHacer(id, r.previo);
+        mostrarAviso('Fecha de hacer como antes');
+      });
       break;
     }
     case 'dia':

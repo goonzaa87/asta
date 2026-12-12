@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T10:00:02",
+  "actualizado": "2026-12-12T10:24:08",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -186,6 +186,7 @@
       {
         "asignatura": "Ampliación de GEFE",
         "fecha": "2026-12-13",
+        "hacer": "2026-12-12",
         "hecho": false,
         "hora": "23:59",
         "id": "ins-1",
@@ -360,7 +361,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy: habla con Manuel y diles a tus padres lo del stage de Cantabria. Mañana domingo a las 23:59 vence la entrega de GEFE (sube el PDF) y tienes 7 entregas atrasadas de instituto.",
+  "mensaje_del_dia": "Hoy: diles a tus padres lo del stage de Cantabria y sube el PDF de GEFE (vence mañana domingo a las 23:59). Lo de Manuel queda para el lunes en Fuenlabrada.",
   "personal": {
     "tareas": [
       {
@@ -455,6 +456,7 @@
       },
       {
         "fecha": "2026-12-21",
+        "hacer": "2026-12-17",
         "hecho": false,
         "hora": null,
         "id": "per-eval-curro",
@@ -463,7 +465,8 @@
         "titulo": "Evaluaciones trimestrales del curro"
       },
       {
-        "fecha": "2026-12-12",
+        "fecha": "",
+        "hacer": "2026-12-14",
         "hecho": false,
         "hora": null,
         "id": "per-hablar-manuel",
@@ -472,7 +475,8 @@
         "titulo": "Hablar con Manuel, el de la empresa del cole de Fuenlabrada"
       },
       {
-        "fecha": "2026-12-12",
+        "fecha": "",
+        "hacer": "2026-12-12",
         "hecho": false,
         "hora": null,
         "id": "per-stage-cantabria",
@@ -490,7 +494,8 @@
         "titulo": "Dentista"
       },
       {
-        "fecha": "2026-12-12",
+        "fecha": "2026-12-21",
+        "hacer": "2026-12-16",
         "hecho": false,
         "hora": null,
         "id": "per-avisar-clases-cantabria",

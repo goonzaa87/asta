@@ -86,6 +86,46 @@ export function diaSemana(fecha) {
   return (new Date(Date.UTC(a, m - 1, d)).getUTCDay() + 6) % 7;
 }
 
+/* ---------- fecha de hacer y fecha límite ----------
+   «fecha» es la fecha límite real (cuándo vence de verdad; "" si no tiene).
+   «hacer» es cuándo toca ponerse con ella; si no viene, es la misma que «fecha».
+   Así los datos antiguos (solo «fecha») se siguen leyendo igual. */
+
+/** Fecha de hacer: «hacer» si la tiene; si no, su fecha límite. "" si no tiene ninguna. */
+export const fechaHacer = (t) => (t && (t.hacer || t.fecha)) || '';
+/** Fecha límite real (cuándo vence): «fecha». "" si no tiene. */
+export const fechaLimite = (t) => (t && t.fecha) || '';
+/**
+ * Umbral del triaje: una tarea pendiente cuya fecha de hacer pasó hace 7 días o más va a
+ * «Atrasadas para revisar» en vez de a «Hoy». Las de 1 a 6 días de retraso siguen en «Hoy».
+ */
+export const UMBRAL_TRIAJE = 7;
+
+/**
+ * Dónde va una tarea hoy: 'hecha', 'sinFecha', 'triaje' (atrasada 7 días o más),
+ * 'atrasada' (atrasada de hacer, de 1 a 6 días), 'hoy' o 'futura'. Solo mira la fecha de hacer.
+ */
+export function situacion(t, hoy = hoyISO()) {
+  if (t.hecho) return 'hecha';
+  const f = fechaHacer(t);
+  if (!f) return 'sinFecha';
+  const d = diasHasta(f, hoy);
+  if (d <= -UMBRAL_TRIAJE) return 'triaje';
+  if (d < 0) return 'atrasada';
+  if (d === 0) return 'hoy';
+  return 'futura';
+}
+
+/** Fechas de los botones de posponer. «Semana que viene» = dentro de 7 días (el mismo día de la semana que viene). */
+export function opcionesPosponer(hoy = hoyISO()) {
+  return [
+    { clave: 'hoy', texto: 'Hoy', fecha: hoy },
+    { clave: 'manana', texto: 'Mañana', fecha: sumarDias(hoy, 1) },
+    { clave: 'tres', texto: 'En 3 días', fecha: sumarDias(hoy, 3) },
+    { clave: 'semana', texto: 'Semana que viene', fecha: sumarDias(hoy, 7) },
+  ];
+}
+
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
 const sinTildes = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
 
@@ -145,8 +185,17 @@ export function normalizarTarea(t, s, i, avisos = [], usados = new Set()) {
     hecho: t.hecho === true || t.hecho === 'true',
     notas: texto(t.notas).trim(),
   };
-  // Hora opcional («16:20»); si no se entiende queda en null.
+  // Hora opcional («16:20»); si no se entiende queda en null. Es la hora de «fecha» (la del vencimiento o la cita).
   if ('hora' in t) tarea.hora = horaTarea(t.hora);
+  // Fecha de hacer opcional: si falta o va vacía, cuenta la fecha límite.
+  if ('hacer' in t) {
+    tarea.hacer = soloFecha(t.hacer);
+    if (texto(t.hacer).trim() && !tarea.hacer) {
+      avisos.push(`No entiendo la fecha de hacer de "${titulo}" (el formato correcto es 2026-12-11); se usa su fecha límite.`);
+    } else if (tarea.hacer && fecha && tarea.hacer > fecha) {
+      avisos.push(`La fecha de hacer de "${titulo}" (${tarea.hacer}) es posterior a su fecha límite (${fecha}).`);
+    }
+  }
   if (s === 'instituto') {
     tarea.asignatura = texto(t.asignatura).trim();
     tarea.tipo = texto(t.tipo).trim().toLowerCase();
@@ -457,13 +506,16 @@ export function elegirBase(remoto, importado) {
 
 // "tiempos" guarda cuándo se tocó por última vez cada tarea en este dispositivo (milisegundos).
 // Sirve para la sincronización: si dos dispositivos cambian la misma tarea, gana el cambio más reciente.
+// "hacer" guarda lo pospuesto: id → { de, a }. «a» es la nueva fecha de hacer y «de» la fecha de hacer
+// que tenía la tarea en los datos cuando se pospuso. Si los datos cambian esa fecha después (por ejemplo,
+// la IA la reprograma), manda lo de los datos y lo pospuesto se olvida. Posponer nunca toca la fecha límite.
 export function cambiosVacios() {
-  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], tiempos: {} };
+  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], hacer: {}, tiempos: {} };
 }
 
-/** Los id de las tareas que tienen algún cambio guardado (marcada, añadida o borrada). */
+/** Los id de las tareas que tienen algún cambio guardado (marcada, añadida, borrada o pospuesta). */
 export function idsConCambios(c) {
-  const ids = new Set([...Object.keys(c.hechos), ...c.borradas]);
+  const ids = new Set([...Object.keys(c.hechos), ...c.borradas, ...Object.keys(c.hacer || {})]);
   for (const s of SECCIONES_TAREAS) for (const t of c.anadidas[s]) ids.add(t.id);
   return ids;
 }
@@ -486,6 +538,12 @@ export function normalizarCambios(c) {
   if (Array.isArray(c.borradas)) {
     r.borradas = [...new Set(c.borradas.filter((id) => typeof id === 'string'))];
   }
+  if (esObjeto(c.hacer)) {
+    for (const [id, v] of Object.entries(c.hacer)) {
+      const a = esObjeto(v) ? soloFecha(v.a) : '';
+      if (a && id !== '__proto__') r.hacer[id] = { de: soloFecha(v.de), a };
+    }
+  }
   if (esObjeto(c.tiempos)) {
     for (const [id, t] of Object.entries(c.tiempos)) {
       if (id !== '__proto__' && typeof t === 'number' && Number.isFinite(t) && t > 0) r.tiempos[id] = t;
@@ -501,9 +559,13 @@ export function aplicarCambios(base, cambios) {
   for (const s of SECCIONES_TAREAS) {
     const ids = new Set(v[s].tareas.map((t) => t.id));
     const extra = (cambios.anadidas[s] || []).filter((t) => !ids.has(t.id));
-    v[s].tareas = [...v[s].tareas.filter((t) => !borradas.has(t.id)), ...clonar(extra)].map((t) =>
-      tieneClave(cambios.hechos, t.id) ? { ...t, hecho: cambios.hechos[t.id] } : t,
-    );
+    v[s].tareas = [...v[s].tareas.filter((t) => !borradas.has(t.id)), ...clonar(extra)].map((t) => {
+      let r = tieneClave(cambios.hechos, t.id) ? { ...t, hecho: cambios.hechos[t.id] } : t;
+      // Pospuesta: solo si los datos siguen teniendo la fecha de hacer de cuando se pospuso.
+      const p = tieneClave(cambios.hacer, t.id) ? cambios.hacer[t.id] : null;
+      if (p && fechaHacer(r) === p.de) r = { ...r, hacer: p.a };
+      return r;
+    });
   }
   return v;
 }
@@ -523,6 +585,13 @@ export function limpiarCambios(base, cambios, ahora = Date.now()) {
     if (sobra) delete c.hechos[id];
   }
   c.borradas = c.borradas.filter((id) => enBase.has(id));
+  // Lo pospuesto sobra si la tarea ya no existe, si los datos ya traen esa fecha de hacer
+  // o si los datos han cambiado la fecha de hacer desde que se pospuso (manda lo nuevo).
+  const anadidas = new Map(SECCIONES_TAREAS.flatMap((s) => c.anadidas[s].map((t) => [t.id, t])));
+  for (const [id, p] of Object.entries(c.hacer)) {
+    const t = enBase.get(id) || anadidas.get(id);
+    if (!t || fechaHacer(t) !== p.de || p.a === p.de) delete c.hacer[id];
+  }
   // Las horas de tareas sin cambios se olvidan pasados unos meses para que no crezca sin fin.
   const conCambios = idsConCambios(c);
   for (const [id, t] of Object.entries(c.tiempos)) {
@@ -533,11 +602,31 @@ export function limpiarCambios(base, cambios, ahora = Date.now()) {
 
 /* ---------- cálculos para las pantallas ---------- */
 
+/** Por fecha de hacer (las que no tienen, al final), prioridad y título. */
 function ordenTareas(a, b) {
   return (
-    (a.fecha || '9999-99-99').localeCompare(b.fecha || '9999-99-99') ||
+    (fechaHacer(a) || '9999-99-99').localeCompare(fechaHacer(b) || '9999-99-99') ||
     PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad] ||
     a.titulo.localeCompare(b.titulo, 'es')
+  );
+}
+
+/**
+ * Orden del foco del día (el Top 3 y el resto de «Hoy»). Siempre da el mismo resultado:
+ *   1. prioridad (urgencia): alta, media, baja;
+ *   2. fecha límite más cercana (las ya vencidas primero; sin fecha límite, al final);
+ *   3. más días de retraso en la fecha de hacer;
+ *   4. hora (con hora, de más temprano a más tarde; sin hora, después);
+ *   5. título y, si todo coincide, el id.
+ */
+export function ordenFoco(a, b) {
+  return (
+    PESO_PRIORIDAD[a.prioridad] - PESO_PRIORIDAD[b.prioridad] ||
+    (fechaLimite(a) || '9999-99-99').localeCompare(fechaLimite(b) || '9999-99-99') ||
+    (fechaHacer(a) || '9999-99-99').localeCompare(fechaHacer(b) || '9999-99-99') ||
+    (a.hora || '99:99').localeCompare(b.hora || '99:99') ||
+    a.titulo.localeCompare(b.titulo, 'es') ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   );
 }
 
@@ -592,7 +681,7 @@ export function seriesDiarias(tareas) {
 export function ocultasEnProximas(tareas, hoy = hoyISO(), series = seriesDiarias(tareas)) {
   const ocultas = new Set();
   const primeras = new Set();
-  const futuras = tareas.filter((t) => !t.hecho && series.has(t.id) && diasHasta(t.fecha, hoy) > 0).sort(ordenTareas);
+  const futuras = tareas.filter((t) => !t.hecho && series.has(t.id) && diasHasta(fechaHacer(t), hoy) > 0).sort(ordenTareas);
   for (const t of futuras) {
     const { desde } = series.get(t.id);
     const k = `${claveSerie(t)}|${desde}`;
@@ -602,22 +691,26 @@ export function ocultasEnProximas(tareas, hoy = hoyISO(), series = seriesDiarias
   return ocultas;
 }
 
-/** Grupos de un apartado. «repeticiones» son las repeticiones futuras que no van en «Próximos días». */
+/**
+ * Grupos de un apartado según la fecha de hacer: «triaje» (atrasadas 7 días o más, para revisar),
+ * «atrasadas» (de hacer, de 1 a 6 días), «hoy», «proximas», «repeticiones» (las repeticiones futuras
+ * de una serie diaria, que no van en «Próximos días»), «sinFecha» y «hechas».
+ * «atrasadas» y «hoy» van en el orden del foco del día; lo demás, por fecha de hacer.
+ */
 export function agruparTareas(tareas, hoy = hoyISO()) {
-  const g = { atrasadas: [], hoy: [], proximas: [], repeticiones: [], sinFecha: [], hechas: [] };
+  const g = { triaje: [], atrasadas: [], hoy: [], proximas: [], repeticiones: [], sinFecha: [], hechas: [] };
   const ocultas = ocultasEnProximas(tareas, hoy);
   for (const t of tareas) {
-    if (t.hecho) g.hechas.push(t);
-    else if (!t.fecha) g.sinFecha.push(t);
-    else {
-      const d = diasHasta(t.fecha, hoy);
-      if (d < 0) g.atrasadas.push(t);
-      else if (d === 0) g.hoy.push(t);
-      else if (ocultas.has(t.id)) g.repeticiones.push(t);
-      else g.proximas.push(t);
-    }
+    const sit = situacion(t, hoy);
+    if (sit === 'hecha') g.hechas.push(t);
+    else if (sit === 'sinFecha') g.sinFecha.push(t);
+    else if (sit === 'triaje') g.triaje.push(t);
+    else if (sit === 'atrasada') g.atrasadas.push(t);
+    else if (sit === 'hoy') g.hoy.push(t);
+    else if (ocultas.has(t.id)) g.repeticiones.push(t);
+    else g.proximas.push(t);
   }
-  for (const lista of Object.values(g)) lista.sort(ordenTareas);
+  for (const [k, lista] of Object.entries(g)) lista.sort(k === 'atrasadas' || k === 'hoy' ? ordenFoco : ordenTareas);
   return g;
 }
 
@@ -625,59 +718,83 @@ export function agruparTareas(tareas, hoy = hoyISO()) {
 export function resumenSeccion(tareas, hoy = hoyISO()) {
   const ocultas = ocultasEnProximas(tareas, hoy);
   const pendientes = tareas.filter((t) => !t.hecho && !ocultas.has(t.id));
-  const conFecha = pendientes.filter((t) => t.fecha).sort(ordenTareas);
+  const cuenta = (sit) => pendientes.filter((t) => situacion(t, hoy) === sit).length;
   return {
     total: tareas.length,
     pendientes: pendientes.length,
-    atrasadas: conFecha.filter((t) => diasHasta(t.fecha, hoy) < 0).length,
-    paraHoy: conFecha.filter((t) => diasHasta(t.fecha, hoy) === 0).length,
-    proxima: conFecha.find((t) => diasHasta(t.fecha, hoy) >= 0) || null,
+    triaje: cuenta('triaje'),
+    atrasadas: cuenta('atrasada'),
+    paraHoy: cuenta('hoy'),
+    proxima: pendientes.filter((t) => fechaHacer(t) && diasHasta(fechaHacer(t), hoy) >= 0).sort(ordenTareas)[0] || null,
   };
 }
 
-/** Lo atrasado y lo de hoy de los tres apartados de tareas, con el apartado de cada una. */
+/** Lo de hoy de los tres apartados (lo que toca hoy y lo atrasado de hacer de 1 a 6 días), en el orden del foco. */
 export function tareasParaHoy(vista, hoy = hoyISO()) {
   const lista = [];
   for (const s of SECCIONES_TAREAS) {
     for (const t of vista[s].tareas) {
-      if (!t.hecho && t.fecha && diasHasta(t.fecha, hoy) <= 0) lista.push({ ...t, seccion: s });
+      const sit = situacion(t, hoy);
+      if (sit === 'hoy' || sit === 'atrasada') lista.push({ ...t, seccion: s });
     }
+  }
+  return lista.sort(ordenFoco);
+}
+
+/** Las atrasadas de 7 días o más de los tres apartados, de la más antigua a la más reciente. */
+export function tareasParaRevisar(vista, hoy = hoyISO()) {
+  const lista = [];
+  for (const s of SECCIONES_TAREAS) {
+    for (const t of vista[s].tareas) if (situacion(t, hoy) === 'triaje') lista.push({ ...t, seccion: s });
   }
   return lista.sort(ordenTareas);
 }
 
-/** Resumen del día para la portada: lo de hoy, lo atrasado, lo de la semana y el % hecho. */
+/** El foco del día para Inicio: las 3 más importantes de hoy, el resto de hoy y lo que hay que revisar. */
+export function focoDelDia(vista, hoy = hoyISO()) {
+  const deHoy = tareasParaHoy(vista, hoy);
+  return { top3: deHoy.slice(0, 3), resto: deHoy.slice(3), triaje: tareasParaRevisar(vista, hoy) };
+}
+
+/**
+ * Resumen del día para la portada: lo de hoy (con lo atrasado de hacer de 1 a 6 días), lo que hay
+ * que revisar, lo de la semana y el % hecho de lo que tocaba estos días (fecha de hacer de hoy o de
+ * los 6 días anteriores; lo de triaje no cuenta).
+ */
 export function resumenHoy(vista, hoy = hoyISO()) {
   let paraHoy = 0;
   let atrasadas = 0;
+  let triaje = 0;
   let semana = 0;
   let hechas = 0;
   let total = 0;
   for (const s of SECCIONES_TAREAS) {
     const ocultas = ocultasEnProximas(vista[s].tareas, hoy);
     for (const t of vista[s].tareas) {
-      if (!t.fecha) continue;
-      const d = diasHasta(t.fecha, hoy);
-      if (d <= 0) {
+      const f = fechaHacer(t);
+      if (!f) continue;
+      const d = diasHasta(f, hoy);
+      if (d <= 0 && d > -UMBRAL_TRIAJE) {
         total += 1;
         if (t.hecho) hechas += 1;
-        else if (d < 0) atrasadas += 1;
-        else paraHoy += 1;
-      } else if (d <= 7 && !t.hecho && !ocultas.has(t.id)) {
-        semana += 1;
       }
+      const sit = situacion(t, hoy);
+      if (sit === 'hoy') paraHoy += 1;
+      else if (sit === 'atrasada') atrasadas += 1;
+      else if (sit === 'triaje') triaje += 1;
+      else if (sit === 'futura' && d <= 7 && !ocultas.has(t.id)) semana += 1;
     }
   }
-  return { paraHoy, atrasadas, semana, hechas, total, pct: total ? Math.round((hechas / total) * 100) : 100 };
+  return { paraHoy, atrasadas, triaje, semana, hechas, total, pct: total ? Math.round((hechas / total) * 100) : 100 };
 }
 
-/** Tareas pendientes en cada uno de los próximos 7 días (hoy incluido), para las minigráficas. */
+/** Tareas pendientes en cada uno de los próximos 7 días (hoy incluido) según su fecha de hacer, para las minigráficas. */
 export function cargaSemana(tareas, hoy = hoyISO()) {
   const dias = Array.from({ length: 7 }, (_, i) => ({ fecha: sumarDias(hoy, i), n: 0 }));
   const ocultas = ocultasEnProximas(tareas, hoy); // como en «Próximos días»
   for (const t of tareas) {
-    if (t.hecho || !t.fecha || ocultas.has(t.id)) continue;
-    const d = diasHasta(t.fecha, hoy);
+    if (t.hecho || !fechaHacer(t) || ocultas.has(t.id)) continue;
+    const d = diasHasta(fechaHacer(t), hoy);
     if (d >= 0 && d < 7) dias[d].n += 1;
   }
   return dias;
@@ -762,7 +879,11 @@ function agendaDelDia(e, fecha) {
   return despues.length ? despues : [{ hora: '', aprox: false, texto: e.titulo }];
 }
 
-/** Lo que hay un día concreto: judo (clases, entrenos y competiciones) y tareas con esa fecha. */
+/**
+ * Lo que hay un día concreto: judo (clases, entrenos y competiciones) y tareas. Cada tarea sale el día
+ * que toca hacerla; si su fecha límite es otro día, ese día sale también como «vence» (con la hora,
+ * que es la del vencimiento).
+ */
 export function eventosDelDia(vista, fecha) {
   const dia = diaSemana(fecha);
   const judo = vista.judo;
@@ -780,8 +901,12 @@ export function eventosDelDia(vista, fecha) {
   const tareas = [];
   for (const s of SECCIONES_TAREAS) {
     for (const t of vista[s].tareas) {
-      if (t.fecha === fecha) {
-        tareas.push({ tipo: 'tarea', seccion: s, hora: t.hora || '', titulo: t.titulo, sub: t.asignatura || '', hecho: t.hecho, id: t.id });
+      const hacer = fechaHacer(t);
+      const limite = fechaLimite(t);
+      if (hacer === fecha || limite === fecha) {
+        const vence = hacer !== fecha;
+        const hora = limite === fecha ? t.hora || '' : '';
+        tareas.push({ tipo: 'tarea', seccion: s, hora, titulo: t.titulo, sub: t.asignatura || '', hecho: t.hecho, id: t.id, vence });
       }
     }
   }
@@ -1017,6 +1142,9 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     if (!titulo) return { ok: false, error: 'Escribe qué hay que hacer.' };
     const id = `loc-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     const nueva = { id, titulo, fecha: campos.fecha, prioridad: campos.prioridad, hecho: false, notas: campos.notas };
+    // Fecha de hacer opcional: solo si es otra que la fecha límite.
+    const hacer = soloFecha(campos.hacer);
+    if (hacer && hacer !== soloFecha(campos.fecha)) nueva.hacer = hacer;
     if (s === 'instituto') {
       nueva.asignatura = campos.asignatura;
       nueva.tipo = campos.tipo;
@@ -1028,6 +1156,45 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     recalcular();
     alEditar();
     return { ok: true, tarea };
+  }
+
+  /** Fecha de hacer de una tarea en los datos, sin lo pospuesto en los dispositivos. */
+  function hacerOriginal(id) {
+    for (const s of SECCIONES_TAREAS) {
+      const t = (est.base ? est.base[s].tareas : []).find((x) => x.id === id) || est.cambios.anadidas[s].find((x) => x.id === id);
+      if (t) return fechaHacer(t);
+    }
+    return '';
+  }
+
+  /**
+   * Cambia la fecha de hacer de una tarea (posponer, «hacer hoy» o volver a cambiarla). No toca la
+   * fecha límite ni borra nada. Devuelve lo necesario para deshacerlo, o null si no se puede.
+   */
+  function posponer(id, fecha) {
+    const r = buscar(id);
+    const nueva = soloFecha(fecha);
+    if (!r || !nueva) return null;
+    const previo = tieneClave(est.cambios.hacer, id) ? { ...est.cambios.hacer[id] } : null;
+    const antes = fechaHacer(r.t);
+    const de = hacerOriginal(id);
+    if (nueva === de) delete est.cambios.hacer[id];
+    else est.cambios.hacer[id] = { de, a: nueva };
+    tocar(id);
+    persistir();
+    recalcular();
+    alEditar();
+    return { tarea: r.t, antes, fecha: nueva, limite: fechaLimite(r.t), previo };
+  }
+
+  /** Deja la fecha de hacer como estaba antes de posponer (lo que devolvió posponer() en «previo»). */
+  function restaurarHacer(id, previo) {
+    if (previo && soloFecha(previo.a)) est.cambios.hacer[id] = { de: soloFecha(previo.de), a: soloFecha(previo.a) };
+    else delete est.cambios.hacer[id];
+    tocar(id);
+    persistir();
+    recalcular();
+    alEditar();
   }
 
   function borrar(id) {
@@ -1094,6 +1261,7 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
       hechos: Object.keys(est.cambios.hechos).length,
       anadidas: SECCIONES_TAREAS.reduce((n, s) => n + est.cambios.anadidas[s].length, 0),
       borradas: est.cambios.borradas.length,
+      pospuestas: Object.keys(est.cambios.hacer).length,
     };
   }
 
@@ -1166,6 +1334,8 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     anadir,
     borrar,
     deshacerBorrado,
+    posponer,
+    restaurarHacer,
     importarTexto,
     exportarTexto,
     contarCambios,

@@ -23,6 +23,11 @@ import {
   resumenHoy,
   resumenSeccion,
   ocultasEnProximas,
+  fechaHacer,
+  fechaLimite,
+  situacion,
+  ordenFoco,
+  UMBRAL_TRIAJE,
   resumenGastos,
   planMeta,
   redondear,
@@ -240,11 +245,14 @@ function todasLasTareas(vista) {
   return r;
 }
 
+/** Por fecha de hacer (sin fecha, al final). */
 function ordenFecha(a, b) {
-  if (!a.fecha && !b.fecha) return 0;
-  if (!a.fecha) return 1;
-  if (!b.fecha) return -1;
-  return a.fecha.localeCompare(b.fecha);
+  const fa = fechaHacer(a);
+  const fb = fechaHacer(b);
+  if (!fa && !fb) return 0;
+  if (!fa) return 1;
+  if (!fb) return -1;
+  return fa.localeCompare(fb);
 }
 
 /** Las tareas que más se parecen a la consulta, de más a menos. */
@@ -264,13 +272,23 @@ const L = (items) => ({ t: 'lista', items });
 const B = (v) => ({ t: 'botones', v });
 const respuesta = (bloques, estado = 'hablando', extra = {}) => ({ tipo: 'respuesta', bloques, estado, ...extra });
 
-function itemTarea(t, hoy, conFecha = true) {
+/**
+ * Una tarea como elemento de lista: cuándo toca hacerla y, si vence otro día, cuándo vence (la hora es
+ * la del vencimiento). Con vence = true es el aviso del día en que vence.
+ */
+function itemTarea(t, hoy, conFecha = true, vence = false) {
   const detalle = [];
-  if (conFecha && t.fecha) {
-    const d = diasHasta(t.fecha, hoy);
-    detalle.push(d < 0 && !t.hecho ? `Atrasada, ${fechaRelativa(t.fecha, hoy)}` : capital(fechaRelativa(t.fecha, hoy)));
+  const hacer = fechaHacer(t);
+  const limite = fechaLimite(t);
+  if (vence) detalle.push(`Vence${t.hora ? ` a las ${t.hora}` : ''}`);
+  else {
+    if (conFecha && hacer) {
+      const d = diasHasta(hacer, hoy);
+      detalle.push(d < 0 && !t.hecho ? `Atrasada, ${fechaRelativa(hacer, hoy)}` : capital(fechaRelativa(hacer, hoy)));
+    }
+    if (limite && limite !== hacer) detalle.push(`vence ${fechaRelativa(limite, hoy)}${t.hora ? ` a las ${t.hora}` : ''}`);
+    else if (t.hora) detalle.push(`a las ${t.hora}`);
   }
-  if (t.hora) detalle.push(`a las ${t.hora}`);
   if (t.asignatura) detalle.push(t.asignatura);
   else detalle.push(NOMBRES[t.seccion]);
   return { id: t.id, titulo: t.titulo, seccion: t.seccion, detalle: detalle.join(' · '), hecho: !!t.hecho, alta: t.prioridad === 'alta' };
@@ -294,17 +312,30 @@ function ordenTareas(a, b) {
   return ordenFecha(a, b) || (PESO[a.prioridad] ?? 1) - (PESO[b.prioridad] ?? 1);
 }
 
+/**
+ * Lo de hoy como en la web, según la fecha de hacer: «atrasadas» (de 1 a 6 días), «deHoy», «foco»
+ * (las dos juntas en el orden del Top 3) y «triaje» (atrasadas 7 días o más, para revisar).
+ */
 function pendientesHasta(vista, hoy) {
   const atrasadas = [];
   const deHoy = [];
+  const triaje = [];
   for (const t of todasLasTareas(vista)) {
-    if (t.hecho || !t.fecha) continue;
-    const d = diasHasta(t.fecha, hoy);
-    if (d < 0) atrasadas.push(t);
-    else if (d === 0) deHoy.push(t);
+    const sit = situacion(t, hoy);
+    if (sit === 'atrasada') atrasadas.push(t);
+    else if (sit === 'hoy') deHoy.push(t);
+    else if (sit === 'triaje') triaje.push(t);
   }
-  return { atrasadas: atrasadas.sort(ordenTareas), deHoy: deHoy.sort(ordenTareas) };
+  return {
+    atrasadas: atrasadas.sort(ordenFoco),
+    deHoy: deHoy.sort(ordenFoco),
+    foco: [...atrasadas, ...deHoy].sort(ordenFoco),
+    triaje: triaje.sort(ordenTareas),
+  };
 }
+
+const fraseTriaje = (n) =>
+  `Además tienes ${plural(n, 'atrasada', 'atrasadas')} de hace ${UMBRAL_TRIAJE} días o más en «Atrasadas para revisar» (en Inicio): ahí decides si hacerla${n === 1 ? '' : 's'} hoy, posponer${n === 1 ? 'la' : 'las'} o borrar${n === 1 ? 'la' : 'las'}.`;
 
 function clasesDelDia(vista, fecha) {
   return vista.judo.clases.filter((c) => indiceDia(c.dia) === diaSemana(fecha)).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
@@ -343,12 +374,13 @@ function proximaClase(vista, hoy, ahora) {
 }
 
 function frasePendientes(vista, hoy) {
-  const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
+  const { atrasadas, deHoy, triaje } = pendientesHasta(vista, hoy);
   const clases = clasesDelDia(vista, hoy);
   const { entrenos, competicion } = judoDelDia(vista, hoy);
   const partes = [];
   if (deHoy.length) partes.push(plural(deHoy.length, 'cosa para hoy', 'cosas para hoy'));
   if (atrasadas.length) partes.push(plural(atrasadas.length, 'atrasada', 'atrasadas'));
+  if (triaje.length) partes.push(`${triaje.length} para revisar`);
   if (competicion.length) partes.push(lista(competicion.map((e) => `«${e.titulo}»${e.hora ? ` a las ${e.hora}` : ''}`)));
   if (clases.length) partes.push(`clase de judo a las ${lista(clases.map((c) => c.hora || '—'))}`);
   if (entrenos.length) partes.push(`entreno a las ${lista(entrenos.map((e) => e.hora || '—'))}`);
@@ -396,21 +428,25 @@ function delDia(vista, fecha, hoy) {
   const pendientes = eventos.filter((e) => !e.hecho);
   const cuando = fechaRelativa(fecha, hoy);
   if (diasHasta(fecha, hoy) === 0) {
-    const { atrasadas, deHoy } = pendientesHasta(vista, hoy);
+    const { foco, triaje } = pendientesHasta(vista, hoy);
     const clases = clasesDelDia(vista, hoy);
     const { entrenos, competicion } = judoDelDia(vista, hoy);
-    if (!atrasadas.length && !deHoy.length && !clases.length && !entrenos.length && !competicion.length) {
-      return respuesta([T('Hoy no tienes nada pendiente. ¡Buen momento para adelantar algo!')], 'contento');
+    if (!foco.length && !clases.length && !entrenos.length && !competicion.length) {
+      const bloques = [T('Hoy no tienes nada pendiente. ¡Buen momento para adelantar algo!')];
+      if (triaje.length) bloques.push(T(fraseTriaje(triaje.length)));
+      return respuesta(bloques, 'contento');
     }
+    // Las tareas, en el orden del Top 3 de Inicio (las tres primeras son el Top 3).
     const items = [
-      ...atrasadas.map((t) => itemTarea(t, hoy)),
-      ...deHoy.map((t) => itemTarea(t, hoy)),
+      ...foco.map((t) => itemTarea(t, hoy)),
       ...competicion.map((e) => itemJudo(e)),
       ...clases.map(itemClase),
       ...entrenos.map((e) => itemJudo(e)),
     ];
-    const animo = atrasadas.length + deHoy.length > 3 ? 'Hay bastante, pero paso a paso se saca todo.' : '¡Vamos a por ello!';
-    return respuesta([T(`${frasePendientes(vista, hoy)} ${animo}`), L(items)]);
+    const animo = foco.length > 3 ? 'Hay bastante, pero paso a paso se saca todo: empieza por las tres primeras.' : '¡Vamos a por ello!';
+    const bloques = [T(`${frasePendientes(vista, hoy)} ${animo}`), L(items)];
+    if (triaje.length) bloques.push(T(fraseTriaje(triaje.length)));
+    return respuesta(bloques);
   }
   if (!pendientes.length) {
     return respuesta([T(`${capital(cuando)} no tienes nada${eventos.length ? ' pendiente: ¡ya está todo hecho!' : '. Día libre.'}`)], 'contento');
@@ -426,7 +462,7 @@ function delDia(vista, fecha, hoy) {
   if (entrenos.length) partes.push(plural(entrenos.length, 'entreno', 'entrenos'));
   const items = pendientes.map((e) =>
     e.tipo === 'tarea'
-      ? itemTarea({ ...todasLasTareas(vista).find((t) => t.id === e.id), seccion: e.seccion }, hoy, false)
+      ? itemTarea({ ...todasLasTareas(vista).find((t) => t.id === e.id), seccion: e.seccion }, hoy, false, e.vence)
       : itemJudo(e),
   );
   return respuesta([T(`${capital(cuando)} tienes ${lista(partes)}:`), L(items)]);
@@ -437,9 +473,14 @@ function delRango(vista, r, hoy) {
   let tareas = 0;
   let entrenos = 0;
   let competicion = 0;
+  const vistas = new Set(); // cada tarea se cuenta una vez aunque salga el día de hacer y el de vencer
   for (let f = r.desde; f <= r.hasta; f = sumarDias(f, 1)) {
     for (const e of eventosDelDia(vista, f)) {
       if (e.hecho) continue;
+      if (e.tipo === 'tarea') {
+        if (vistas.has(e.id)) continue;
+        vistas.add(e.id);
+      }
       const cuando = capital(fechaRelativa(f, hoy));
       // Los entrenos de la semana tipo solo se cuentan, para no llenar la lista.
       if (e.tipo === 'entreno') entrenos += 1;
@@ -449,7 +490,9 @@ function delRango(vista, r, hoy) {
       } else {
         tareas += 1;
         const t = todasLasTareas(vista).find((x) => x.id === e.id);
-        items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando}${t.hora ? ` a las ${t.hora}` : ''} · ${t.asignatura || NOMBRES[e.seccion]}` });
+        const limite = fechaLimite(t);
+        const vence = limite && limite !== fechaHacer(t) ? (e.vence ? `vence${t.hora ? ` a las ${t.hora}` : ''}` : `vence ${fechaRelativa(limite, hoy)}${t.hora ? ` a las ${t.hora}` : ''}`) : t.hora ? `a las ${t.hora}` : '';
+        items.push({ ...itemTarea({ ...t, seccion: e.seccion }, hoy, false), detalle: `${cuando}${vence ? `, ${vence}` : ''} · ${t.asignatura || NOMBRES[e.seccion]}` });
       }
     }
   }
@@ -465,9 +508,17 @@ function delRango(vista, r, hoy) {
 }
 
 function atrasadas(vista, hoy) {
-  const { atrasadas: a } = pendientesHasta(vista, hoy);
-  if (!a.length) return respuesta([T('No tienes nada atrasado. ¡Así me gusta!')], 'contento');
-  return respuesta([T(`Tienes ${plural(a.length, 'cosa atrasada', 'cosas atrasadas')}. Yo empezaría por la primera:`), L(a.map((t) => itemTarea(t, hoy)))]);
+  const { atrasadas: a, triaje } = pendientesHasta(vista, hoy);
+  if (!a.length && !triaje.length) return respuesta([T('No tienes nada atrasado. ¡Así me gusta!')], 'contento');
+  const bloques = [];
+  if (a.length) bloques.push(T(`Tienes ${plural(a.length, 'cosa atrasada', 'cosas atrasadas')} de estos días. Yo empezaría por la primera:`), L(a.map((t) => itemTarea(t, hoy))));
+  if (triaje.length) {
+    bloques.push(
+      T(`${a.length ? 'Y' : 'Tienes'} ${plural(triaje.length, 'atrasada', 'atrasadas')} de hace ${UMBRAL_TRIAJE} días o más, apartada${triaje.length === 1 ? '' : 's'} en «Atrasadas para revisar» (en Inicio). Ahí decides una a una: hacer hoy, posponer o borrar.`),
+      L(triaje.slice(0, 10).map((t) => itemTarea(t, hoy))),
+    );
+  }
+  return respuesta(bloques);
 }
 
 function deTipo(vista, tipo, texto, hoy) {
@@ -643,7 +694,7 @@ function progreso(vista, hoy) {
   const r = resumenHoy(vista, hoy);
   const porSeccion = SECCIONES_TAREAS.map((s) => `${NOMBRES[s]}: ${resumenSeccion(vista[s].tareas, hoy).pendientes}`);
   const bloques = [];
-  if (r.total) bloques.push(T(`Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy${r.pct >= 80 ? '. ¡Vas como un tiro!' : r.pct >= 50 ? '. ¡Buen ritmo!' : '. ¡Ánimo, que se puede!'}`));
+  if (r.total) bloques.push(T(`Llevas hecho el ${r.pct} % de lo que tocaba estos días${r.pct >= 80 ? '. ¡Vas como un tiro!' : r.pct >= 50 ? '. ¡Buen ritmo!' : '. ¡Ánimo, que se puede!'}`));
   else bloques.push(T('No había nada con fecha hasta hoy, así que vas al día.'));
   bloques.push(T(`Pendientes por apartado → ${porSeccion.join(' · ')}.`));
   const g = resumenGastos(vista.gastos);
@@ -666,19 +717,20 @@ function idsOcultos(vista, hoy) {
 }
 
 function consejo(vista, hoy) {
-  const { atrasadas: a, deHoy } = pendientesHasta(vista, hoy);
-  const candidatas = [...a, ...deHoy];
-  let primera = candidatas.find((t) => t.prioridad === 'alta') || candidatas[0];
+  // La primera del Top 3 de hoy; si hoy no hay nada, la próxima por fecha de hacer.
+  const { foco } = pendientesHasta(vista, hoy);
+  let primera = foco[0];
   if (!primera) {
     const ocultas = idsOcultos(vista, hoy);
     primera = todasLasTareas(vista)
-      .filter((t) => !t.hecho && !ocultas.has(t.id) && t.fecha && diasHasta(t.fecha, hoy) > 0)
+      .filter((t) => !t.hecho && !ocultas.has(t.id) && fechaHacer(t) && diasHasta(fechaHacer(t), hoy) > 0)
       .sort(ordenTareas)[0];
   }
   const bloques = [];
   if (primera) {
-    const d = primera.fecha ? diasHasta(primera.fecha, hoy) : null;
-    const cuando = d === null ? '' : d < 0 ? ', que va atrasada' : d === 0 ? ', que es para hoy' : `, que es para ${fechaRelativa(primera.fecha, hoy)}`;
+    const f = fechaHacer(primera);
+    const d = f ? diasHasta(f, hoy) : null;
+    const cuando = d === null ? '' : d < 0 ? ', que va atrasada' : d === 0 ? ', que es para hoy' : `, que es para ${fechaRelativa(f, hoy)}`;
     bloques.push(T(`Yo empezaría por «${primera.titulo}»${cuando}. Cuando la termines, dímelo y la marco.`));
     bloques.push(L([itemTarea(primera, hoy)]));
   } else {
@@ -702,10 +754,19 @@ function general(vista, hoy) {
 
 function sobreTarea(t, hoy) {
   if (t.hecho) return respuesta([T(`«${t.titulo}» ya está hecha. ¡Una menos!`), L([itemTarea(t, hoy)])], 'contento');
-  if (!t.fecha) return respuesta([T(`«${t.titulo}» está en ${NOMBRES[t.seccion]}, sin fecha.`), L([itemTarea(t, hoy)])]);
-  const d = diasHasta(t.fecha, hoy);
+  const hacer = fechaHacer(t);
+  const limite = fechaLimite(t);
+  if (!hacer) return respuesta([T(`«${t.titulo}» está en ${NOMBRES[t.seccion]}, sin fecha.`), L([itemTarea(t, hoy)])]);
+  if (limite && limite !== hacer) {
+    const dl = diasHasta(limite, hoy);
+    const dh = diasHasta(hacer, hoy);
+    const toca = dh < 0 ? `tocaba hacerla ${fechaRelativa(hacer, hoy)}` : dh === 0 ? 'toca hacerla hoy' : `toca hacerla ${fechaRelativa(hacer, hoy)}`;
+    const extra = dl < 0 ? ' Ya ha vencido: ¡vamos a sacarla!' : dl === 0 ? ' ¡Que no se te pase!' : '';
+    return respuesta([T(`«${t.titulo}» vence ${fechaRelativa(limite, hoy)}${t.hora ? ` a las ${t.hora}` : ''} y ${toca}.${extra}`), L([itemTarea(t, hoy)])]);
+  }
+  const d = diasHasta(hacer, hoy);
   const extra = d < 0 ? ' Va atrasada: ¡vamos a sacarla!' : d === 0 ? ' ¡Que no se te pase!' : d === 1 ? ' ¡Ve preparándolo!' : ` Quedan ${d} días.`;
-  return respuesta([T(`«${t.titulo}» es ${fechaRelativa(t.fecha, hoy)}.${extra}`), L([itemTarea(t, hoy)])]);
+  return respuesta([T(`«${t.titulo}» ${limite ? 'es' : 'toca hacerla'} ${fechaRelativa(hacer, hoy)}.${extra}`), L([itemTarea(t, hoy)])]);
 }
 
 function desconocido() {
@@ -838,8 +899,7 @@ function planMarcar(n, vista, hoy) {
     }
   }
   if (!consulta || !pendientes.length) {
-    const { atrasadas: a, deHoy } = pendientesHasta(vista, hoy);
-    const opciones = [...a, ...deHoy];
+    const { foco: opciones } = pendientesHasta(vista, hoy);
     if (!opciones.length) {
       return respuesta([T('No encuentro esa tarea entre las pendientes. Dime alguna palabra de su título y la busco.')], 'dudando');
     }

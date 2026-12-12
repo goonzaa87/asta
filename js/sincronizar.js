@@ -4,7 +4,7 @@
 //   puede tocar ese repositorio privado) en su almacenamiento local, y nunca se envía a otro sitio
 //   que no sea api.github.com.
 // - En el repositorio se guarda un único archivo (asta-sync.json) con los cambios de las tareas
-//   (marcadas, añadidas y borradas) y los últimos datos pegados.
+//   (marcadas, añadidas, borradas y pospuestas) y los últimos datos pegados.
 // - Si dos dispositivos cambian cosas a la vez, se combinan tarea por tarea: gana el cambio más reciente.
 
 import { SECCIONES_TAREAS, cambiosVacios, normalizarCambios, idsConCambios, validar, ahoraISO } from './datos.js';
@@ -32,7 +32,7 @@ export function estable(v) {
   return JSON.stringify(v ?? null);
 }
 
-/** Lo que hay guardado de una tarea: h = hecha o no, a = tarea añadida, b = borrada. */
+/** Lo que hay guardado de una tarea: h = hecha o no, a = tarea añadida, b = borrada, p = pospuesta (nueva fecha de hacer). */
 function estadoDe(c, id) {
   const e = {};
   if (Object.prototype.hasOwnProperty.call(c.hechos, id)) e.h = c.hechos[id];
@@ -44,6 +44,7 @@ function estadoDe(c, id) {
     }
   }
   if (c.borradas.includes(id)) e.b = true;
+  if (Object.prototype.hasOwnProperty.call(c.hacer, id)) e.p = c.hacer[id];
   return e;
 }
 
@@ -68,6 +69,7 @@ export function fusionarCambios(a, b) {
     if (gana.h !== undefined) r.hechos[id] = gana.h;
     if (gana.a) r.anadidas[gana.a.s].push(gana.a.t);
     if (gana.b) r.borradas.push(id);
+    if (gana.p) r.hacer[id] = gana.p;
   }
   for (const s of SECCIONES_TAREAS) r.anadidas[s].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
   r.borradas.sort();

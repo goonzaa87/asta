@@ -11,7 +11,13 @@ import {
   agruparTareas,
   seriesDiarias,
   resumenSeccion,
-  tareasParaHoy,
+  focoDelDia,
+  ordenFoco,
+  fechaHacer,
+  fechaLimite,
+  situacion,
+  opcionesPosponer,
+  UMBRAL_TRIAJE,
   resumenGastos,
   planMeta,
   resumenHoy,
@@ -59,7 +65,7 @@ function fechaLocal(fecha) {
   return new Date(a, m - 1, d);
 }
 
-function fechaCorta(fecha) {
+export function fechaCorta(fecha) {
   return fechaLocal(fecha).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
@@ -151,14 +157,86 @@ function bannerCarga(est) {
   return '';
 }
 
-function htmlTarea(t, s, hoy, conSeccion = false, serie = null) {
+/**
+ * Contexto para pintar tareas: hoy, las series diarias de cada apartado y lo pospuesto en los
+ * dispositivos (id → fecha de hacer que tenía antes), para el aviso «Pospuesta».
+ */
+function contextoTareas(est, hoy) {
+  const series = Object.fromEntries(SECCIONES_TAREAS.map((s) => [s, seriesDiarias(est.vista[s].tareas)]));
+  const pospuestas = new Map();
+  const hacer = (est.cambios && est.cambios.hacer) || {};
+  for (const s of SECCIONES_TAREAS) {
+    for (const t of est.vista[s].tareas) {
+      const p = Object.prototype.hasOwnProperty.call(hacer, t.id) ? hacer[t.id] : null;
+      if (p && t.hacer === p.a) pospuestas.set(t.id, p.de);
+    }
+  }
+  return { hoy, series, pospuestas };
+}
+
+/** Chips de fecha: cuándo toca hacerla, si va atrasada y, si es otro día, cuándo vence de verdad. */
+function chipsFecha(t, hoy) {
+  const meta = [];
+  const hacer = fechaHacer(t);
+  const limite = fechaLimite(t);
+  const sit = situacion(t, hoy);
+  const distinta = limite && limite !== hacer;
+  if (hacer) {
+    if (sit === 'atrasada' || sit === 'triaje') {
+      // Si vencía ese mismo día, está vencida; si no, va atrasada de hacer (y su vencimiento sale aparte).
+      const etiqueta = distinta || !limite ? 'Atrasada de hacer' : 'Vencida';
+      meta.push(`<span class="fecha atrasada">${icono('calendario')}${etiqueta} · ${esc(textoFecha(hacer, hoy))}</span>`);
+    } else {
+      meta.push(`<span class="fecha">${icono('calendario')}${distinta ? 'Hacer: ' : ''}${esc(textoFecha(hacer, hoy))}</span>`);
+    }
+  }
+  if (distinta) {
+    const d = diasHasta(limite, hoy);
+    const clase = t.hecho ? '' : d < 0 ? ' vencida' : d <= 1 ? ' pronto' : '';
+    const hora = t.hora ? ` · ${esc(t.hora)}` : '';
+    meta.push(`<span class="vence${clase}">${icono(d < 0 && !t.hecho ? 'aviso' : 'objetivo')}${d < 0 && !t.hecho ? 'Vencida' : 'Vence'}: ${esc(textoFecha(limite, hoy))}${hora}</span>`);
+  } else if (t.hora) {
+    meta.push(`<span class="hora">${icono('reloj')}${esc(t.hora)}</span>`);
+  }
+  return meta;
+}
+
+/** Botones para cambiar la fecha de hacer: Hoy (si no es hoy), Mañana, En 3 días y Semana que viene, con su fecha. */
+function htmlPosponer(t, hoy, conHoy = true) {
+  const actual = fechaHacer(t);
+  const limite = fechaLimite(t);
+  const botones = opcionesPosponer(hoy)
+    .filter((o) => o.clave !== 'hoy' || (conHoy && actual !== hoy))
+    .map((o) => {
+      const igual = o.fecha === actual;
+      const tarde = limite && o.fecha > limite;
+      const extra = tarde ? `, después de la fecha límite (${fechaCorta(limite)})` : '';
+      return `<button type="button" class="boton-mini${tarde ? ' tarde' : ''}" data-accion="posponer" data-id="${esc(t.id)}" data-fecha="${o.fecha}"${igual ? ' disabled' : ''} aria-label="${esc(`${o.texto}: ${fechaCorta(o.fecha)}${extra}. ${t.titulo}`)}"${tarde ? ` title="Después de la fecha límite (${esc(fechaCorta(limite))})"` : ''}>
+        <strong>${o.texto}</strong><span>${esc(fechaCorta(o.fecha))}${tarde ? ' ⚠' : ''}</span>
+      </button>`;
+    })
+    .join('');
+  return `<details class="posponer">
+      <summary>${icono('reloj')}<span>${situacion(t, hoy) === 'futura' ? 'Cambiar día' : 'Posponer'}</span></summary>
+      <div class="posponer-opciones">${botones}</div>
+    </details>`;
+}
+
+/**
+ * Una tarea. opciones: conSeccion (chip del apartado), triaje (botones Hacer hoy / Posponer / Borrar)
+ * y numero (su puesto en el Top 3).
+ */
+function htmlTarea(t, s, ctx, opciones = {}) {
+  const { hoy } = ctx;
+  const { conSeccion = false, triaje = false, numero = 0 } = opciones;
+  const serie = ctx.series[s]?.get(t.id) || null;
   const meta = [];
   if (conSeccion) meta.push(`<span class="chip ${s}">${icono(s)}${SECCIONES[s].nombre}</span>`);
-  if (t.fecha) {
-    const atrasada = !t.hecho && diasHasta(t.fecha, hoy) < 0;
-    meta.push(`<span class="fecha${atrasada ? ' atrasada' : ''}">${icono('calendario')}${esc(textoFecha(t.fecha, hoy))}</span>`);
+  meta.push(...chipsFecha(t, hoy));
+  if (!t.hecho && ctx.pospuestas.has(t.id)) {
+    const de = ctx.pospuestas.get(t.id);
+    meta.push(`<span class="pospuesta"${de ? ` title="Antes: ${esc(fechaCorta(de))}"` : ''}>${icono('recargar')}Pospuesta${de ? ` (antes ${esc(fechaCorta(de))})` : ''}</span>`);
   }
-  if (t.hora) meta.push(`<span class="hora">${icono('reloj')}${esc(t.hora)}</span>`);
   const repite = textoSerie(t, serie, hoy);
   if (repite) meta.push(`<span class="serie">${icono('recargar')}${esc(repite)}</span>`);
   if (t.asignatura) meta.push(`<span>${esc(t.asignatura)}</span>`);
@@ -170,25 +248,35 @@ function htmlTarea(t, s, hoy, conSeccion = false, serie = null) {
       ? '<span class="prioridad" aria-hidden="true">!!!</span><span class="oculto-visual">Prioridad alta: </span>'
       : '';
   const accion = t.hecho ? 'Marcar como pendiente' : 'Marcar como hecha';
-  return `<li class="tarea ${s}${t.hecho ? ' hecha' : ''}">
+  let acciones = '';
+  if (!t.hecho && triaje) {
+    acciones = `<div class="triaje-acciones">
+        <button type="button" class="boton-mini hacer-hoy" data-accion="posponer" data-id="${esc(t.id)}" data-fecha="${hoy}" aria-label="Hacer hoy: ${esc(t.titulo)}"><strong>Hacer hoy</strong></button>
+        <button type="button" class="boton-mini peligro" data-accion="borrar-triaje" data-id="${esc(t.id)}" aria-label="Borrar: ${esc(t.titulo)}"><strong>Borrar</strong></button>
+        ${htmlPosponer(t, hoy, false)}
+      </div>`;
+  } else if (!t.hecho) {
+    acciones = htmlPosponer(t, hoy);
+  }
+  return `<li class="tarea ${s}${t.hecho ? ' hecha' : ''}${numero ? ' en-top' : ''}">
+    ${numero ? `<span class="top-numero" aria-hidden="true">${numero}</span>` : ''}
     <button type="button" class="check" data-accion="alternar" data-id="${esc(t.id)}" aria-pressed="${t.hecho}" aria-label="${accion}: ${esc(t.titulo)}" title="${accion}">${icono('check')}</button>
     <div class="tarea-texto">
-      <span class="tarea-titulo">${prioridad}${esc(t.titulo)}</span>
+      <span class="tarea-titulo">${numero ? `<span class="oculto-visual">${numero}.º: </span>` : ''}${prioridad}${esc(t.titulo)}</span>
       ${meta.length ? `<span class="tarea-meta">${meta.join('')}</span>` : ''}
       ${t.notas ? `<span class="tarea-notas">${esc(t.notas)}</span>` : ''}
+      ${acciones}
     </div>
     <button type="button" class="borrar" data-accion="borrar" data-id="${esc(t.id)}" aria-label="Borrar: ${esc(t.titulo)}" title="Borrar">${icono('cerrar')}</button>
   </li>`;
 }
 
-/** series: { apartado: Map id → { desde, hasta } } de seriesDiarias, para el aviso «Cada día…». */
-function listaTareas(tareas, s, hoy, conSeccion = false, series = {}) {
-  return `<ul class="lista">${tareas
-    .map((t) => {
-      const sec = conSeccion ? t.seccion : s;
-      return htmlTarea(t, sec, hoy, conSeccion, series[sec]?.get(t.id));
-    })
-    .join('')}</ul>`;
+/** Lista de tareas de un apartado (o de varios, si llevan «seccion» y opciones.conSeccion). */
+function listaTareas(tareas, s, ctx, opciones = {}) {
+  const etiqueta = opciones.numerada ? 'ol' : 'ul';
+  return `<${etiqueta} class="lista${opciones.numerada ? ' top3' : ''}">${tareas
+    .map((t, i) => htmlTarea(t, opciones.conSeccion ? t.seccion : s, ctx, { ...opciones, numero: opciones.numerada ? i + 1 : 0 }))
+    .join('')}</${etiqueta}>`;
 }
 
 function formAnadir(s, est, ui, i) {
@@ -210,9 +298,10 @@ function formAnadir(s, est, ui, i) {
       <label>Tarea<input name="titulo" required maxlength="200" autocomplete="off" placeholder="¿Qué hay que hacer?"></label>
       ${extra}
       <div class="fila">
-        <label>Fecha<input type="date" name="fecha"></label>
-        <label>Prioridad<select name="prioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></label>
+        <label>Fecha límite<input type="date" name="fecha"></label>
+        <label>Hacer el día <small>(si es otro)</small><input type="date" name="hacer"></label>
       </div>
+      <label>Prioridad<select name="prioridad"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></label>
       <label>Notas<input name="notas" maxlength="300" autocomplete="off" placeholder="Opcional"></label>
       <div class="form-pie"><button type="submit" class="boton rojo">${icono('mas')}Añadir</button></div>
     </form>
@@ -324,11 +413,12 @@ function hero(est, hoy) {
   const r = resumenHoy(est.vista, hoy);
   const pendientes = r.paraHoy + r.atrasadas;
   const adjetivo = pendientes === 0 ? 'tranquilo' : pendientes <= 3 ? 'ligero' : 'intenso';
+  const paraHoy = r.paraHoy + r.atrasadas;
   const diaNombre = capital(fechaLocal(hoy).toLocaleDateString('es-ES', { weekday: 'long' }));
   const etiqueta = `${diaNombre} · ${textoJudoHoy(est, hoy)}`;
   const mensaje =
     est.vista.mensaje_del_dia ||
-    (r.total ? `Llevas hecho el ${r.pct} % de lo que tocaba hasta hoy.` : 'No tienes nada con fecha para hoy. Buen momento para adelantar.');
+    (r.total ? `Llevas hecho el ${r.pct} % de lo que tocaba estos días.` : 'No tienes nada con fecha para hoy. Buen momento para adelantar.');
   const orbitas = SECCIONES_TAREAS.map(
     (s, i) =>
       `<a class="orbita orbita-${i}" href="#/${s}" aria-label="Ir a ${SECCIONES[s].nombre}" title="${SECCIONES[s].nombre}">${icono(s)}</a>`,
@@ -340,8 +430,8 @@ function hero(est, hoy) {
       <h2 class="hero-titulo">Un día <em>${adjetivo}</em> por delante</h2>
       <p class="hero-parrafo">${esc(mensaje)}</p>
       <div class="hero-cifras">
-        <div><strong data-contar="${r.paraHoy}">${r.paraHoy}</strong><span>para hoy</span></div>
-        <div><strong data-contar="${r.atrasadas}">${r.atrasadas}</strong><span>${r.atrasadas === 1 ? 'atrasada' : 'atrasadas'}</span></div>
+        <div><strong data-contar="${paraHoy}">${paraHoy}</strong><span>para hoy</span></div>
+        <div><strong data-contar="${r.triaje}">${r.triaje}</strong><span>para revisar</span></div>
         <div><strong data-contar="${r.semana}">${r.semana}</strong><span>esta semana</span></div>
       </div>
       <div class="hero-botones">
@@ -352,7 +442,7 @@ function hero(est, hoy) {
     <div class="hero-anillo">
       ${orbitas}
       ${anillo(r.pct)}
-      <div class="anillo-centro" role="img" aria-label="${r.pct} % de lo que tocaba hasta hoy está hecho">
+      <div class="anillo-centro" role="img" aria-label="${r.pct} % de lo que tocaba estos días está hecho">
         <strong><span data-contar="${r.pct}">${r.pct}</span>%</strong><span>hecho</span>
       </div>
     </div>
@@ -395,7 +485,7 @@ function calendario(est, ui, hoy) {
           (e) => `<li class="evento ${e.seccion} tipo-${e.tipo}${e.hecho ? ' hecho' : ''}">
             <span class="evento-hora">${e.hora ? esc(e.hora) : icono(e.tipo === 'competicion' ? 'objetivo' : e.seccion)}</span>
             <span class="evento-barra"></span>
-            <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'tarea' ? esc([SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · ')) : e.sub ? `${icono('lugar')}${esc(e.sub)}` : esc(NOMBRE_JUDO[e.tipo] || 'Judo')}</span></span>
+            <span class="evento-texto"><strong>${esc(e.titulo)}</strong><span>${e.tipo === 'tarea' ? esc([e.vence ? 'Vence' : '', SECCIONES[e.seccion].nombre, e.sub].filter(Boolean).join(' · ')) : e.sub ? `${icono('lugar')}${esc(e.sub)}` : esc(NOMBRE_JUDO[e.tipo] || 'Judo')}</span></span>
           </li>`,
         )
         .join('')}</ul>${eventos.length > 4 ? `<p class="cal-mas">y ${plural(eventos.length - 4, 'cosa más', 'cosas más')}</p>` : ''}`
@@ -431,7 +521,8 @@ function widgetSeccion(est, s, hoy, i) {
   let pastilla = '<span class="pastilla bien">Al día</span>';
   if (r.atrasadas) pastilla = `<span class="pastilla mal">${plural(r.atrasadas, 'atrasada', 'atrasadas')}</span>`;
   else if (r.paraHoy) pastilla = `<span class="pastilla neutra">${r.paraHoy} para hoy</span>`;
-  let sub = r.proxima ? `${esc(r.proxima.titulo)} · ${esc(textoFecha(r.proxima.fecha, hoy).toLowerCase())}` : 'Nada con fecha';
+  else if (r.triaje) pastilla = `<span class="pastilla neutra">${r.triaje} para revisar</span>`;
+  let sub = r.proxima ? `${esc(r.proxima.titulo)} · ${esc(textoFecha(fechaHacer(r.proxima), hoy).toLowerCase())}` : 'Nada con fecha';
   if (s === 'judo') {
     // Lo primero, una competición en las próximas dos semanas; si no, lo que hay hoy.
     const ev = eventosVigentes(est.vista.judo, hoy).find((e) => diasHasta(e.fecha, hoy) >= 0 && diasHasta(e.fecha, hoy) <= 14);
@@ -525,22 +616,47 @@ export function vistaHall(est, ui) {
   else sub += atencion ? `${plural(atencion, 'cosa necesita', 'cosas necesitan')} tu atención` : 'todo al día';
   const acciones = `<button type="button" class="boton cristal solo-escritorio" data-accion="copiar">${icono('copiar')}Copiar para la IA</button>
     <a class="boton oscuro solo-escritorio" href="#/datos">${icono('pegar')}Pegar datos</a>`;
-  const paraHoy = tareasParaHoy(est.vista, hoy);
-  const series = Object.fromEntries(SECCIONES_TAREAS.map((s) => [s, seriesDiarias(est.vista[s].tareas)]));
   return `${cabeceraPagina(saludo, sub, acciones)}
     ${bannerEjemplo(est)}
     ${bannerCarga(est)}
     <div class="rejilla-hall">
       ${hero(est, hoy)}
+      ${panelFoco(est, hoy, 2)}
       ${calendario(est, ui, hoy)}
-      ${SECCIONES_TAREAS.map((s, i) => widgetSeccion(est, s, hoy, 3 + i)).join('')}
-      ${widgetGastos(est, 6)}
-      ${accionesRapidas(7)}
-      <section class="panel cristal para-hoy aparece" style="--i:8" id="para-hoy" tabindex="-1" aria-label="Para hoy">
-        <div class="panel-cab"><h2>Para hoy</h2><span class="contador">${paraHoy.length}</span></div>
-        ${paraHoy.length ? listaTareas(paraHoy, '', hoy, true, series) : '<p class="vacio">Nada pendiente para hoy</p>'}
-      </section>
+      ${SECCIONES_TAREAS.map((s, i) => widgetSeccion(est, s, hoy, 4 + i)).join('')}
+      ${widgetGastos(est, 7)}
+      ${accionesRapidas(8)}
+      ${panelTriaje(est, ui, hoy, 9)}
     </div>`;
+}
+
+const CRITERIO_TOP3 = 'Primero la prioridad; si empatan, lo que vence antes y lo que lleva más retraso.';
+
+/** Inicio: el Top 3 de hoy, destacado, y debajo el resto de lo de hoy. Sin futuras ni atrasadas viejas. */
+function panelFoco(est, hoy, i) {
+  const { top3, resto } = focoDelDia(est.vista, hoy);
+  const ctx = contextoTareas(est, hoy);
+  const total = top3.length + resto.length;
+  return `<section class="panel cristal foco para-hoy aparece" style="--i:${i}" id="para-hoy" tabindex="-1" aria-label="Top 3 de hoy">
+    <div class="panel-cab"><h2>${icono('objetivo')}Top 3 de hoy</h2><span class="contador" title="Tareas para hoy">${total} hoy</span></div>
+    ${top3.length ? `<p class="foco-criterio">${esc(CRITERIO_TOP3)}</p>${listaTareas(top3, '', ctx, { conSeccion: true, numerada: true })}` : '<p class="vacio">Nada pendiente para hoy</p>'}
+    ${resto.length ? `<h3 class="foco-sub">También para hoy <span class="contador">${resto.length}</span></h3>${listaTareas(resto, '', ctx, { conSeccion: true })}` : ''}
+  </section>`;
+}
+
+const TEXTO_TRIAJE = `Llevan ${UMBRAL_TRIAJE} días o más sin hacer, así que no salen en «Hoy». Decide una a una: hacer hoy, posponer o borrar. Nada se borra solo.`;
+
+/** Las atrasadas de 7 días o más, plegadas y apartadas: no se mezclan con el Top 3 ni con lo de hoy. */
+function panelTriaje(est, ui, hoy, i, s = '') {
+  const lista = s ? agruparTareas(est.vista[s].tareas, hoy).triaje : focoDelDia(est.vista, hoy).triaje;
+  if (!lista.length) return '';
+  const clave = `triaje-${s || 'inicio'}`;
+  const abierto = ui.abiertos[clave] ? ' open' : '';
+  return `<details class="panel cristal plegable triaje aparece" style="--i:${i}" data-plegable="${clave}"${abierto}>
+    <summary>${icono('bandeja')}<span>Atrasadas para revisar</span><span class="contador">${lista.length}</span>${icono('derecha', 'flecha-plegable')}</summary>
+    <p class="triaje-texto">${esc(TEXTO_TRIAJE)}</p>
+    ${listaTareas(lista, s, contextoTareas(est, hoy), { conSeccion: !s, triaje: true })}
+  </details>`;
 }
 
 /* ---------- apartados de tareas: instituto, personal, judo ---------- */
@@ -644,8 +760,10 @@ export function vistaSeccion(est, s, ui) {
   const tareas = est.vista[s].tareas;
   const g = agruparTareas(tareas, hoy);
   // Las repeticiones futuras de una serie diaria no se enseñan ni se cuentan aquí.
-  const pendientes = g.atrasadas.length + g.hoy.length + g.proximas.length + g.sinFecha.length;
-  const series = { [s]: seriesDiarias(tareas) };
+  const pendientes = g.triaje.length + g.atrasadas.length + g.hoy.length + g.proximas.length + g.sinFecha.length;
+  const ctx = contextoTareas(est, hoy);
+  // «Hoy»: lo que toca hoy y lo atrasado de hacer (de 1 a 6 días), en el orden del Top 3.
+  const deHoy = [...g.atrasadas, ...g.hoy].sort(ordenFoco);
   const acciones = `<button type="button" class="boton oscuro solo-escritorio" data-accion="anadir-rapido" data-seccion="${s}">${icono('mas')}Nueva tarea</button>`;
   const lema = s === 'judo' && est.vista.judo.club ? `Club ${est.vista.judo.club}` : info.lema;
   let html = cabeceraPagina(info.nombre, `${esc(lema)} · ${plural(pendientes, 'pendiente', 'pendientes')}`, acciones);
@@ -660,18 +778,22 @@ export function vistaSeccion(est, s, ui) {
   }
   html += formAnadir(s, est, ui, i++);
   const grupos = [
-    ['atrasadas', 'Atrasadas'],
-    ['hoy', 'Hoy'],
-    ['proximas', 'Próximos días'],
-    ['sinFecha', 'Sin fecha'],
+    ['hoy', 'Hoy', deHoy],
+    ['triaje', null, g.triaje],
+    ['proximas', 'Próximos días', g.proximas],
+    ['sinFecha', 'Sin fecha', g.sinFecha],
   ];
   let hayPendientes = false;
-  for (const [clave, titulo] of grupos) {
-    if (!g[clave].length) continue;
+  for (const [clave, titulo, lista] of grupos) {
+    if (!lista.length) continue;
     hayPendientes = true;
+    if (clave === 'triaje') {
+      html += panelTriaje(est, ui, hoy, i++, s);
+      continue;
+    }
     html += `<section class="panel cristal grupo-${clave} aparece" style="--i:${i++}" aria-label="${titulo}">
-      <div class="panel-cab"><h2>${titulo}</h2><span class="contador">${g[clave].length}</span></div>
-      ${listaTareas(g[clave], s, hoy, false, series)}
+      <div class="panel-cab"><h2>${titulo}</h2><span class="contador">${lista.length}</span></div>
+      ${listaTareas(lista, s, ctx)}
     </section>`;
   }
   if (!hayPendientes) {
@@ -684,14 +806,14 @@ export function vistaSeccion(est, s, ui) {
     const abierto = ui.abiertos[`repeticiones-${s}`] ? ' open' : '';
     html += `<details class="panel cristal plegable grupo-repeticiones aparece" style="--i:${i++}" data-plegable="repeticiones-${s}"${abierto}>
       <summary><span>Repeticiones de los próximos días</span><span class="contador">${g.repeticiones.length}</span>${icono('derecha', 'flecha-plegable')}</summary>
-      ${listaTareas(g.repeticiones, s, hoy)}
+      ${listaTareas(g.repeticiones, s, ctx)}
     </details>`;
   }
   if (g.hechas.length) {
     const abierto = ui.abiertos[`hechas-${s}`] ? ' open' : '';
     html += `<details class="panel cristal plegable aparece" style="--i:${i++}" data-plegable="hechas-${s}"${abierto}>
       <summary><span>Hechas</span><span class="contador">${g.hechas.length}</span>${icono('derecha', 'flecha-plegable')}</summary>
-      ${listaTareas(g.hechas, s, hoy)}
+      ${listaTareas(g.hechas, s, ctx)}
     </details>`;
   }
   return `${html}</div>`;
@@ -994,7 +1116,7 @@ export function vistaDatos(est, ui, extra) {
       <dl class="estado">
         <dt>Mostrando</dt><dd>${esc(origen)}</dd>
         <dt>Actualizados</dt><dd>${esc(textoActualizado(est.vista.actualizado))}</dd>
-        <dt>Cambios en este dispositivo</dt><dd>${plural(c.hechos, 'marcada', 'marcadas')} · ${plural(c.anadidas, 'añadida', 'añadidas')} · ${plural(c.borradas, 'borrada', 'borradas')}</dd>
+        <dt>Cambios en este dispositivo</dt><dd>${plural(c.hechos, 'marcada', 'marcadas')} · ${plural(c.anadidas, 'añadida', 'añadidas')} · ${plural(c.borradas, 'borrada', 'borradas')} · ${plural(c.pospuestas || 0, 'pospuesta', 'pospuestas')}</dd>
         <dt>Archivo de la web</dt><dd>${esc(web)}</dd>
       </dl>
       ${est.errorGuardado ? '<p class="mensaje error">No se pueden guardar cambios en este dispositivo (¿navegación privada o memoria llena?).</p>' : ''}
