@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T17:41:48",
+  "actualizado": "2026-12-12T18:21:43",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -524,7 +524,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-avisar-clases-cantabria",
-        "notas": "Embajadores, confirmado: las vacaciones empiezan el 23, así que el martes 22 sí hay clase (16:00-17:00) y faltarás porque vuelves de Cantabria por la tarde: hay que avisar. Fuenlabrada: aún no te han dicho si el lunes 21 hay clase (16:30-18:00) o ya paran; si la hay, estarás en Cantabria. Avisar o buscar sustituto.",
+        "notas": "Fuenlabrada, confirmado: el lunes 21 es el último día de entrenamiento, así que sí hay clase (16:30-18:00) y faltarás porque estarás en Cantabria; las vacaciones son desde el 23. Embajadores, confirmado: el martes 22 hay clase (16:00-17:00) y faltarás porque vuelves de Cantabria por la tarde. Hay que avisar de las dos o buscar sustituto.",
         "prioridad": "alta",
         "titulo": "Avisar de las clases del 21 y 22 por Cantabria"
       }
