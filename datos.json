@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-12T10:24:08",
+  "actualizado": "2026-12-12T11:35:03",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -10,7 +10,7 @@
         "presupuesto": null
       },
       {
-        "gastado": 22,
+        "gastado": 23.85,
         "nombre": "Hogar",
         "nota": "",
         "presupuesto": null
@@ -22,7 +22,7 @@
         "presupuesto": null
       },
       {
-        "gastado": 3,
+        "gastado": 4.5,
         "nombre": "Otros gastos",
         "nota": "",
         "presupuesto": null
@@ -71,7 +71,20 @@
       "titulo": "Viaje de verano a Países Bajos"
     },
     "moneda": "EUR",
-    "movimientos": [],
+    "movimientos": [
+      {
+        "cantidad": 1.5,
+        "categoria": "Otros gastos",
+        "fecha": "2026-12-12",
+        "nombre": "Bizum"
+      },
+      {
+        "cantidad": 1.85,
+        "categoria": "Hogar",
+        "fecha": "2026-12-12",
+        "nombre": "Carrefour"
+      }
+    ],
     "objetivo_ahorro": 100,
     "recortes": [],
     "resumen": "El pelo no cuenta aquí: te lo suelen pagar tus padres. En Fuenlabrada te pagan 131 € y deberías cobrar 140 €: tienes apuntado hablarlo con Manuel.",
