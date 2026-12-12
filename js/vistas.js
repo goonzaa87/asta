@@ -13,6 +13,7 @@ import {
   resumenSeccion,
   tareasParaHoy,
   resumenGastos,
+  planMeta,
   resumenHoy,
   cargaSemana,
   eventosDelDia,
@@ -456,6 +457,15 @@ function widgetGastos(est, i) {
     cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span></span>
       <strong class="mini-numero">—</strong>
       <span class="mini-titulo">Gastos · sin datos todavía</span>`;
+  } else if (planMeta(est.vista.gastos, hoyISO()) && !r.conPresupuesto) {
+    const p = planMeta(est.vista.gastos, hoyISO());
+    const meta =
+      p.falta <= 0 ? `${icono('check')}Meta conseguida` : `${icono('objetivo')}${p.esteMes !== null ? `Aparta ${euros(p.esteMes)}` : p.ritmo ? `${euros(p.ritmo)} al mes` : `Faltan ${euros(p.falta)}`}`;
+    const pct = r.ingresos > 0 ? porcentaje(r.gastado, r.ingresos) : 0;
+    cuerpo = `<span class="mini-cab"><span class="mini-icono">${icono('gastos')}</span><span class="pastilla blanca">${meta}</span></span>
+      <strong class="mini-numero" data-contar="${r.queda}" data-formato="euros">${euros(r.queda)}</strong>
+      <span class="mini-titulo">Te quedan · gastado ${euros(r.gastado)} de ${euros(r.ingresos)}</span>
+      <span class="medidor blanco" role="img" aria-label="Gastado: ${pct} % de lo cobrado"><span style="width:${pct}%"></span></span>`;
   } else {
     const pct = r.objetivo > 0 ? porcentaje(r.previsto, r.objetivo) : 100;
     const pastilla =
@@ -677,6 +687,82 @@ export function vistaSeccion(est, s, ui) {
 
 /* ---------- gastos ---------- */
 
+/** Categoría sin presupuesto: lo gastado y qué parte es del total. */
+function htmlCategoriaSinPresupuesto(c, total) {
+  const pct = total > 0 ? porcentaje(c.gastado, total) : 0;
+  return `<li class="categoria">
+    <div class="categoria-cab"><span class="categoria-nombre">${esc(c.nombre)}</span><span class="categoria-cifra">${euros(c.gastado)}</span></div>
+    <span class="medidor" role="img" aria-label="${esc(c.nombre)}: ${pct} % de lo gastado"><span style="width:${pct}%"></span></span>
+    <span class="categoria-nota">${pct} % de lo gastado${c.nota ? ` · ${esc(c.nota)}` : ''}</span>
+  </li>`;
+}
+
+/** Una fila de ingresos, suscripciones o gastos habituales. Sin importe: «Por rellenar». */
+function htmlConcepto(x, sufijo = '', extra = '') {
+  const cifra =
+    x.cantidad === null
+      ? '<span class="pastilla neutra">Por rellenar</span>'
+      : `<span class="concepto-cifra">${euros(x.cantidad)}${sufijo ? `<span>${sufijo}</span>` : ''}</span>`;
+  return `<li class="concepto">
+    <span class="concepto-texto"><strong>${esc(x.nombre)}${extra}</strong>${x.nota ? `<span>${esc(x.nota)}</span>` : ''}</span>
+    ${cifra}
+  </li>`;
+}
+
+/** Cabecera de Gastos cuando hay una meta de ahorro: cuánto apartar este mes y los siguientes. */
+function heroMeta(p, r, mesNombre) {
+  const antes = p.fechaTexto ? ` antes del ${p.fechaTexto}` : '';
+  const cifra = (n) => `<span data-contar="${n}" data-formato="euros">${euros(n)}</span>`;
+  let titulo;
+  let plan;
+  if (p.falta <= 0) {
+    titulo = `${cifra(p.cantidad)} <em>conseguidos</em>`;
+    plan = '¡Ya lo tienes todo apartado!';
+  } else if (p.vencida) {
+    titulo = `${cifra(p.falta)} <em>por juntar</em>`;
+    plan = `La fecha de la meta ya ha pasado y faltaban ${euros(p.falta)}.`;
+  } else if (p.esteMes !== null) {
+    titulo = `${cifra(p.esteMes)} <em>este mes</em>`;
+    plan = `La idea es apartar unos ${euros(p.esteMes)} en ${p.mes}.`;
+    if (p.despues) plan += ` Luego, <strong>${euros(p.despues)} al mes</strong> ${p.tramoDespues} y tendrás los ${euros(p.cantidad)}${antes}.`;
+    else if (p.resto > 0) plan += ` Te faltarían ${euros(p.resto)} más${antes}.`;
+    else plan += ` Con eso llegas a los ${euros(p.cantidad)}${antes}.`;
+  } else if (p.ritmo) {
+    titulo = `${cifra(p.ritmo)} <em>al mes</em>`;
+    plan = `Apártalos ${p.tramo} y tendrás los ${euros(p.cantidad)}${antes}.`;
+  } else {
+    titulo = `${cifra(p.falta)} <em>por juntar</em>`;
+    plan = `Te faltan ${euros(p.falta)}.`;
+  }
+  let queda = '';
+  if (r.ingresos > 0) {
+    queda = `Te quedan <strong>${euros(r.queda)}</strong> de lo cobrado en ${esc(mesNombre)}`;
+    if (p.esteMes !== null && !p.vencida) {
+      const libre = redondear(r.queda - p.esteMes);
+      queda += libre >= 0 ? `; si apartas los ${euros(p.esteMes)}, te quedarán ${euros(libre)} para el resto del mes.` : `: no llega para apartar ${euros(p.esteMes)} (faltan ${euros(-libre)}).`;
+    } else queda += '.';
+  }
+  const nota = [
+    `Llevas apartados ${euros(p.ahorrado)} de ${euros(p.cantidad)}.`,
+    p.esteMes !== null && p.despues && p.ritmo ? `A partes iguales serían ${euros(p.ritmo)} al mes ${p.tramo}.` : '',
+    p.nota,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return `<section class="hero rojo objetivo aparece" style="--i:1" aria-label="Objetivo de ahorro">
+      <div class="hero-cuerpo">
+      <div class="hero-texto">
+        <span class="etiqueta-hero"><span class="punto-vivo"></span>${esc(p.titulo)} · ${euros(p.cantidad)}</span>
+        <h2 class="hero-titulo">${titulo}</h2>
+        <p class="hero-parrafo">${plan}</p>
+        ${queda ? `<p class="hero-parrafo">${queda}</p>` : ''}
+        <p class="hero-nota">${esc(nota)}</p>
+      </div>
+      <div class="hero-anillo pequeno">${anillo(p.pct, 'mediano')}<div class="anillo-centro" role="img" aria-label="Apartado: ${p.pct} % de ${euros(p.cantidad)}"><strong><span data-contar="${p.pct}">${p.pct}</span>%</strong><span>apartado</span></div></div>
+      </div>
+    </section>`;
+}
+
 function htmlCategoria(c) {
   const pct = c.presupuesto > 0 ? porcentaje(c.gastado, c.presupuesto) : c.gastado > 0 ? 100 : 0;
   let estado = 'estado-normal';
@@ -701,7 +787,9 @@ function htmlCategoria(c) {
 export function vistaGastos(est) {
   const g = est.vista.gastos;
   const r = resumenGastos(g);
+  const p = planMeta(g, hoyISO());
   const mes = g.mes ? capital(textoMes(g.mes)) : 'Este mes';
+  const mesNombre = g.mes ? textoMes(g.mes).split(' ')[0] : 'este mes';
   let html = cabeceraPagina('Gastos', esc(mes));
   html += bannerEjemplo(est);
   if (!r.hayDatos) {
@@ -719,7 +807,7 @@ export function vistaGastos(est) {
       ? `<p>Con los recortes sugeridos llegarías a <strong>${euros(r.conRecortes)}</strong>${r.conRecortes >= r.objetivo ? '&nbsp;✓' : ''}.</p>`
       : '';
 
-  html += `<div class="rejilla-gastos">
+  const heroAhorro = `
     <section class="hero rojo objetivo aparece" style="--i:1" aria-label="Objetivo de ahorro">
       <div class="hero-cuerpo">
       <div class="hero-texto">
@@ -735,11 +823,18 @@ export function vistaGastos(est) {
           : ''
       }
       </div>
-    </section>
+    </section>`;
+  const hasta = g.gastado_hasta ? ` hasta el ${Number(g.gastado_hasta.slice(8, 10))}` : '';
+  const tercera =
+    r.conPresupuesto || !(r.ingresos > 0)
+      ? `<div class="cifra cristal"><span>${icono('objetivo')}Presupuesto</span><strong data-contar="${r.presupuesto}" data-formato="euros">${euros(r.presupuesto)}</strong></div>`
+      : `<div class="cifra cristal"><span>${icono('check')}Te queda</span><strong data-contar="${r.queda}" data-formato="euros">${euros(r.queda)}</strong></div>`;
+  html += `<div class="rejilla-gastos">
+    ${p ? heroMeta(p, r, mesNombre) : heroAhorro}
     <div class="cifras aparece" style="--i:2">
-      <div class="cifra cristal"><span>${icono('bandeja')}Ingresos</span><strong data-contar="${r.ingresos}" data-formato="euros">${euros(r.ingresos)}</strong></div>
-      <div class="cifra cristal"><span>${icono('gastos')}Gastado</span><strong data-contar="${r.gastado}" data-formato="euros">${euros(r.gastado)}</strong></div>
-      <div class="cifra cristal"><span>${icono('objetivo')}Presupuesto</span><strong data-contar="${r.presupuesto}" data-formato="euros">${euros(r.presupuesto)}</strong></div>
+      <div class="cifra cristal"><span>${icono('bandeja')}Ingresos${r.efectivo > 0 ? ' en cuenta' : ''}</span><strong data-contar="${r.ingresos}" data-formato="euros">${euros(r.ingresos)}</strong></div>
+      <div class="cifra cristal"><span>${icono('gastos')}Gastado${hasta}</span><strong data-contar="${r.gastado}" data-formato="euros">${euros(r.gastado)}</strong></div>
+      ${tercera}
     </div>`;
 
   if (g.recortes.length) {
@@ -757,9 +852,34 @@ export function vistaGastos(est) {
     </section>`;
   }
   if (g.categorias.length) {
-    html += `<section class="panel cristal categorias aparece" style="--i:4" aria-label="Por categoría">
-      <div class="panel-cab"><h2>Por categoría</h2><span class="contador">${g.categorias.length}</span></div>
-      <ul class="lista">${g.categorias.map(htmlCategoria).join('')}</ul>
+    const titulo = r.conPresupuesto ? 'Por categoría' : `${capital(mesNombre)} por categoría`;
+    html += `<section class="panel cristal categorias aparece" style="--i:4" aria-label="${esc(titulo)}">
+      <div class="panel-cab"><h2>${esc(titulo)}</h2><span class="contador">${r.conPresupuesto ? g.categorias.length : euros(r.gastado)}</span></div>
+      <ul class="lista">${g.categorias.map((c) => (c.presupuesto === null ? htmlCategoriaSinPresupuesto(c, r.gastado) : htmlCategoria(c))).join('')}</ul>
+      ${hasta ? `<p class="panel-nota">Total gastado${hasta}: ${euros(r.gastado)}.</p>` : ''}
+    </section>`;
+  }
+  if (g.fuentes_ingresos.length) {
+    const efectivo = ' <span class="pastilla neutra">Efectivo</span>';
+    html += `<section class="panel cristal ingresos aparece" style="--i:5" aria-label="Ingresos">
+      <div class="panel-cab"><h2>Ingresos</h2><span class="contador">${r.efectivo > 0 ? '≈ ' : ''}${euros(r.ingresos + r.efectivo)}</span></div>
+      <ul class="lista">${g.fuentes_ingresos.map((f) => htmlConcepto(f, '', f.en_cuenta ? '' : efectivo)).join('')}</ul>
+      ${r.efectivo > 0 ? `<p class="panel-nota">En cuenta: ${euros(r.ingresos)}. Aparte, en efectivo: unos ${euros(r.efectivo)} al mes.</p>` : ''}
+    </section>`;
+  }
+  if (g.suscripciones.length) {
+    const faltan = g.suscripciones.filter((x) => x.cantidad === null).length;
+    html += `<section class="panel cristal suscripciones aparece" style="--i:6" aria-label="Suscripciones fijas">
+      <div class="panel-cab"><h2>Suscripciones fijas</h2><span class="contador">${euros(r.fijos)}/mes</span></div>
+      <ul class="lista">${g.suscripciones.map((x) => htmlConcepto(x, '/mes')).join('')}</ul>
+      <p class="panel-nota">${faltan ? `Conocidas: ${euros(r.fijos)} al mes; ${faltan === 1 ? 'falta 1 importe' : `faltan ${faltan} importes`} por rellenar. ` : ''}Informativo: no se suman aparte al total del mes.</p>
+    </section>`;
+  }
+  if (g.habituales.length) {
+    html += `<section class="panel cristal habituales aparece" style="--i:7" aria-label="Otros gastos habituales">
+      <div class="panel-cab"><h2>Otros gastos habituales</h2></div>
+      <ul class="lista">${g.habituales.map((x) => htmlConcepto(x)).join('')}</ul>
+      <p class="panel-nota">Informativo: no se suman aparte al total del mes.</p>
     </section>`;
   }
   if (g.resumen) {

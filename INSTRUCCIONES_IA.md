@@ -28,8 +28,10 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 
 ## Cómo calcular los gastos
 
-- `ingresos`: lo que entra este mes. `objetivo_ahorro`: lo que quiero ahorrar este mes.
-- En cada categoría: `presupuesto` (lo previsto para el mes) y `gastado` (lo gastado hasta hoy).
+- `ingresos`: lo que entra este mes en la cuenta. Si hay `fuentes_ingresos` (`nombre`, `cantidad`, `en_cuenta`, `nota`), `ingresos` es la suma de las que tienen `en_cuenta: true`; lo que es en efectivo va con `en_cuenta: false` y no se suma.
+- `objetivo_ahorro`: lo que quiero apartar este mes. `meta`: mi objetivo grande (`titulo`, `cantidad`, `ahorrado` = lo apartado antes de este mes, `fecha` límite, `nota`). La web reparte lo que falta entre los meses que quedan. Al cambiar de mes, suma a `meta.ahorrado` lo que haya apartado.
+- En cada categoría: `gastado` (lo gastado hasta hoy) y `presupuesto` (lo previsto para el mes, o `null` si no hay). `gastado_hasta`: el último día apuntado.
+- `suscripciones` (fijas, al mes) y `habituales` (otros gastos típicos): `nombre`, `cantidad` y `nota`. **Si no sabes un importe, pon `null`**: la web lo enseña como «Por rellenar». No inventes importes ni pongas datos bancarios.
 - **Ahorro previsto** = `ingresos` − la suma, por categoría, del mayor de `presupuesto` y `gastado`.
 - Si el ahorro previsto es menor que el objetivo, la diferencia es **exactamente lo que tengo que recortar**. Repártelo en `recortes`:
   - `cantidad` en euros. La suma de todas las cantidades tiene que dar justo esa diferencia.
@@ -123,4 +125,4 @@ Eres mi asistente de organización. Cada mañana me vas a devolver **un archivo 
 | `judo.entrenamientos[]` | Mi semana tipo: `dia`, `hora`, `hasta` (puede ir vacío), `aprox` (`true` si la hora es aproximada), `titulo`, `lugar`, `notas`. |
 | `judo.eventos[]` | Competiciones con fecha: `id`, `tipo` (`"competicion"`), `titulo`, `lugar`, `fecha`, `hora`, `aprox`, `hasta` (fecha de vuelta; `""` si no está confirmada), `notas` y `agenda[]` (`fecha`, `hora`, `aprox`, `texto`; sin `fecha` = después, sin día fijo). |
 | `judo.tareas[]` | Igual que las de personal. |
-| `gastos` | `mes` (AAAA-MM), `ingresos`, `objetivo_ahorro`, `categorias[]`, `recortes[]`, `resumen` y, si quieres, `ahorro_previsto`. |
+| `gastos` | `mes` (AAAA-MM), `ingresos`, `objetivo_ahorro`, `categorias[]`, `recortes[]`, `resumen` y, si quieres, `ahorro_previsto`, `fuentes_ingresos[]`, `suscripciones[]`, `habituales[]`, `meta` y `gastado_hasta`. |

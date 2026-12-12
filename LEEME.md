@@ -5,7 +5,7 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 - **Instituto**: deberes, exámenes y trabajos.
 - **Personal**: tus cosas pendientes.
 - **Judo**: tu semana tipo de entrenos (club Ibaraki), las clases que das (con sitio, dirección y edades del grupo), las competiciones destacadas con su cuenta atrás y tus tareas de profe.
-- **Gastos**: presupuesto del mes, objetivo de ahorro y cuánto recortar.
+- **Gastos**: lo cobrado y lo gastado del mes por categorías, lo que te queda, tus ingresos, tus suscripciones fijas y tu objetivo de ahorro (el viaje a Países Bajos), con cuánto apartar cada mes. Lo que aún no tiene importe sale como «Por rellenar».
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
 

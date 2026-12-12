@@ -23,6 +23,7 @@ import {
   resumenSeccion,
   ocultasEnProximas,
   resumenGastos,
+  planMeta,
   redondear,
 } from './datos.js';
 
@@ -569,10 +570,61 @@ function horarioJudo(vista, hoy, ahora) {
   return respuesta(bloques);
 }
 
-function gastos(vista) {
+/** El plan para la meta de ahorro, en una frase (lo mismo que enseña Gastos). */
+function frasePlan(p, r) {
+  const antes = p.fechaTexto ? ` antes del ${p.fechaTexto}` : '';
+  if (p.falta <= 0) return `¡Ya tienes apartado todo para «${p.titulo}»!`;
+  if (p.vencida) return `La fecha de «${p.titulo}» ya ha pasado y faltaban ${euros(p.falta)}.`;
+  let s;
+  if (p.esteMes !== null) {
+    s = `Para «${p.titulo}» (${euros(p.cantidad)}): la idea es apartar unos ${euros(p.esteMes)} en ${p.mes}.`;
+    if (p.despues) s += ` Luego, ${euros(p.despues)} al mes ${p.tramoDespues} y lo tendrás${antes}.`;
+    else if (p.resto > 0) s += ` Te faltarían ${euros(p.resto)} más${antes}.`;
+    else s += ` Con eso llegas${antes}.`;
+    if (r.ingresos > 0) {
+      const libre = redondear(r.queda - p.esteMes);
+      s += libre >= 0 ? ` Si los apartas, te quedan ${euros(libre)} para el resto de ${p.mes}.` : ` Ahora mismo no te llega: faltan ${euros(-libre)}.`;
+    }
+  } else if (p.ritmo) {
+    s = `Para «${p.titulo}» (${euros(p.cantidad)}) aparta ${euros(p.ritmo)} al mes ${p.tramo} y lo tendrás${antes}.`;
+  } else s = `Para «${p.titulo}» te faltan ${euros(p.falta)}.`;
+  if (p.ahorrado > 0) s += ` Ya llevas ${euros(p.ahorrado)}.`;
+  return s;
+}
+
+function gastos(vista, hoy) {
   const g = vista.gastos;
   const r = resumenGastos(g);
   if (!r.hayDatos) return respuesta([T('Aún no tengo datos de gastos de este mes. Cuando la IA los ponga, te los cuento.')], 'dudando');
+  const p = planMeta(g, hoy);
+  if (p || g.fuentes_ingresos.length) {
+    const mes = g.mes ? MESES[Number(g.mes.slice(5, 7)) - 1] : 'este mes';
+    const enCuenta = g.fuentes_ingresos.filter((f) => f.en_cuenta && f.cantidad !== null);
+    const hasta = g.gastado_hasta ? ` hasta el ${Number(g.gastado_hasta.slice(8, 10))}` : '';
+    let frase = `En ${mes} has cobrado ${euros(r.ingresos)}${r.efectivo > 0 ? ' en la cuenta' : ''}${enCuenta.length > 1 ? ` (${lista(enCuenta.map((f) => `${f.nombre}: ${euros(f.cantidad)}`))})` : ''}`;
+    frase += g.categorias.length ? ` y llevas gastados ${euros(r.gastado)}${hasta}: te quedan ${euros(r.queda)}.` : '.';
+    const bloques = [T(frase)];
+    const efectivo = g.fuentes_ingresos.filter((f) => !f.en_cuenta);
+    if (efectivo.length) bloques.push(T(`Aparte, en efectivo: ${lista(efectivo.map((f) => (f.cantidad !== null ? `${f.nombre} (unos ${euros(f.cantidad)} al mes)` : f.nombre)))}.`));
+    if (g.categorias.length) {
+      bloques.push(
+        L(
+          g.categorias.map((c) => ({
+            titulo: `${c.nombre}: ${euros(c.gastado)}`,
+            seccion: 'gastos',
+            detalle: c.presupuesto !== null ? `de ${euros(c.presupuesto)} presupuestados` : r.gastado > 0 ? `${Math.round((c.gastado / r.gastado) * 100)} % de lo gastado` : '',
+            hecho: false,
+          })),
+        ),
+      );
+    }
+    if (p) bloques.push(T(frasePlan(p, r)));
+    if (g.suscripciones.length) {
+      bloques.push(T(`Suscripciones fijas: ${lista(g.suscripciones.map((x) => (x.cantidad !== null ? `${x.nombre} ${euros(x.cantidad)}` : `${x.nombre} (importe por rellenar)`)))}.`));
+    }
+    for (const f of enCuenta.filter((x) => x.nota)) bloques.push(T(`Ojo con ${f.nombre}: ${f.nota}`));
+    return respuesta(bloques);
+  }
   const bloques = [T(`Este mes llevas ${euros(r.gastado)} gastados de ${euros(r.presupuesto)} presupuestados. Ahorro previsto: ${euros(r.previsto)}${r.objetivo > 0 ? ` (tu objetivo es ${euros(r.objetivo)})` : ''}.`)];
   const pasadas = g.categorias.filter((c) => c.gastado > c.presupuesto);
   if (pasadas.length) bloques.push(T(`Ojo: te has pasado en ${lista(pasadas.map((c) => `${c.nombre} (${euros(c.gastado - c.presupuesto)})`))}.`));
@@ -595,7 +647,10 @@ function progreso(vista, hoy) {
   else bloques.push(T('No había nada con fecha hasta hoy, así que vas al día.'));
   bloques.push(T(`Pendientes por apartado → ${porSeccion.join(' · ')}.`));
   const g = resumenGastos(vista.gastos);
-  if (g.hayDatos && g.objetivo > 0) {
+  const p = planMeta(vista.gastos, hoy);
+  if (p && p.falta > 0 && !p.vencida) {
+    bloques.push(T(p.esteMes !== null ? `Para «${p.titulo}»: la idea es apartar ${euros(p.esteMes)} este mes.` : p.ritmo ? `Para «${p.titulo}»: aparta ${euros(p.ritmo)} al mes.` : `Para «${p.titulo}» te faltan ${euros(p.falta)}.`));
+  } else if (g.hayDatos && g.objetivo > 0) {
     bloques.push(T(g.faltan > 0 ? `En gastos te faltan ${euros(g.faltan)} para tu objetivo de ahorro.` : 'En gastos vas cumpliendo tu objetivo de ahorro.'));
   }
   return respuesta(bloques, r.pct >= 80 ? 'contento' : 'hablando');
@@ -820,7 +875,7 @@ const RE = {
   examen: /\b(?:examen|examenes|control|controles|prueba|pruebas)\b/,
   deberes: /\bdeberes\b/,
   trabajo: /\btrabajos?\b/,
-  gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?)\b/,
+  gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?|suscripcion(?:es)?|ingresos?|cobrad[oa]|cobro|apartar|paises\s+bajos|holanda)\b/,
   progreso: /\b(?:como\s+voy|que\s+tal\s+voy|resumen|progreso|estado|cuanto\s+llevo|balance|cuant[ao]s?\s+(?:tareas\s+|cosas\s+)?(?:he\s+(?:hecho|terminado|acabado)|llevo\s+hech[ao]s))\b/,
   consejo: /\b(?:consejo|que\s+hago|por\s+donde\s+empiezo|que\s+me\s+recomiendas|prioridad(?:es)?|motivame|animo|que\s+deberia)\b/,
   clases: /\b(?:clases|horario|entrenos?|entrenamientos?|entrenar|tatami|dar\s+clase|proxima\s+clase|clase\s+de\s+judo|competicion(?:es)?|competir|torneos?|campeonatos?|pesaje|training\s+camp)\b/,
@@ -864,7 +919,7 @@ export function pensar(entrada, vista, hoy = hoyISO(), ahora = new Date()) {
     if (encontradas.length && encontradas[0].parecido >= 0.5) return sobreTarea(encontradas[0], hoy);
   }
 
-  if (RE.gastos.test(q)) return gastos(vista);
+  if (RE.gastos.test(q)) return gastos(vista, hoy);
   if (RE.atrasadas.test(q)) return atrasadas(vista, hoy);
   if (RE.examen.test(q)) return deTipo(vista, 'examen', q, hoy);
   if (RE.deberes.test(q)) return deTipo(vista, 'deberes', q, hoy);

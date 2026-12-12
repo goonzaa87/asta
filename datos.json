@@ -1,12 +1,97 @@
 {
-  "actualizado": "2026-12-12T00:59:14",
+  "actualizado": "2026-12-12T01:01:19",
   "ejemplo": false,
   "gastos": {
-    "categorias": [],
-    "ingresos": 0,
+    "categorias": [
+      {
+        "gastado": 28,
+        "nombre": "Ocio y viajes",
+        "nota": "",
+        "presupuesto": null
+      },
+      {
+        "gastado": 22,
+        "nombre": "Hogar",
+        "nota": "",
+        "presupuesto": null
+      },
+      {
+        "gastado": 29,
+        "nombre": "Compras",
+        "nota": "",
+        "presupuesto": null
+      },
+      {
+        "gastado": 3,
+        "nombre": "Otros gastos",
+        "nota": "",
+        "presupuesto": null
+      }
+    ],
+    "fuentes_ingresos": [
+      {
+        "cantidad": 140,
+        "en_cuenta": true,
+        "nombre": "Cole de Embajadores",
+        "nota": ""
+      },
+      {
+        "cantidad": 131,
+        "en_cuenta": true,
+        "nombre": "Cole de Fuenlabrada",
+        "nota": "De momento cobras 131 €, pero deberías cobrar 140 € y antes de empezar te dijeron entre 150 y 250 € al mes. Tienes que hablarlo con Manuel, el de la empresa."
+      },
+      {
+        "cantidad": 65,
+        "en_cuenta": false,
+        "nombre": "Paga de tu madre",
+        "nota": "15 € a la semana, en efectivo (unos 65 € al mes). Va aparte de la cuenta."
+      }
+    ],
+    "gastado_hasta": "2026-12-12",
+    "habituales": [
+      {
+        "cantidad": null,
+        "nombre": "Salir a cenar",
+        "nota": "Tu gasto principal."
+      },
+      {
+        "cantidad": null,
+        "nombre": "Compras random",
+        "nota": "Por ejemplo, el pantalón de Bershka de 30 €."
+      }
+    ],
+    "ingresos": 271,
     "mes": "2026-12",
+    "meta": {
+      "ahorrado": 0,
+      "cantidad": 750,
+      "fecha": "2027-06-21",
+      "nota": "La cuenta llega hasta el inicio del verano (21 de junio); si sabes la fecha del viaje, se puede cambiar.",
+      "titulo": "Viaje de verano a Países Bajos"
+    },
     "moneda": "EUR",
-    "movimientos": []
+    "movimientos": [],
+    "objetivo_ahorro": 100,
+    "recortes": [],
+    "resumen": "El pelo no cuenta aquí: te lo suelen pagar tus padres. En Fuenlabrada te pagan 131 € y deberías cobrar 140 €: tienes apuntado hablarlo con Manuel.",
+    "suscripciones": [
+      {
+        "cantidad": null,
+        "nombre": "Claude Pro",
+        "nota": ""
+      },
+      {
+        "cantidad": 1,
+        "nombre": "iCloud",
+        "nota": ""
+      },
+      {
+        "cantidad": 3.5,
+        "nombre": "Spotify",
+        "nota": ""
+      }
+    ]
   },
   "instituto": {
     "tareas": [

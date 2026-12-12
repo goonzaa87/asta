@@ -251,27 +251,85 @@ function normalizarEventos(lista, avisos) {
     .filter((e) => e.titulo && e.fecha);
 }
 
-function normalizarGastos(g) {
+/** Importe en euros; null si aún no se sabe («por rellenar»). */
+function importe(v) {
+  if (v === null || v === undefined || typeof v === 'boolean') return null;
+  if (typeof v === 'string' && !v.trim()) return null;
+  const n = typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+function listaGastos(lista, nombre, avisos) {
+  if (lista === undefined || lista === null) return [];
+  if (!Array.isArray(lista)) {
+    avisos.push(`En "gastos", "${nombre}" debería ser una lista [ ... ]; se ha ignorado.`);
+    return [];
+  }
+  return lista.filter(esObjeto);
+}
+
+/** Ingresos, suscripciones y gastos habituales: nombre, importe (o null = por rellenar) y nota. */
+const conceptos = (lista, nombre, avisos) =>
+  listaGastos(lista, nombre, avisos).map((x) => ({
+    ...x,
+    nombre: texto(x.nombre).trim() || 'Sin nombre',
+    cantidad: importe(x.cantidad),
+    nota: texto(x.nota).trim(),
+  }));
+
+function normalizarGastos(g, avisos = []) {
   const o = esObjeto(g) ? g : {};
   const r = {
     ...o,
     mes: texto(o.mes).trim(),
     ingresos: numero(o.ingresos),
     objetivo_ahorro: numero(o.objetivo_ahorro),
-    categorias: (Array.isArray(o.categorias) ? o.categorias : []).filter(esObjeto).map((c) => ({
+    categorias: listaGastos(o.categorias, 'categorias', avisos).map((c) => ({
       ...c,
       nombre: texto(c.nombre).trim() || 'Sin nombre',
-      presupuesto: numero(c.presupuesto),
+      // null = sin presupuesto: solo se apunta lo gastado.
+      presupuesto: importe(c.presupuesto),
       gastado: numero(c.gastado),
     })),
-    recortes: (Array.isArray(o.recortes) ? o.recortes : []).filter(esObjeto).map((x) => ({
+    recortes: listaGastos(o.recortes, 'recortes', avisos).map((x) => ({
       ...x,
       categoria: texto(x.categoria).trim(),
       cantidad: numero(x.cantidad),
       consejo: texto(x.consejo).trim(),
     })),
     resumen: texto(o.resumen).trim(),
+    fuentes_ingresos: conceptos(o.fuentes_ingresos, 'fuentes_ingresos', avisos).map((f) => ({
+      ...f,
+      en_cuenta: !(f.en_cuenta === false || f.en_cuenta === 'false'),
+    })),
+    suscripciones: conceptos(o.suscripciones, 'suscripciones', avisos),
+    habituales: conceptos(o.habituales, 'habituales', avisos),
   };
+  // Si hay fuentes de ingresos, «ingresos» es la suma de las que van a la cuenta.
+  const enCuenta = r.fuentes_ingresos.filter((f) => f.en_cuenta && f.cantidad !== null);
+  if (enCuenta.length) {
+    const suma = redondear(enCuenta.reduce((acc, f) => acc + f.cantidad, 0));
+    if (tieneClave(o, 'ingresos') && numero(o.ingresos) !== suma) {
+      avisos.push(`En "gastos", "ingresos" (${numero(o.ingresos)}) no coincide con la suma de "fuentes_ingresos" en cuenta (${suma}); se usa la suma.`);
+    }
+    r.ingresos = suma;
+  }
+  if (esObjeto(o.meta) && numero(o.meta.cantidad) > 0) {
+    r.meta = {
+      ...o.meta,
+      titulo: texto(o.meta.titulo).trim() || 'Ahorro',
+      cantidad: numero(o.meta.cantidad),
+      ahorrado: Math.max(0, numero(o.meta.ahorrado)),
+      fecha: soloFecha(o.meta.fecha),
+      nota: texto(o.meta.nota).trim(),
+    };
+  } else {
+    if (o.meta !== undefined && o.meta !== null) avisos.push('En "gastos", "meta" necesita una "cantidad" mayor que 0; se ha ignorado.');
+    delete r.meta;
+  }
+  const hasta = soloFecha(o.gastado_hasta);
+  if (hasta) r.gastado_hasta = hasta;
+  else delete r.gastado_hasta;
   const p = o.ahorro_previsto;
   if (p === undefined || p === null || p === '' || !Number.isFinite(Number(texto(p).replace(',', '.')))) {
     delete r.ahorro_previsto;
@@ -319,7 +377,7 @@ export function validar(obj) {
   if (tieneClave(obj, 'gastos') && !esObjeto(obj.gastos)) {
     avisos.push('"gastos" debería ser un objeto { ... }; se ha ignorado.');
   }
-  datos.gastos = normalizarGastos(obj.gastos);
+  datos.gastos = normalizarGastos(obj.gastos, avisos);
   return { ok: true, datos, avisos };
 }
 
@@ -702,14 +760,22 @@ export function eventosDelDia(vista, fecha) {
 
 export function resumenGastos(g) {
   const suma = (lista, f) => redondear(lista.reduce((acc, x) => acc + f(x), 0));
-  const presupuesto = suma(g.categorias, (c) => c.presupuesto);
+  const fuentes = g.fuentes_ingresos || [];
+  const suscripciones = g.suscripciones || [];
+  const conImporte = (l) => l.filter((x) => typeof x.cantidad === 'number');
+  const presupuesto = suma(g.categorias, (c) => c.presupuesto ?? 0);
   const gastado = suma(g.categorias, (c) => c.gastado);
-  const comprometido = suma(g.categorias, (c) => Math.max(c.presupuesto, c.gastado));
+  const comprometido = suma(g.categorias, (c) => Math.max(c.presupuesto ?? 0, c.gastado));
   const calculadoPorIA = typeof g.ahorro_previsto === 'number';
   const previsto = redondear(calculadoPorIA ? g.ahorro_previsto : g.ingresos - comprometido);
   const recortes = suma(g.recortes, (r) => r.cantidad);
   return {
-    hayDatos: g.ingresos !== 0 || g.categorias.length > 0 || g.objetivo_ahorro !== 0,
+    hayDatos:
+      g.ingresos !== 0 || g.categorias.length > 0 || g.objetivo_ahorro !== 0 || !!g.meta || fuentes.length > 0 || suscripciones.length > 0,
+    conPresupuesto: g.categorias.some((c) => typeof c.presupuesto === 'number'),
+    queda: redondear(g.ingresos - gastado),
+    efectivo: suma(conImporte(fuentes.filter((f) => !f.en_cuenta)), (f) => f.cantidad),
+    fijos: suma(conImporte(suscripciones), (x) => x.cantidad),
     ingresos: g.ingresos,
     objetivo: g.objetivo_ahorro,
     presupuesto,
@@ -719,6 +785,57 @@ export function resumenGastos(g) {
     faltan: redondear(g.objetivo_ahorro - previsto),
     recortes,
     conRecortes: redondear(previsto + recortes),
+  };
+}
+
+const NOMBRES_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const nombreMes = (am) => NOMBRES_MES[Number(String(am).slice(5, 7)) - 1] || '';
+function sumarMeses(am, n) {
+  const [a, m] = am.split('-').map(Number);
+  const t = a * 12 + (m - 1) + n;
+  return `${Math.floor(t / 12)}-${dos((t % 12) + 1)}`;
+}
+const mesesEntre = (desde, hasta) => {
+  const [a1, m1] = desde.split('-').map(Number);
+  const [a2, m2] = hasta.split('-').map(Number);
+  return (a2 - a1) * 12 + (m2 - m1);
+};
+const tramo = (desde, hasta) => (desde === hasta ? `en ${nombreMes(desde)}` : `de ${nombreMes(desde)} a ${nombreMes(hasta)}`);
+const haciaArriba = (n) => Math.ceil(Number((n * 100).toFixed(6))) / 100;
+
+/**
+ * Plan para la meta de ahorro (p. ej. 750 € para el viaje de verano): lo que falta se reparte entre los meses
+ * que quedan, del mes de hoy al anterior al de la fecha. Si «objetivo_ahorro» es lo de este mes, el resto
+ * se reparte entre los meses siguientes.
+ */
+export function planMeta(g, hoy = hoyISO()) {
+  const m = g && g.meta;
+  if (!m || !(m.cantidad > 0)) return null;
+  const falta = redondear(Math.max(0, m.cantidad - m.ahorrado));
+  const mesHoy = hoy.slice(0, 7);
+  const vencida = !!m.fecha && m.fecha < hoy;
+  const meses = m.fecha && !vencida ? Math.max(1, mesesEntre(mesHoy, m.fecha.slice(0, 7))) : 0;
+  const ultimo = meses ? sumarMeses(mesHoy, meses - 1) : '';
+  const delMes = !g.mes || g.mes === mesHoy;
+  const esteMes = delMes && g.objetivo_ahorro > 0 && falta > 0 ? redondear(Math.min(g.objetivo_ahorro, falta)) : null;
+  const resto = esteMes !== null ? redondear(falta - esteMes) : falta;
+  return {
+    titulo: m.titulo,
+    cantidad: m.cantidad,
+    ahorrado: m.ahorrado,
+    falta,
+    pct: Math.min(100, Math.round((m.ahorrado / m.cantidad) * 100)),
+    nota: m.nota,
+    vencida,
+    meses,
+    ritmo: meses && falta > 0 ? haciaArriba(falta / meses) : null,
+    esteMes,
+    despues: esteMes !== null && meses > 1 && resto > 0 ? haciaArriba(resto / (meses - 1)) : null,
+    resto,
+    mes: nombreMes(mesHoy),
+    tramo: meses ? tramo(mesHoy, ultimo) : '',
+    tramoDespues: meses > 1 ? tramo(sumarMeses(mesHoy, 1), ultimo) : '',
+    fechaTexto: m.fecha ? `${Number(m.fecha.slice(8, 10))} de ${nombreMes(m.fecha)}${meses > 11 || vencida ? ` de ${m.fecha.slice(0, 4)}` : ''}` : '',
   };
 }
 
