@@ -3030,3 +3030,118 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* judo: planificación semanal de las clases (PDF) */
+.planes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.plan.reciente {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 3px 0 0 var(--c-judo);
+}
+
+.plan-abrir {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.plan-abrir:hover strong {
+  text-decoration: underline;
+}
+
+.plan-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--c-judo);
+}
+
+.plan:not(.reciente) .plan-ico {
+  color: var(--c-judo);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.plan-ico .ico {
+  width: 21px;
+  height: 21px;
+}
+
+.plan-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plan-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.plan-cab strong {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.plan-sub {
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+
+.plan-descargar {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.plan-descargar .ico {
+  width: 15px;
+  height: 15px;
+}
+
+/* móvil: «Descargar» en su propia fila, debajo, para que el título respire */
+@container pagina (max-width: 699px) {
+  .plan {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .plan-abrir {
+    flex-basis: 100%;
+  }
+  .plan-descargar {
+    flex: 1;
+    justify-content: center;
+    margin: 0 4px 4px 54px;
+  }
+}

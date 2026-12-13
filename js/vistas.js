@@ -31,6 +31,7 @@ import {
 } from './datos.js';
 import { icono } from './iconos.js';
 import { htmlAstaMini } from './asta.js';
+import { PLANIFICACIONES } from './planificaciones.js';
 
 export const SECCIONES = {
   instituto: { nombre: 'Instituto', lema: 'Deberes, exámenes y trabajos', rapida: 'Tarea de instituto', rapidaSub: 'Deberes, examen o trabajo' },
@@ -693,6 +694,36 @@ function htmlEvento(e, hoy, i) {
   </section>`;
 }
 
+/**
+ * Planificación semanal de las clases (PDF): la más reciente arriba y destacada; las anteriores debajo.
+ * La lista está en js/planificaciones.js (ahí se añade la de cada domingo).
+ */
+function htmlPlanificaciones(hoy, i) {
+  const planes = [...PLANIFICACIONES].sort((a, b) => (a.desde < b.desde ? 1 : a.desde > b.desde ? -1 : 0));
+  if (!planes.length) return '';
+  const filas = planes
+    .map((p, n) => {
+      const nombre = p.archivo.split('/').pop();
+      const estado = hoy >= p.desde && hoy <= p.hasta ? 'Esta semana' : hoy < p.desde ? 'Próxima semana' : '';
+      const cuando = p.desde && p.hasta ? `${fechaCorta(p.desde)} – ${fechaCorta(p.hasta)}` : '';
+      return `<li class="plan${n === 0 ? ' reciente' : ''}">
+        <a class="plan-abrir" href="${esc(p.archivo)}" target="_blank" rel="noopener" aria-label="Abrir el PDF: ${esc(p.titulo)}">
+          <span class="plan-ico">${icono('documento')}</span>
+          <span class="plan-texto">
+            <span class="plan-cab"><strong>${esc(p.titulo)}</strong>${estado ? `<span class="pastilla${estado === 'Esta semana' ? ' roja' : ' neutra'}">${estado}</span>` : ''}</span>
+            <span class="plan-sub">PDF${cuando ? ` · ${esc(cuando)}` : ''}</span>
+          </span>
+        </a>
+        <a class="boton-mini plan-descargar" href="${esc(p.archivo)}" download="${esc(nombre)}" aria-label="Descargar el PDF: ${esc(p.titulo)}">${icono('descargar')}<strong>Descargar</strong></a>
+      </li>`;
+    })
+    .join('');
+  return `<section class="panel cristal planificacion aparece" style="--i:${i}" aria-label="Planificación de clases">
+    <div class="panel-cab"><h2>Planificación de clases</h2><span class="contador">${planes.length}</span></div>
+    <ul class="lista planes">${filas}</ul>
+  </section>`;
+}
+
 /** Semana tipo: cada día con sus clases (las que das) y sus entrenos, por hora. */
 function htmlSemanaJudo(judo, hoy, i) {
   const semana = semanaJudo(judo);
@@ -772,6 +803,7 @@ export function vistaSeccion(est, s, ui) {
   let i = 1;
   if (s === 'judo') {
     const judo = est.vista.judo;
+    html += htmlPlanificaciones(hoy, i++);
     for (const e of eventosVigentes(judo, hoy)) html += htmlEvento(e, hoy, i++);
     html += htmlSemanaJudo(judo, hoy, i++);
     html += htmlClasesQueDoy(judo.clases, hoy, i++);

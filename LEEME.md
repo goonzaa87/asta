@@ -21,6 +21,12 @@ Cada tarea puede tener una **fecha límite** (cuándo vence de verdad) y una **f
 
 Si la misma tarea se repite varios días seguidos (mismo título y mismas notas; por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas sigue en «Hoy» como atrasada (a los 7 días pasa a «Atrasadas para revisar»). Las repeticiones que faltan quedan en un apartado plegado, «Repeticiones de los próximos días», por si quieres marcarlas o borrarlas antes. No se borra nada. Los exámenes y los trabajos nunca se agrupan, y en Instituto tienen que coincidir también la asignatura y el tipo.
 
+## Planificación semanal de las clases de judo (PDF)
+
+En **Judo**, arriba del todo, está «Planificación de clases»: la planificación de cada semana en PDF, con un botón para abrirla y otro para descargarla. La más reciente sale arriba y destacada; las anteriores quedan debajo, de la más nueva a la más antigua. No se borra ninguna.
+
+Para añadir la de cada domingo: sube el PDF a `judo/planificaciones/` (nombre `AAAA-MM-DD-clases-judo-semana-….pdf`, con la fecha del lunes) y añade su línea **arriba del todo** de la lista de `js/planificaciones.js` (título, primer y último día y ruta del archivo).
+
 ## Asta, el asistente
 
 En el ordenador, pulsa **Habla con Asta** en la barra lateral (encima de "Copiar para la IA"); en el móvil, la burbuja con su cara que flota encima de la barra de abajo. Se abre una "videollamada" con Asta animado: respira y parpadea cuando espera, se pone con el portátil cuando piensa, asiente cuando responde y da saltitos cuando algo sale bien.
@@ -93,6 +99,7 @@ La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita
 | `js/cerebro.js` | Lo que entiende Asta y cómo responde. |
 | `js/asistente.js` | El chat con Asta y el botón para preguntar a Claude. |
 | `js/sincronizar.js` | Sincronización entre dispositivos con un repositorio privado de GitHub. |
+| `js/planificaciones.js`, `judo/planificaciones/` | La lista de planificaciones semanales de judo y sus PDF. |
 | `fondos/`, `imagenes/` | Fondos desenfocados (móvil y ordenador) y las fotos de Asta. |
 | `fuentes/` | Letra Inter (la más parecida a la de Apple) para Windows y Android. En iPhone y Mac se usa la del sistema. |
 | `datos.json` | Datos de ejemplo. |
