@@ -1,10 +1,10 @@
 {
-  "actualizado": "2026-12-12T18:21:43",
+  "actualizado": "2026-12-13T02:23:29",
   "ejemplo": false,
   "gastos": {
     "categorias": [
       {
-        "gastado": 28,
+        "gastado": 38,
         "nombre": "Ocio y viajes",
         "nota": "",
         "presupuesto": null
@@ -83,6 +83,12 @@
         "categoria": "Hogar",
         "fecha": "2026-12-12",
         "nombre": "Carrefour"
+      },
+      {
+        "cantidad": 10,
+        "categoria": "Ocio y viajes",
+        "fecha": "2026-12-12",
+        "nombre": "Salir"
       }
     ],
     "objetivo_ahorro": 100,
