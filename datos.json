@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-13T02:23:29",
+  "actualizado": "2026-12-13T07:40:00",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -131,7 +131,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-5",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida, sin entregar. No se aceptan entregas tardías.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Calculo tarifa ferroviario clase"
@@ -164,7 +164,7 @@
         "hecho": false,
         "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I) - Alba. Atrasada, sin entregar.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I) - Alba. Atrasada, sin entregar. Aún admite agregar entrega.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -186,7 +186,7 @@
         "hecho": false,
         "hora": "00:00",
         "id": "ins-9",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Atrasada, sin entregar.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Atrasada, aún admite agregar entrega. En el correo de EducaMadrid consta «Entrega registrada - Contacto empresa» el viernes 11 de diciembre a las 09:21, pero el Aula Virtual la sigue mostrando atrasada/pendiente.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Contacto empresa"
@@ -205,11 +205,10 @@
       {
         "asignatura": "Ampliación de GEFE",
         "fecha": "2026-12-13",
-        "hacer": "2026-12-12",
         "hecho": false,
         "hora": "23:59",
         "id": "ins-1",
-        "notas": "Classroom · AMPLIACIÓN DE GEFE. En plazo (la más próxima). Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
+        "notas": "Classroom · AMPLIACIÓN DE GEFE. Vence hoy a las 23:59, en plazo: es la más próxima y urgente. Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
         "prioridad": "alta",
         "tipo": "deberes",
         "titulo": "ENTREGA PRESENTACIONES"
@@ -220,7 +219,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo (próxima).",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -236,6 +235,17 @@
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Explicar en clase como el profe: relaciones laborales especiales, incluido autónomos"
+      },
+      {
+        "asignatura": "GEFE 1CI",
+        "fecha": "2027-04-30",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "ins-12",
+        "notas": "Aula Virtual · GEFE 1CI (LAURA). En plazo (próxima).",
+        "prioridad": "baja",
+        "tipo": "trabajo",
+        "titulo": "PROYECTO 1ºGS"
       }
     ]
   },
@@ -392,7 +402,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy: diles a tus padres lo del stage de Cantabria y sube el PDF de GEFE (vence mañana domingo a las 23:59). Lo de Manuel queda para el lunes en Fuenlabrada.",
+  "mensaje_del_dia": "Hoy domingo: sube el PDF de GEFE antes de las 23:59, prepara la explicación de IPE (relaciones laborales especiales) para mañana y responde a ginrg en Vinted. Mañana lunes: hablar con Manuel en Fuenlabrada.",
   "personal": {
     "tareas": [
       {
@@ -423,13 +433,13 @@
         "titulo": "Vinted: valorar al vendedor form-lab por la compra «KAWS»"
       },
       {
-        "fecha": "",
+        "fecha": "2026-12-14",
         "hecho": false,
-        "hora": null,
+        "hora": "16:34",
         "id": "per-vinted-supreme",
-        "notas": "Esperando a que la compradora lo recoja. Sin fecha límite conocida.",
+        "notas": "pania_zandpour ya la ha recibido. El pago llega automáticamente a más tardar el lunes 14 de diciembre a las 16:34 si no informa de ningún problema.",
         "prioridad": "media",
-        "titulo": "Vinted: «Camiseta de manga marga Supreme» esperando recogida"
+        "titulo": "Vinted: «Camiseta de manga marga Supreme» recibida (pago automático)"
       },
       {
         "fecha": "2026-12-24",
@@ -533,6 +543,16 @@
         "notas": "Fuenlabrada, confirmado: el lunes 21 es el último día de entrenamiento, así que sí hay clase (16:30-18:00) y faltarás porque estarás en Cantabria; las vacaciones son desde el 23. Embajadores, confirmado: el martes 22 hay clase (16:00-17:00) y faltarás porque vuelves de Cantabria por la tarde. Hay que avisar de las dos o buscar sustituto.",
         "prioridad": "alta",
         "titulo": "Avisar de las clases del 21 y 22 por Cantabria"
+      },
+      {
+        "fecha": "",
+        "hacer": "2026-12-13",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-gachiakuta",
+        "notas": "Mensaje nuevo de ginrg el domingo 13 de diciembre a las 03:38. Pendiente de responder.",
+        "prioridad": "media",
+        "titulo": "Vinted: responder a ginrg sobre «Tomo 1 manga Gachiakuta»"
       }
     ]
   },
