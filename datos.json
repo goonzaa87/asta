@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-13T07:40:00",
+  "actualizado": "2026-12-14T07:48:00",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -197,7 +197,7 @@
         "hecho": true,
         "hora": "23:00",
         "id": "ins-10",
-        "notas": "Entregada el 11 de diciembre.",
+        "notas": "Entregada el 11 de diciembre a las 09:21 (con retraso).",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Actividad 1"
@@ -205,10 +205,10 @@
       {
         "asignatura": "Ampliación de GEFE",
         "fecha": "2026-12-13",
-        "hecho": false,
+        "hecho": true,
         "hora": "23:59",
         "id": "ins-1",
-        "notas": "Classroom · AMPLIACIÓN DE GEFE. Vence hoy a las 23:59, en plazo: es la más próxima y urgente. Subir el PDF. Las presentaciones empiezan el lunes 14 y sin PDF no se puede exponer.",
+        "notas": "Classroom · AMPLIACIÓN DE GEFE. Entregada: PDF subido el domingo 13 de diciembre, antes de las 23:59; ya no consta pendiente. Las presentaciones empiezan el lunes 14.",
         "prioridad": "alta",
         "tipo": "deberes",
         "titulo": "ENTREGA PRESENTACIONES"
@@ -245,7 +245,7 @@
         "notas": "Aula Virtual · GEFE 1CI (LAURA). En plazo (próxima).",
         "prioridad": "baja",
         "tipo": "trabajo",
-        "titulo": "PROYECTO 1ºGS"
+        "titulo": "PROYECTO 1ºGS GEFE"
       }
     ]
   },
@@ -402,7 +402,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy domingo: sube el PDF de GEFE antes de las 23:59, prepara la explicación de IPE (relaciones laborales especiales) para mañana y responde a ginrg en Vinted. Mañana lunes: hablar con Manuel en Fuenlabrada.",
+  "mensaje_del_dia": "Hoy lunes: explica en IPE las relaciones laborales especiales (incluidos autónomos), empiezan las presentaciones de GEFE y habla con Manuel en Fuenlabrada. Mañana martes, dentista a las 16:20: se solapa con la clase de Embajadores.",
   "personal": {
     "tareas": [
       {
@@ -434,10 +434,10 @@
       },
       {
         "fecha": "2026-12-14",
-        "hecho": false,
+        "hecho": true,
         "hora": "16:34",
         "id": "per-vinted-supreme",
-        "notas": "pania_zandpour ya la ha recibido. El pago llega automáticamente a más tardar el lunes 14 de diciembre a las 16:34 si no informa de ningún problema.",
+        "notas": "Transacción completada el 13 de diciembre de 2026 a las 17:24. Ya no es un plazo pendiente.",
         "prioridad": "media",
         "titulo": "Vinted: «Camiseta de manga marga Supreme» recibida (pago automático)"
       },
@@ -553,6 +553,24 @@
         "notas": "Mensaje nuevo de ginrg el domingo 13 de diciembre a las 03:38. Pendiente de responder.",
         "prioridad": "media",
         "titulo": "Vinted: responder a ginrg sobre «Tomo 1 manga Gachiakuta»"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-pantalones-traje",
+        "notas": "Pagada el 13 de diciembre de 2026. Vendedor amaluur, 10,15 €. Pendiente de envío y entrega; sin fecha de entrega conocida.",
+        "prioridad": "media",
+        "titulo": "Vinted: compra «Pantalones traje» pendiente de envío"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-pull-hm",
+        "notas": "Pagada el 13 de diciembre de 2026. Vendedor lorrypro, 20,44 €. Pendiente de envío y entrega; sin fecha de entrega conocida.",
+        "prioridad": "media",
+        "titulo": "Vinted: compra «pull à zip camionneur S H&M noir» pendiente de envío"
       }
     ]
   },
