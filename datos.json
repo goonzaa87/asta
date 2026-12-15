@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-14T07:48:00",
+  "actualizado": "2026-12-15T07:41:46",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -159,6 +159,61 @@
         "titulo": "Ejercicios transporte por ferrocarril"
       },
       {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-10",
+        "hecho": false,
+        "hora": "00:00",
+        "id": "ins-13",
+        "notas": "Aula Virtual · GACI 1CI. Atrasada, sin enviar. Calificado 0,00/10,00.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "EJERCICIOS CONTINGENTES"
+      },
+      {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-11",
+        "hecho": false,
+        "hora": "23:55",
+        "id": "ins-14",
+        "notas": "Aula Virtual · GACI 1CI. Atrasada, sin enviar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "EJERCICIOS EXAMEN CONTINGENTES"
+      },
+      {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-12",
+        "hecho": false,
+        "hora": "23:55",
+        "id": "ins-15",
+        "notas": "Aula Virtual · GACI 1CI. Atrasada, sin enviar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "EJERCICIOS DEUDA ADUANERA"
+      },
+      {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-19",
+        "hecho": false,
+        "hora": "00:00",
+        "id": "ins-16",
+        "notas": "Aula Virtual · GACI 1CI. Atrasada, sin enviar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Nuevos ejercicios aranceles"
+      },
+      {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-25",
+        "hecho": false,
+        "hora": "23:55",
+        "id": "ins-17",
+        "notas": "Aula Virtual · GACI 1CI. Atrasada, sin enviar.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "diapositiva 19"
+      },
+      {
         "asignatura": "IPE I",
         "fecha": "2026-11-30",
         "hecho": false,
@@ -203,23 +258,12 @@
         "titulo": "Actividad 1"
       },
       {
-        "asignatura": "Ampliación de GEFE",
-        "fecha": "2026-12-13",
-        "hecho": true,
-        "hora": "23:59",
-        "id": "ins-1",
-        "notas": "Classroom · AMPLIACIÓN DE GEFE. Entregada: PDF subido el domingo 13 de diciembre, antes de las 23:59; ya no consta pendiente. Las presentaciones empiezan el lunes 14.",
-        "prioridad": "alta",
-        "tipo": "deberes",
-        "titulo": "ENTREGA PRESENTACIONES"
-      },
-      {
         "asignatura": "Tutoría 1CI",
         "fecha": "2026-12-22",
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo (próxima).",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo (próxima). Ojo: ese día vuelves de Cantabria por la tarde.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -245,7 +289,7 @@
         "notas": "Aula Virtual · GEFE 1CI (LAURA). En plazo (próxima).",
         "prioridad": "baja",
         "tipo": "trabajo",
-        "titulo": "PROYECTO 1ºGS GEFE"
+        "titulo": "PROYECTO 1ºGS"
       }
     ]
   },
@@ -402,7 +446,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy lunes: explica en IPE las relaciones laborales especiales (incluidos autónomos), empiezan las presentaciones de GEFE y habla con Manuel en Fuenlabrada. Mañana martes, dentista a las 16:20: se solapa con la clase de Embajadores.",
+  "mensaje_del_dia": "Hoy martes: dentista a las 16:20, que se solapa con tu clase de Embajadores (16:00-17:00), y férulas por la noche. Mañana toca avisar de las clases del 21 y 22, y el jueves 17 tienen que quedar listas las evaluaciones del curro: el viernes 18 viajas a Torrelavega.",
   "personal": {
     "tareas": [
       {
@@ -564,13 +608,31 @@
         "titulo": "Vinted: compra «Pantalones traje» pendiente de envío"
       },
       {
-        "fecha": "",
+        "fecha": "2026-12-22",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-pull-hm",
-        "notas": "Pagada el 13 de diciembre de 2026. Vendedor lorrypro, 20,44 €. Pendiente de envío y entrega; sin fecha de entrega conocida.",
+        "notas": "Quarter-zip negro H&M, talla S. Pagado el 13 de diciembre de 2026. Vendedor lorrypro, 20,44 €. Entrega estimada: del 18 al 22 de diciembre de 2026.",
         "prioridad": "media",
-        "titulo": "Vinted: compra «pull à zip camionneur S H&M noir» pendiente de envío"
+        "titulo": "Vinted: entrega de «pull à zip camionneur S H&M noir»"
+      },
+      {
+        "fecha": "2026-12-21",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-corbata",
+        "notas": "Entrega estimada: del 16 al 21 de diciembre de 2026.",
+        "prioridad": "media",
+        "titulo": "Vinted: entrega de «corbata clásica lisa – Elegante»"
+      },
+      {
+        "fecha": "2026-12-30",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-camisa-zara",
+        "notas": "Entrega estimada: del 23 al 30 de diciembre de 2026.",
+        "prioridad": "media",
+        "titulo": "Vinted: entrega de la camisa blanca Zara"
       }
     ]
   },
