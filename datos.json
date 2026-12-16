@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-16T07:38:07",
+  "actualizado": "2026-12-16T07:41:24",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -581,15 +581,6 @@
         "titulo": "Decirle a mis padres lo de pagar el stage de Cantabria"
       },
       {
-        "fecha": "2026-12-15",
-        "hecho": false,
-        "hora": "16:20",
-        "id": "per-dentista-15dic",
-        "notas": "Se solapa con tu clase de Embajadores de 16:00 a 17:00. Mover el dentista o buscar sustituto para la clase.",
-        "prioridad": "alta",
-        "titulo": "Dentista"
-      },
-      {
         "fecha": "2026-12-21",
         "hacer": "2026-12-16",
         "hecho": false,
@@ -659,7 +650,7 @@
         "hecho": false,
         "hora": "18:30",
         "id": "per-dentista-13ene",
-        "notas": "Clínica Dental Adeslas Móstoles. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
+        "notas": "Clínica Dental Adeslas Móstoles. Cita movida el 14 de diciembre desde la del 15 de diciembre. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
         "prioridad": "alta",
         "titulo": "Dentista + retenedores"
       }
