@@ -67,8 +67,25 @@ Cómo decidir la fecha de hacer según la urgencia (**no todo va para hoy**):
 
 ## Cómo calcular los gastos
 
+### Mi dinero total (lo primero que enseña Gastos)
+
+- `saldo`: el punto de partida: `cantidad` (lo que tenía), `fecha` (AAAA-MM-DD) y `nota`. **No lo cambies cada día**: el total lo calcula la web.
+- `movimientos[]`: cada gasto o ingreso que te dicte, con `id` (único, por ejemplo `"mov-2026-12-16-reloj"`), `fecha`, `nombre` (el concepto), `cantidad` (siempre positiva), `tipo` (`"gasto"`, `"ingreso"` o `"viaje"`), `categoria` (la de `categorias`, o `"Suscripciones"`; vacía si no encaja) y `nota`.
+- **Total = `saldo.cantidad` − los gastos + los ingresos con fecha desde `saldo.fecha`.** Los movimientos anteriores a esa fecha ya están dentro del saldo y no cambian el total.
+- Para apuntar un gasto o un ingreso nuevo, **añádelo a `movimientos`**; no toques `saldo` ni borres los que ya hay. No inventes conceptos, fechas ni importes.
+- Lo que apunto desde la web (el botón + de captura rápida) se guarda en mis dispositivos y se sincroniza; si al copiar los datos ves movimientos con id `locm-…`, cópialos tal cual a `movimientos` para que no se pierdan.
+- `aparte[]` (`nombre`, `cantidad` o `null`, `nota`): dinero que va aparte y **no** cuenta en el total (por ejemplo, el saldo de Vinted). La paga en efectivo (`fuentes_ingresos` con `en_cuenta: false`) tampoco cuenta.
+- Los movimientos de tipo `"viaje"` son lo que aparto para el viaje: no restan del total.
+- En el mes de `mes`, las `categorias` llevan lo gastado hasta `gastado_hasta`; la web suma sola los movimientos posteriores a ese día en su categoría. Si actualizas una categoría con un movimiento, mueve también `gastado_hasta` para no contarlo dos veces.
+
+### El viaje (pestaña «Viaje»)
+
+- `meta`: `titulo`, `cantidad` (la meta, 750 €), `ahorrado` (lo apartado antes de empezar a apuntar movimientos `"viaje"`), `detalle`, `donde` (dónde guardo el dinero) y `plan`: `mensual` (lo que aparto cada mes), `desde` y `hasta` (AAAA-MM) y `nota`. Lo apartado = `meta.ahorrado` + los movimientos de tipo `"viaje"`. Va aparte del total.
+
+### El presupuesto del mes
+
 - `ingresos`: lo que entra este mes en la cuenta. Si hay `fuentes_ingresos` (`nombre`, `cantidad`, `en_cuenta`, `nota`), `ingresos` es la suma de las que tienen `en_cuenta: true`; lo que es en efectivo va con `en_cuenta: false` y no se suma.
-- `objetivo_ahorro`: lo que quiero apartar este mes. `meta`: mi objetivo grande (`titulo`, `cantidad`, `ahorrado` = lo apartado antes de este mes, `fecha` límite, `nota`). La web reparte lo que falta entre los meses que quedan. Al cambiar de mes, suma a `meta.ahorrado` lo que haya apartado.
+- `objetivo_ahorro`: lo que quiero apartar este mes (aparte del plan del viaje). Si `meta` no tiene `plan` pero sí `fecha`, la web reparte lo que falta entre los meses que quedan.
 - En cada categoría: `gastado` (lo gastado hasta hoy) y `presupuesto` (lo previsto para el mes, o `null` si no hay). `gastado_hasta`: el último día apuntado.
 - `suscripciones` (fijas, al mes) y `habituales` (otros gastos típicos): `nombre`, `cantidad` y `nota`. **Si no sabes un importe, pon `null`**: la web lo enseña como «Por rellenar». No inventes importes ni pongas datos bancarios.
 - **Ahorro previsto** = `ingresos` − la suma, por categoría, del mayor de `presupuesto` y `gastado`.
@@ -166,4 +183,4 @@ Cómo decidir la fecha de hacer según la urgencia (**no todo va para hoy**):
 | `judo.entrenamientos[]` | Mi semana tipo: `dia`, `hora`, `hasta` (puede ir vacío), `aprox` (`true` si la hora es aproximada), `titulo`, `lugar`, `notas`. |
 | `judo.eventos[]` | Competiciones con fecha: `id`, `tipo` (`"competicion"`), `titulo`, `lugar`, `fecha`, `hora`, `aprox`, `hasta` (fecha de vuelta; `""` si no está confirmada), `notas` y `agenda[]` (`fecha`, `hora`, `aprox`, `texto`; sin `fecha` = después, sin día fijo). |
 | `judo.tareas[]` | Igual que las de personal. |
-| `gastos` | `mes` (AAAA-MM), `ingresos`, `objetivo_ahorro`, `categorias[]`, `recortes[]`, `resumen` y, si quieres, `ahorro_previsto`, `fuentes_ingresos[]`, `suscripciones[]`, `habituales[]`, `meta` y `gastado_hasta`. |
+| `gastos` | `mes` (AAAA-MM), `ingresos`, `objetivo_ahorro`, `categorias[]`, `recortes[]`, `resumen` y, si quieres, `ahorro_previsto`, `fuentes_ingresos[]`, `suscripciones[]`, `habituales[]`, `meta` (con `plan`), `gastado_hasta`, `saldo`, `movimientos[]` y `aparte[]`. |

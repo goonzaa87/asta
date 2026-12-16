@@ -30,6 +30,10 @@ import {
   UMBRAL_TRIAJE,
   resumenGastos,
   planMeta,
+  dineroTotal,
+  gastosDelMes,
+  planViaje,
+  nombreMes,
   redondear,
 } from './datos.js';
 
@@ -643,51 +647,68 @@ function frasePlan(p, r) {
   return s;
 }
 
+/** El ahorro del viaje en una frase: lo apartado, el plan y cómo vas (lo mismo que la pestaña Viaje). */
+function fraseViaje(v) {
+  let s = `${v.titulo}: llevas ${euros(v.ahorrado)} de ${euros(v.cantidad)}.`;
+  const p = v.plan;
+  if (v.falta <= 0) return `${s} ¡Ya lo tienes!`;
+  if (p) {
+    s += ` El plan es apartar ${euros(p.mensual)} al mes de ${nombreMes(p.desde)} a ${nombreMes(p.hasta)}${v.donde ? ` (${v.donde.charAt(0).toLowerCase()}${v.donde.slice(1).replace(/\.$/, '')})` : ''}.`;
+    if (!v.empezado) s += ` Empiezas en ${nombreMes(p.desde)}.`;
+    else if (v.siguiente && v.siguiente.actual) s += ` Este mes toca llegar a ${euros(v.siguiente.acumulado)}.`;
+    else if (v.atrasado && v.siguiente) s += ` Vas por detrás: deberías llevar ${euros(v.siguiente.acumulado)}.`;
+  } else s += ` Te faltan ${euros(v.falta)}.`;
+  return `${s} Va aparte de tu dinero total.`;
+}
+
 function gastos(vista, hoy) {
   const g = vista.gastos;
   const r = resumenGastos(g);
-  if (!r.hayDatos) return respuesta([T('Aún no tengo datos de gastos de este mes. Cuando la IA los ponga, te los cuento.')], 'dudando');
-  const p = planMeta(g, hoy);
-  if (p || g.fuentes_ingresos.length) {
-    const mes = (/^\d{4}-\d{2}$/.test(g.mes) && MESES[Number(g.mes.slice(5, 7)) - 1]) || 'este mes';
-    const enCuenta = g.fuentes_ingresos.filter((f) => f.en_cuenta && f.cantidad !== null);
-    const hasta = g.gastado_hasta ? ` hasta el ${Number(g.gastado_hasta.slice(8, 10))}` : '';
-    let frase = `En ${mes} has cobrado ${euros(r.ingresos)}${r.efectivo > 0 ? ' en la cuenta' : ''}${enCuenta.length > 1 ? ` (${lista(enCuenta.map((f) => `${f.nombre}: ${euros(f.cantidad)}`))})` : ''}`;
-    frase += g.categorias.length ? ` y llevas gastados ${euros(r.gastado)}${hasta}: te quedan ${euros(r.queda)}.` : '.';
-    const bloques = [T(frase)];
-    const efectivo = g.fuentes_ingresos.filter((f) => !f.en_cuenta);
-    if (efectivo.length) bloques.push(T(`Aparte, en efectivo: ${lista(efectivo.map((f) => (f.cantidad !== null ? `${f.nombre} (unos ${euros(f.cantidad)} al mes)` : f.nombre)))}.`));
-    if (g.categorias.length) {
-      bloques.push(
-        L(
-          g.categorias.map((c) => ({
-            titulo: `${c.nombre}: ${euros(c.gastado)}`,
-            seccion: 'gastos',
-            detalle: c.presupuesto !== null ? `de ${euros(c.presupuesto)} presupuestados` : r.gastado > 0 ? `${Math.round((c.gastado / r.gastado) * 100)} % de lo gastado` : '',
-            hecho: false,
-          })),
-        ),
-      );
-    }
+  if (!r.hayDatos) return respuesta([T('Aún no tengo datos de gastos. Apunta uno con el botón + o pídeselo a la IA.')], 'dudando');
+  const t = dineroTotal(g);
+  const v = planViaje(g, hoy);
+  const mesHoy = hoy.slice(0, 7);
+  const mes = nombreMes(mesHoy);
+  const m = gastosDelMes(g, mesHoy);
+  const bloques = [];
+  if (t) {
+    let frase = `Ahora mismo tienes ${euros(t.total)} en total.`;
+    const cambios = [];
+    if (t.gastos > 0) cambios.push(`−${euros(t.gastos)} en gastos`);
+    if (t.ingresos > 0) cambios.push(`+${euros(t.ingresos)} en ingresos`);
+    frase += ` El ${Number(t.desde.slice(8, 10))} de ${nombreMes(t.desde)} partías de ${euros(t.inicial)}${cambios.length ? ` (${lista(cambios)} desde entonces)` : ''}.`;
+    if (t.ultimo) frase += ` Lo último: ${t.ultimo.nombre}, ${t.ultimo.tipo === 'ingreso' ? '+' : '−'}${euros(t.ultimo.cantidad)}.`;
+    bloques.push(T(frase));
+  }
+  bloques.push(T(`En ${mes} llevas ${euros(m.gastado)} gastados${m.cobrado > 0 ? ` y ${euros(m.cobrado)} cobrados` : ''}.`));
+  if (m.categorias.length) {
+    bloques.push(
+      L(
+        m.categorias.map((c) => ({
+          titulo: `${c.nombre}: ${euros(c.gastado)}`,
+          seccion: 'gastos',
+          detalle: c.presupuesto !== null ? `de ${euros(c.presupuesto)} presupuestados` : m.gastado > 0 ? `${Math.round((c.gastado / m.gastado) * 100)} % de lo gastado` : '',
+          hecho: false,
+        })),
+      ),
+    );
+  }
+  const aparte = [
+    ...(g.aparte || []).map((x) => (x.cantidad !== null ? `${x.nombre} (${euros(x.cantidad)})` : x.nombre)),
+    ...g.fuentes_ingresos.filter((f) => !f.en_cuenta).map((f) => (f.cantidad !== null ? `${f.nombre} (unos ${euros(f.cantidad)} al mes, en efectivo)` : `${f.nombre} (en efectivo)`)),
+  ];
+  if (aparte.length) bloques.push(T(`Aparte, sin contar en el total: ${lista(aparte)}.`));
+  if (v) bloques.push(T(fraseViaje(v)));
+  else {
+    const p = planMeta(g, hoy);
     if (p) bloques.push(T(frasePlan(p, r)));
-    if (g.suscripciones.length) {
-      bloques.push(T(`Suscripciones fijas: ${lista(g.suscripciones.map((x) => (x.cantidad !== null ? `${x.nombre} ${euros(x.cantidad)}` : `${x.nombre} (importe por rellenar)`)))}.`));
-    }
-    for (const f of enCuenta.filter((x) => x.nota)) bloques.push(T(`Ojo con ${f.nombre}: ${f.nota}`));
-    return respuesta(bloques);
   }
-  const bloques = [T(`Este mes llevas ${euros(r.gastado)} gastados${r.conPresupuesto ? ` de ${euros(r.presupuesto)} presupuestados` : ''}. Ahorro previsto: ${euros(r.previsto)}${r.objetivo > 0 ? ` (tu objetivo es ${euros(r.objetivo)})` : ''}.`)];
-  const pasadas = g.categorias.filter((c) => c.presupuesto !== null && c.gastado > c.presupuesto);
-  if (pasadas.length) bloques.push(T(`Ojo: te has pasado en ${lista(pasadas.map((c) => `${c.nombre} (${euros(c.gastado - c.presupuesto)})`))}.`));
-  if (r.objetivo > 0 && r.faltan > 0) {
-    bloques.push(T(`Te faltan ${euros(r.faltan)} para el objetivo.${g.recortes.length ? ' Estos recortes te ayudan:' : ''}`));
-    if (g.recortes.length) {
-      bloques.push(L(g.recortes.map((x) => ({ titulo: `${x.categoria || 'General'}: −${euros(x.cantidad)}`, seccion: 'gastos', detalle: x.consejo || '', hecho: false }))));
-    }
-    return respuesta(bloques);
+  if (g.suscripciones.length) {
+    bloques.push(T(`Suscripciones fijas: ${lista(g.suscripciones.map((x) => (x.cantidad !== null ? `${x.nombre} ${euros(x.cantidad)}` : `${x.nombre} (importe por rellenar)`)))}.`));
   }
-  if (r.objetivo > 0) bloques.push(T(`¡Llegas al objetivo y te sobran ${euros(-r.faltan)}! Sigue así.`));
-  return respuesta(bloques, r.objetivo > 0 ? 'contento' : 'hablando');
+  for (const f of g.fuentes_ingresos.filter((x) => x.en_cuenta && x.cantidad !== null && x.nota)) bloques.push(T(`Ojo con ${f.nombre}: ${f.nota}`));
+  bloques.push(T('Para apuntar un gasto o un ingreso, pulsa el botón + y el total se actualiza solo.'));
+  return respuesta(bloques);
 }
 
 function progreso(vista, hoy) {
@@ -698,8 +719,11 @@ function progreso(vista, hoy) {
   else bloques.push(T('No había nada con fecha hasta hoy, así que vas al día.'));
   bloques.push(T(`Pendientes por apartado → ${porSeccion.join(' · ')}.`));
   const g = resumenGastos(vista.gastos);
-  const p = planMeta(vista.gastos, hoy);
-  if (p && p.vencida && p.falta > 0) {
+  const v = planViaje(vista.gastos, hoy);
+  const p = v && v.plan ? null : planMeta(vista.gastos, hoy);
+  if (v && v.plan && v.falta > 0) {
+    bloques.push(T(v.empezado && v.siguiente ? `Para el viaje llevas ${euros(v.ahorrado)} de ${euros(v.cantidad)}: este mes toca llegar a ${euros(v.siguiente.acumulado)}.` : `Para el viaje llevas ${euros(v.ahorrado)} de ${euros(v.cantidad)}; empiezas a apartar ${euros(v.plan.mensual)} al mes en ${nombreMes(v.plan.desde)}.`));
+  } else if (p && p.vencida && p.falta > 0) {
     bloques.push(T(`La fecha de «${p.titulo}» ya ha pasado y faltaban ${euros(p.falta)}.`));
   } else if (p && p.falta > 0) {
     bloques.push(T(p.esteMes !== null ? `Para «${p.titulo}»: la idea es apartar ${euros(p.esteMes)} este mes.` : p.ritmo ? `Para «${p.titulo}»: aparta ${euros(p.ritmo)} al mes.` : `Para «${p.titulo}» te faltan ${euros(p.falta)}.`));
@@ -937,7 +961,7 @@ const RE = {
   examen: /\b(?:examen|examenes|control|controles|prueba|pruebas)\b/,
   deberes: /\bdeberes\b/,
   trabajo: /\btrabajos?\b/,
-  gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?|suscripcion(?:es)?|ingresos?|cobrad[oa]|cobro|apartar|paises\s+bajos|holanda)\b/,
+  gastos: /\b(?:gastos?|gastado|dinero|ahorr[oa]r?|ahorro|recort\w*|presupuesto|euros?|pasta|pagar|compras?|suscripcion(?:es)?|ingresos?|cobrad[oa]|cobro|apartar|paises\s+bajos|holanda|saldo|revolut|amsterdam)\b/,
   progreso: /\b(?:como\s+voy|que\s+tal\s+voy|resumen|progreso|estado|cuanto\s+llevo|balance|cuant[ao]s?\s+(?:tareas\s+|cosas\s+)?(?:he\s+(?:hecho|terminado|acabado)|llevo\s+hech[ao]s))\b/,
   consejo: /\b(?:consejo|que\s+hago|por\s+donde\s+empiezo|que\s+me\s+recomiendas|prioridad(?:es)?|motivame|animo|que\s+deberia)\b/,
   clases: /\b(?:clases|horario|entrenos?|entrenamientos?|entrenar|tatami|dar\s+clase|proxima\s+clase|clase\s+de\s+judo|competicion(?:es)?|competir|torneos?|campeonatos?|pesaje|training\s+camp)\b/,

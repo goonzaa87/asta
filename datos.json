@@ -1,7 +1,14 @@
 {
-  "actualizado": "2026-12-16T07:41:24",
+  "actualizado": "2026-12-17T00:27:37",
   "ejemplo": false,
   "gastos": {
+    "aparte": [
+      {
+        "cantidad": null,
+        "nombre": "Saldo de Vinted",
+        "nota": "Va aparte: ni se suma ni se resta del total. De aquí salieron los 0,51 € que faltaban del reloj blanco (16 de diciembre)."
+      }
+    ],
     "categorias": [
       {
         "gastado": 38,
@@ -66,9 +73,16 @@
     "meta": {
       "ahorrado": 0,
       "cantidad": 750,
-      "fecha": "2027-06-21",
-      "nota": "La cuenta llega hasta el inicio del verano (21 de junio); si sabes la fecha del viaje, se puede cambiar.",
-      "titulo": "Viaje de verano a Países Bajos"
+      "detalle": "Julio y agosto de 2027, trabajando con Dani cerca de Ámsterdam.",
+      "donde": "Un bolsillo de Revolut solo para el viaje.",
+      "nota": "",
+      "plan": {
+        "desde": "2027-01",
+        "hasta": "2027-07",
+        "mensual": 110,
+        "nota": "Diciembre te lo saltas: aún no has empezado a guardar."
+      },
+      "titulo": "Viaje a Países Bajos · verano 2027"
     },
     "moneda": "EUR",
     "movimientos": [
@@ -76,27 +90,71 @@
         "cantidad": 1.5,
         "categoria": "Otros gastos",
         "fecha": "2026-12-12",
-        "nombre": "Bizum"
+        "id": "mov-2026-12-12-bizum",
+        "nombre": "Bizum",
+        "tipo": "gasto"
       },
       {
         "cantidad": 1.85,
         "categoria": "Hogar",
         "fecha": "2026-12-12",
-        "nombre": "Carrefour"
+        "id": "mov-2026-12-12-carrefour",
+        "nombre": "Carrefour",
+        "tipo": "gasto"
       },
       {
         "cantidad": 10,
         "categoria": "Ocio y viajes",
         "fecha": "2026-12-12",
-        "nombre": "Salir"
+        "id": "mov-2026-12-12-salir",
+        "nombre": "Salir",
+        "tipo": "gasto"
+      },
+      {
+        "cantidad": 82,
+        "categoria": "Compras",
+        "fecha": "2026-12-13",
+        "id": "mov-2026-12-13-compras",
+        "nombre": "Compras",
+        "tipo": "gasto"
+      },
+      {
+        "cantidad": 22,
+        "categoria": "Suscripciones",
+        "fecha": "2026-12-14",
+        "id": "mov-2026-12-14-claude",
+        "nombre": "Claude Pro",
+        "tipo": "gasto"
+      },
+      {
+        "cantidad": 3.5,
+        "categoria": "Suscripciones",
+        "fecha": "2026-12-14",
+        "id": "mov-2026-12-14-spotify",
+        "nombre": "Spotify",
+        "tipo": "gasto"
+      },
+      {
+        "cantidad": 9.64,
+        "categoria": "Compras",
+        "fecha": "2026-12-16",
+        "id": "mov-2026-12-16-reloj",
+        "nombre": "Reloj blanco (Vinted)",
+        "nota": "Los otros 0,51 € salieron del saldo de Vinted, que va aparte y no cuenta en el total.",
+        "tipo": "gasto"
       }
     ],
-    "objetivo_ahorro": 100,
+    "objetivo_ahorro": 0,
     "recortes": [],
     "resumen": "El pelo no cuenta aquí: te lo suelen pagar tus padres. En Fuenlabrada te pagan 131 € y deberías cobrar 140 €: tienes apuntado hablarlo con Manuel.",
+    "saldo": {
+      "cantidad": 369.35,
+      "fecha": "2026-12-13",
+      "nota": "Lo que tenías el 13 de diciembre, antes de las compras de ese día."
+    },
     "suscripciones": [
       {
-        "cantidad": null,
+        "cantidad": 22,
         "nombre": "Claude Pro",
         "nota": ""
       },
@@ -650,7 +708,7 @@
         "hecho": false,
         "hora": "18:30",
         "id": "per-dentista-13ene",
-        "notas": "Clínica Dental Adeslas Móstoles. Cita movida el 14 de diciembre desde la del 15 de diciembre. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
+        "notas": "De 18:30 a 19:30. Clínica Dental Adeslas Móstoles, Calle San Antonio 2. Cita movida el 14 de diciembre desde la del 15 de diciembre. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
         "prioridad": "alta",
         "titulo": "Dentista + retenedores"
       }

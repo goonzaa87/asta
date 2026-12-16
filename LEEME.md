@@ -5,7 +5,9 @@ Web sencilla para organizarte desde el móvil o el ordenador, con un diseño de 
 - **Instituto**: deberes, exámenes y trabajos.
 - **Personal**: tus cosas pendientes.
 - **Judo**: tu semana tipo de entrenos (club Ibaraki), las clases que das (con sitio, dirección y edades del grupo), las competiciones destacadas con su cuenta atrás y tus tareas de profe.
-- **Gastos**: lo cobrado y lo gastado del mes por categorías, lo que te queda, tus ingresos, tus suscripciones fijas y tu objetivo de ahorro (el viaje a Países Bajos), con cuánto apartar cada mes. Lo que aún no tiene importe sale como «Por rellenar».
+- **Gastos**, con dos pestañas:
+  - **Dinero**: tu dinero total, bien grande, calculado a partir de un punto de partida y de cada gasto e ingreso (con la fecha, el concepto, el importe y el total que te quedó después). Debajo, lo gastado y cobrado del mes por categorías, lo que va aparte y no cuenta en el total (el saldo de Vinted, la paga en efectivo), tus ingresos, tus suscripciones fijas y tus gastos habituales. Lo que aún no tiene importe sale como «Por rellenar».
+  - **Viaje**: el ahorro para el viaje a Países Bajos (750 €), con el plan mes a mes (110 € al mes de enero a julio de 2027) y lo que llevas apartado. Va aparte: ni suma ni resta del total.
 
 En el ordenador los apartados están en una barra lateral; en el móvil, en una barra flotante abajo.
 
@@ -20,6 +22,17 @@ Cada tarea puede tener una **fecha límite** (cuándo vence de verdad) y una **f
 - **Posponer**: cada tarea pendiente tiene un botón «Posponer» (o «Cambiar día» si es futura) con **Hoy**, **Mañana**, **En 3 días** y **Semana que viene**, cada uno con la fecha que pondría. «Semana que viene» es dentro de 7 días: el mismo día de la semana que viene. Posponer solo cambia la fecha de hacer (la fecha límite no se toca), la tarea desaparece de «Hoy» hasta ese día, sale el aviso «Deshacer» y se sincroniza con tus otros dispositivos. Si eliges un día después de la fecha límite, el botón lo marca con ⚠ y el aviso te lo recuerda.
 
 Si la misma tarea se repite varios días seguidos (mismo título y mismas notas; por ejemplo «Ponte las férulas de los dientes» cada noche), Asta la trata como una serie diaria: en «Próximos días» no salen las repeticiones futuras; la de cada día aparece en «Hoy» con el aviso «Cada día hasta el …», y si no la marcas sigue en «Hoy» como atrasada (a los 7 días pasa a «Atrasadas para revisar»). Las repeticiones que faltan quedan en un apartado plegado, «Repeticiones de los próximos días», por si quieres marcarlas o borrarlas antes. No se borra nada. Los exámenes y los trabajos nunca se agrupan, y en Instituto tienen que coincidir también la asignatura y el tipo.
+
+## Captura rápida (botón +)
+
+El botón **+** que flota abajo (en el móvil, a la izquierda de la burbuja de Asta; en el ordenador, «+ Apuntar» abajo a la derecha) sirve para apuntar algo en unos segundos desde cualquier pantalla:
+
+1. Elige qué es: **Tarea**, **Recordatorio**, **Gasto** o **Ingreso** (recuerda el último que usaste).
+2. Escribe el texto y, si es un gasto o un ingreso, el importe (vale «4,50» o «4.50»).
+3. La fecha es hoy; toca **Mañana** o elige otra. El recordatorio puede llevar hora. La tarea o el recordatorio van a Personal salvo que elijas Instituto o Judo; el gasto, a la categoría que elijas.
+4. **Guardar** (o Intro). Sale un aviso con **Deshacer**.
+
+Cada cosa va a su sitio: la tarea o el recordatorio, a su apartado con su fecha (sale en «Hoy» el día que toca, una sola vez); el gasto o el ingreso, a Gastos, y el total se recalcula solo. Se guarda en el dispositivo y, si tienes activada la sincronización, llega a los demás. En Gastos, cada movimiento tiene su botón para borrarlo (también con Deshacer). En la pestaña Viaje, «Apuntar ahorro» añade lo que apartes para el viaje.
 
 ## Planificación semanal de las clases de judo (PDF)
 
@@ -78,7 +91,7 @@ Para activarla (una vez):
 2. **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Nombre: *Asta*. Caducidad: la más larga. **Repository access → Only select repositories →** `asta-datos`. **Permissions → Repository permissions → Contents: Read and write**. Genera el token y cópialo.
 3. En cada dispositivo (en el iPhone, desde la app instalada): **Datos → Sincronización**, pega el token y pulsa **Activar sincronización**. Al activar, Asta prueba a escribir en el repositorio: si el token no tiene permiso de escritura, no se activa y te dice qué falta.
 
-Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Lo pospuesto también se sincroniza; si después llegan datos nuevos de la IA con otra fecha de hacer para esa tarea, manda la de la IA. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
+Los gastos e ingresos que apuntes (y los que borres) también se sincronizan. Si dos dispositivos cambian la misma tarea, gana el cambio más reciente. Lo pospuesto también se sincroniza; si después llegan datos nuevos de la IA con otra fecha de hacer para esa tarea, manda la de la IA. Cuando el token caduque, Asta te avisará en Datos: crea otro y vuelve a pegarlo. Para dejar de sincronizar un dispositivo: **Datos → Desactivar en este dispositivo**.
 
 ## Privacidad
 
@@ -98,6 +111,7 @@ La web está publicada gratis en GitHub Pages, que en cuentas gratuitas necesita
 | `js/asta.js` | Asta animado: su foto, los párpados para parpadear y su estado de ánimo. |
 | `js/cerebro.js` | Lo que entiende Asta y cómo responde. |
 | `js/asistente.js` | El chat con Asta y el botón para preguntar a Claude. |
+| `js/captura.js` | El botón + de captura rápida (tarea, recordatorio, gasto o ingreso). |
 | `js/sincronizar.js` | Sincronización entre dispositivos con un repositorio privado de GitHub. |
 | `js/planificaciones.js`, `judo/planificaciones/` | La lista de planificaciones semanales de judo y sus PDF. |
 | `fondos/`, `imagenes/` | Fondos desenfocados (móvil y ordenador) y las fotos de Asta. |

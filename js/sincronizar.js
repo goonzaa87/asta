@@ -4,7 +4,7 @@
 //   puede tocar ese repositorio privado) en su almacenamiento local, y nunca se envía a otro sitio
 //   que no sea api.github.com.
 // - En el repositorio se guarda un único archivo (asta-sync.json) con los cambios de las tareas
-//   (marcadas, añadidas, borradas y pospuestas) y los últimos datos pegados.
+//   (marcadas, añadidas, borradas y pospuestas), los gastos e ingresos apuntados y los últimos datos pegados.
 // - Si dos dispositivos cambian cosas a la vez, se combinan tarea por tarea: gana el cambio más reciente.
 
 import { SECCIONES_TAREAS, cambiosVacios, normalizarCambios, idsConCambios, validar, ahoraISO } from './datos.js';
@@ -32,7 +32,10 @@ export function estable(v) {
   return JSON.stringify(v ?? null);
 }
 
-/** Lo que hay guardado de una tarea: h = hecha o no, a = tarea añadida, b = borrada. Lo pospuesto va aparte (ver fusionarCambios). */
+/**
+ * Lo que hay guardado de una tarea o un movimiento: h = hecha o no, a = tarea añadida, m = movimiento
+ * apuntado (gasto, ingreso o ahorro del viaje), b = borrado. Lo pospuesto va aparte (ver fusionarCambios).
+ */
 function estadoDe(c, id) {
   const e = {};
   if (Object.prototype.hasOwnProperty.call(c.hechos, id)) e.h = c.hechos[id];
@@ -43,6 +46,8 @@ function estadoDe(c, id) {
       break;
     }
   }
+  const m = (c.movimientos || []).find((x) => x.id === id);
+  if (m) e.m = m;
   if (c.borradas.includes(id)) e.b = true;
   return e;
 }
@@ -74,6 +79,7 @@ export function fusionarCambios(a, b) {
     if (t) r.tiempos[id] = t;
     if (gana.h !== undefined) r.hechos[id] = gana.h;
     if (gana.a) r.anadidas[gana.a.s].push(gana.a.t);
+    if (gana.m) r.movimientos.push(gana.m);
     if (gana.b) r.borradas.push(id);
     // Lo pospuesto (fecha de hacer) se decide aparte, con su propia hora: posponer en un dispositivo
     // no deshace lo que se marcó o borró en otro, y deshacer lo pospuesto también llega a los demás.
@@ -88,7 +94,9 @@ export function fusionarCambios(a, b) {
     if (p) r.hacer[id] = p;
     if (Math.max(qa, qb)) r.tiemposHacer[id] = Math.max(qa, qb);
   }
-  for (const s of SECCIONES_TAREAS) r.anadidas[s].sort((x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  const porId = (x, y) => (x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+  for (const s of SECCIONES_TAREAS) r.anadidas[s].sort(porId);
+  r.movimientos.sort(porId);
   r.borradas.sort();
   return r;
 }

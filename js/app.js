@@ -16,6 +16,7 @@ import {
 } from './vistas.js';
 import { crearAsistente } from './asistente.js';
 import { crearSync, repoPorDefecto } from './sincronizar.js';
+import { crearCaptura } from './captura.js';
 
 const contenido = document.getElementById('contenido');
 const lateral = document.getElementById('lateral');
@@ -36,6 +37,7 @@ const ui = {
   syncRepo: repoPorDefecto(),
   mensajeSync: null,
   activandoSync: false,
+  pestanaGastos: 'dinero', // «dinero» o «viaje» dentro de Gastos
 };
 
 let sync = null;
@@ -177,7 +179,7 @@ function pintar() {
   const campos = rutaPintada === r ? recordarCampos() : null;
   rutaPintada = r;
   if (r === '') contenido.innerHTML = vistaHall(est, ui);
-  else if (r === 'gastos') contenido.innerHTML = vistaGastos(est);
+  else if (r === 'gastos') contenido.innerHTML = vistaGastos(est, ui);
   else if (r === 'datos') {
     contenido.innerHTML = vistaDatos(est, ui, {
       cambios: almacen.contarCambios(),
@@ -317,6 +319,27 @@ document.addEventListener('click', async (e) => {
       if (t) mostrarAviso(`Borrada: ${t.titulo}`, 'Deshacer', () => almacen.deshacerBorrado());
       break;
     }
+    case 'borrar-mov': {
+      const m = almacen.borrarMovimiento(id);
+      if (m) mostrarAviso(`Borrado: ${m.nombre}`, 'Deshacer', () => almacen.deshacerBorrado());
+      break;
+    }
+    case 'pestana-gastos':
+      if (id !== 'dinero' && id !== 'viaje') break;
+      ui.pestanaGastos = id;
+      pintar();
+      if (boton.closest('.segmento')) {
+        const activa = contenido.querySelector(`[data-accion="pestana-gastos"][data-id="${id}"]`);
+        if (activa) activa.focus({ preventScroll: true });
+      } else {
+        // Desde la cifra «Viaje»: sube a las pestañas para ver el cambio.
+        const seg = contenido.querySelector('.segmento');
+        if (seg) seg.scrollIntoView({ block: 'nearest', behavior: sinMovimiento.matches ? 'auto' : 'smooth' });
+      }
+      break;
+    case 'capturar':
+      captura.abrir(boton.dataset.tipo);
+      break;
     case 'borrar-triaje':
       // Desde «Atrasadas para revisar» se borra solo si lo confirmas (y aún se puede deshacer).
       confirmarYHacer(boton, () => {
@@ -446,6 +469,21 @@ contenido.addEventListener('submit', async (e) => {
     pintar();
     return;
   }
+  const formViaje = e.target.closest('form[data-form="viaje"]');
+  if (formViaje) {
+    e.preventDefault();
+    const { cantidad, fecha } = Object.fromEntries(new FormData(formViaje));
+    formViaje.reset(); // antes de guardar, para que el importe no vuelva al repintar
+    const r = almacen.anadirMovimiento({ tipo: 'viaje', nombre: 'Ahorro para el viaje', cantidad, fecha });
+    if (r.ok) {
+      mostrarAviso(`Apartado para el viaje: ${euros(r.movimiento.cantidad)}`, 'Deshacer', () => almacen.borrarMovimiento(r.movimiento.id));
+    } else {
+      formViaje.elements.cantidad.value = cantidad;
+      formViaje.elements.fecha.value = fecha;
+      mostrarAviso(r.error);
+    }
+    return;
+  }
   const form = e.target.closest('form[data-form="anadir"]');
   if (!form) return;
   e.preventDefault();
@@ -514,6 +552,9 @@ setInterval(() => {
 empezarAnimacion();
 almacen.iniciar();
 sync.iniciar();
+
+// Captura rápida: botón fijo «+» para apuntar una tarea, un recordatorio, un gasto o un ingreso.
+const captura = crearCaptura({ almacen, avisar: mostrarAviso });
 
 crearAsistente({
   almacen,

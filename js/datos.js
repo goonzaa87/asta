@@ -347,7 +347,60 @@ const conceptos = (lista, nombre, avisos) =>
     nota: texto(x.nota).trim(),
   }));
 
-function normalizarGastos(g, avisos = []) {
+/* ---------- movimientos de dinero ----------
+   Cada movimiento: id, fecha, nombre (el concepto), cantidad (siempre positiva) y tipo:
+   «gasto» (resta del total), «ingreso» (suma) o «viaje» (lo apartado para el viaje: va aparte,
+   ni suma ni resta del total). Opcional: categoria y nota. */
+
+export const TIPOS_MOVIMIENTO = ['gasto', 'ingreso', 'viaje'];
+export const SIN_CATEGORIA = 'Sin categoría';
+
+/** Comprueba un movimiento. Devuelve el movimiento limpio o null (y lo explica en avisos). */
+export function normalizarMovimiento(m, i = 0, avisos = [], usados = new Set()) {
+  if (!esObjeto(m)) {
+    avisos.push('En "gastos", hay un movimiento que no es un objeto { ... }; se ha ignorado.');
+    return null;
+  }
+  const nombre = texto(m.nombre ?? m.concepto).trim().slice(0, 200);
+  const fecha = soloFecha(m.fecha);
+  const bruto = importe(m.cantidad ?? m.importe);
+  if (!nombre || !fecha || bruto === null || bruto === 0) {
+    avisos.push(`En "gastos", el movimiento ${nombre ? `"${nombre}"` : `número ${i + 1}`} necesita "nombre", "fecha" (2026-12-11) y "cantidad"; se ha ignorado.`);
+    return null;
+  }
+  let tipo = texto(m.tipo).trim().toLowerCase();
+  if (!TIPOS_MOVIMIENTO.includes(tipo)) {
+    if (tipo) avisos.push(`En "gastos", no entiendo el tipo "${tipo}" del movimiento "${nombre}" (puede ser gasto, ingreso o viaje); se toma como gasto.`);
+    tipo = 'gasto';
+  }
+  let id = texto(m.id).trim();
+  if (!id) id = `mov-${fecha}-${i + 1}`;
+  if (id === '__proto__') id = 'mov-proto';
+  if (usados.has(id)) {
+    let n = 2;
+    while (usados.has(`${id}-${n}`)) n += 1;
+    avisos.push(`El id "${id}" estaba repetido; se ha cambiado por "${id}-${n}".`);
+    id = `${id}-${n}`;
+  }
+  usados.add(id);
+  const r = { ...m, id, fecha, nombre, cantidad: redondear(Math.abs(bruto)), tipo, categoria: texto(m.categoria).trim(), nota: texto(m.nota).trim() };
+  delete r.concepto;
+  delete r.importe;
+  return r;
+}
+
+/** Plan de ahorro del viaje: cuánto al mes y de qué mes a qué mes (AAAA-MM). */
+function normalizarPlan(p) {
+  if (!esObjeto(p)) return null;
+  const mensual = numero(p.mensual);
+  const mes = (v) => (/^\d{4}-(0[1-9]|1[0-2])$/.test(texto(v).trim()) ? texto(v).trim() : '');
+  const desde = mes(p.desde);
+  const hasta = mes(p.hasta);
+  if (!(mensual > 0) || !desde || !hasta || hasta < desde) return null;
+  return { ...p, mensual: redondear(mensual), desde, hasta, nota: texto(p.nota).trim() };
+}
+
+function normalizarGastos(g, avisos = [], usados = new Set()) {
   const o = esObjeto(g) ? g : {};
   const r = {
     ...o,
@@ -374,7 +427,19 @@ function normalizarGastos(g, avisos = []) {
     })),
     suscripciones: conceptos(o.suscripciones, 'suscripciones', avisos),
     habituales: conceptos(o.habituales, 'habituales', avisos),
+    // Dinero que va aparte y no cuenta en el total (saldo de Vinted, efectivo…).
+    aparte: conceptos(o.aparte, 'aparte', avisos),
+    movimientos: listaGastos(o.movimientos, 'movimientos', avisos)
+      .map((m, i) => normalizarMovimiento(m, i, avisos, usados))
+      .filter(Boolean),
   };
+  // Punto de partida del dinero total: lo que tenías ese día, antes de sus movimientos.
+  if (esObjeto(o.saldo) && importe(o.saldo.cantidad) !== null && soloFecha(o.saldo.fecha)) {
+    r.saldo = { ...o.saldo, cantidad: redondear(importe(o.saldo.cantidad)), fecha: soloFecha(o.saldo.fecha), nota: texto(o.saldo.nota).trim() };
+  } else {
+    if (o.saldo !== undefined && o.saldo !== null) avisos.push('En "gastos", "saldo" necesita "cantidad" y "fecha" (2026-12-13); se ha ignorado.');
+    delete r.saldo;
+  }
   // Si hay fuentes de ingresos, «ingresos» es la suma de las que van a la cuenta.
   const enCuenta = r.fuentes_ingresos.filter((f) => f.en_cuenta && f.cantidad !== null);
   if (enCuenta.length) {
@@ -392,7 +457,15 @@ function normalizarGastos(g, avisos = []) {
       ahorrado: Math.max(0, numero(o.meta.ahorrado)),
       fecha: soloFecha(o.meta.fecha),
       nota: texto(o.meta.nota).trim(),
+      detalle: texto(o.meta.detalle).trim(),
+      donde: texto(o.meta.donde).trim(),
     };
+    const plan = normalizarPlan(o.meta.plan);
+    if (plan) r.meta.plan = plan;
+    else {
+      if (o.meta.plan !== undefined && o.meta.plan !== null) avisos.push('En "gastos", "meta.plan" necesita "mensual" (euros al mes), "desde" y "hasta" (AAAA-MM); se ha ignorado.');
+      delete r.meta.plan;
+    }
   } else {
     if (o.meta !== undefined && o.meta !== null) avisos.push('En "gastos", "meta" necesita una "cantidad" mayor que 0; se ha ignorado.');
     delete r.meta;
@@ -451,7 +524,7 @@ export function validar(obj) {
   if (tieneClave(obj, 'gastos') && !esObjeto(obj.gastos)) {
     avisos.push('"gastos" debería ser un objeto { ... }; se ha ignorado.');
   }
-  datos.gastos = normalizarGastos(obj.gastos, avisos);
+  datos.gastos = normalizarGastos(obj.gastos, avisos, usados);
   return { ok: true, datos, avisos };
 }
 
@@ -512,14 +585,18 @@ export function elegirBase(remoto, importado) {
 // los datos y lo pospuesto se olvida en todos los dispositivos. Posponer nunca toca la fecha límite.
 // "tiemposHacer" es como "tiempos", pero solo para lo pospuesto: así posponer en un dispositivo no pisa
 // una tarea marcada o borrada en otro.
+// "movimientos" son los gastos, ingresos y ahorros del viaje apuntados en un dispositivo (captura rápida o
+// Gastos). Se sincronizan igual que las tareas añadidas: por id, con su hora en "tiempos". Para borrar un
+// movimiento de los datos se usa "borradas", como con las tareas (los id no se repiten entre unos y otros).
 export function cambiosVacios() {
-  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], hacer: {}, tiempos: {}, tiemposHacer: {} };
+  return { hechos: {}, anadidas: { instituto: [], personal: [], judo: [] }, borradas: [], hacer: {}, tiempos: {}, tiemposHacer: {}, movimientos: [] };
 }
 
-/** Los id de las tareas que tienen algún cambio guardado (marcada, añadida, borrada o pospuesta). */
+/** Los id de las tareas y movimientos que tienen algún cambio guardado (marcada, añadida, borrada o pospuesta). */
 export function idsConCambios(c) {
   const ids = new Set([...Object.keys(c.hechos), ...c.borradas, ...Object.keys(c.hacer || {})]);
   for (const s of SECCIONES_TAREAS) for (const t of c.anadidas[s]) ids.add(t.id);
+  for (const m of c.movimientos || []) ids.add(m.id);
   return ids;
 }
 
@@ -540,6 +617,10 @@ export function normalizarCambios(c) {
   }
   if (Array.isArray(c.borradas)) {
     r.borradas = [...new Set(c.borradas.filter((id) => typeof id === 'string'))];
+  }
+  if (Array.isArray(c.movimientos)) {
+    const usados = new Set();
+    r.movimientos = c.movimientos.map((m, i) => normalizarMovimiento(m, i, [], usados)).filter(Boolean);
   }
   if (esObjeto(c.hacer)) {
     for (const [id, p] of Object.entries(c.hacer)) {
@@ -571,6 +652,10 @@ export function aplicarCambios(base, cambios) {
       return r;
     });
   }
+  // Movimientos: los de los datos (menos los borrados) y, después, los apuntados en los dispositivos.
+  const movDatos = v.gastos.movimientos || [];
+  const enDatos = new Set(movDatos.map((m) => m.id));
+  v.gastos.movimientos = [...movDatos.filter((m) => !borradas.has(m.id)), ...clonar((cambios.movimientos || []).filter((m) => !enDatos.has(m.id)))];
   return v;
 }
 
@@ -588,7 +673,10 @@ export function limpiarCambios(base, cambios, ahora = Date.now()) {
     const sobra = t ? t.hecho === c.hechos[id] : !enAnadidas.has(id);
     if (sobra) delete c.hechos[id];
   }
-  c.borradas = c.borradas.filter((id) => enBase.has(id));
+  // Movimientos apuntados que ya están en los datos (la IA los ha copiado): sobran aquí.
+  const movBase = new Set((base.gastos && base.gastos.movimientos ? base.gastos.movimientos : []).map((m) => m.id));
+  c.movimientos = (c.movimientos || []).filter((m) => !movBase.has(m.id));
+  c.borradas = c.borradas.filter((id) => enBase.has(id) || movBase.has(id));
   // Lo pospuesto sobra si la tarea ya no existe o si los datos ya traen otra fecha de hacer (la IA
   // la ha reprogramado o ya ha copiado la pospuesta: manda lo nuevo). Solo se decide con datos al menos
   // tan nuevos como los de cuando se pospuso; con datos más viejos (un dispositivo que aún no ha cargado
@@ -941,7 +1029,14 @@ export function resumenGastos(g) {
   const recortes = suma(g.recortes, (r) => r.cantidad);
   return {
     hayDatos:
-      g.ingresos !== 0 || g.categorias.length > 0 || g.objetivo_ahorro !== 0 || !!g.meta || fuentes.length > 0 || suscripciones.length > 0,
+      g.ingresos !== 0 ||
+      g.categorias.length > 0 ||
+      g.objetivo_ahorro !== 0 ||
+      !!g.meta ||
+      !!g.saldo ||
+      (g.movimientos || []).length > 0 ||
+      fuentes.length > 0 ||
+      suscripciones.length > 0,
     conPresupuesto: g.categorias.some((c) => typeof c.presupuesto === 'number'),
     queda: redondear(g.ingresos - gastado),
     efectivo: suma(conImporte(fuentes.filter((f) => !f.en_cuenta)), (f) => f.cantidad),
@@ -955,6 +1050,119 @@ export function resumenGastos(g) {
     faltan: redondear(g.objetivo_ahorro - previsto),
     recortes,
     conRecortes: redondear(previsto + recortes),
+  };
+}
+
+/** Movimientos por fecha (y, el mismo día, en el orden en que se apuntaron). */
+function porFechaMov(lista) {
+  return lista.map((m, i) => ({ m, i })).sort((a, b) => a.m.fecha.localeCompare(b.m.fecha) || a.i - b.i).map((x) => x.m);
+}
+
+/**
+ * El dinero total: el punto de partida («saldo», lo que había ese día antes de sus movimientos) más los
+ * ingresos y menos los gastos desde ese día. Lo del viaje va aparte y no cuenta. Devuelve null si no hay saldo.
+ * historial: del más reciente al más antiguo, con el total que quedó tras cada movimiento.
+ * anteriores: movimientos de antes del punto de partida (ya incluidos en él; no cambian el total).
+ */
+export function dineroTotal(g) {
+  if (!g || !g.saldo) return null;
+  const { cantidad: inicial, fecha: desde } = g.saldo;
+  const cuentan = porFechaMov((g.movimientos || []).filter((m) => m.tipo !== 'viaje' && m.fecha >= desde));
+  let total = inicial;
+  let gastos = 0;
+  let ingresos = 0;
+  const pasos = cuentan.map((m) => {
+    if (m.tipo === 'ingreso') {
+      ingresos += m.cantidad;
+      total += m.cantidad;
+    } else {
+      gastos += m.cantidad;
+      total -= m.cantidad;
+    }
+    total = redondear(total);
+    return { ...m, saldoTras: total };
+  });
+  return {
+    inicial,
+    desde,
+    nota: g.saldo.nota || '',
+    total: redondear(total),
+    gastos: redondear(gastos),
+    ingresos: redondear(ingresos),
+    historial: [...pasos].reverse(),
+    anteriores: porFechaMov((g.movimientos || []).filter((m) => m.tipo !== 'viaje' && m.fecha < desde)).reverse(),
+    ultimo: pasos.length ? pasos[pasos.length - 1] : null,
+  };
+}
+
+/**
+ * Lo gastado y cobrado en un mes (AAAA-MM), por categoría. En el mes de los datos («mes») se parte de lo que
+ * ya traen las categorías (gastado hasta «gastado_hasta») y se suman los movimientos posteriores a ese día;
+ * en los demás meses, solo los movimientos. Lo del viaje no cuenta.
+ */
+export function gastosDelMes(g, mes) {
+  const esMesDatos = !!g.mes && g.mes === mes;
+  const hasta = esMesDatos ? g.gastado_hasta || '' : '';
+  const delMes = (g.movimientos || []).filter((m) => m.tipo !== 'viaje' && m.fecha.slice(0, 7) === mes && m.fecha > hasta);
+  const cats = new Map();
+  if (esMesDatos) for (const c of g.categorias) cats.set(c.nombre, { nombre: c.nombre, gastado: c.gastado, nota: c.nota || '', presupuesto: c.presupuesto ?? null });
+  for (const m of delMes.filter((x) => x.tipo === 'gasto')) {
+    const nombre = m.categoria || SIN_CATEGORIA;
+    const c = cats.get(nombre) || { nombre, gastado: 0, nota: '', presupuesto: null };
+    c.gastado = redondear(c.gastado + m.cantidad);
+    cats.set(nombre, c);
+  }
+  const categorias = [...cats.values()];
+  const cobradoMov = delMes.filter((m) => m.tipo === 'ingreso').reduce((acc, m) => acc + m.cantidad, 0);
+  return {
+    mes,
+    categorias,
+    gastado: redondear(categorias.reduce((acc, c) => acc + c.gastado, 0)),
+    cobrado: redondear((esMesDatos ? g.ingresos : 0) + cobradoMov),
+    movimientos: delMes.length,
+  };
+}
+
+/**
+ * El ahorro del viaje: la meta, lo apartado (meta.ahorrado + los movimientos de tipo «viaje») y, si hay plan
+ * (tanto al mes, de un mes a otro), cómo va cada mes. Va aparte del dinero total.
+ */
+export function planViaje(g, hoy = hoyISO()) {
+  const m = g && g.meta;
+  if (!m || !(m.cantidad > 0)) return null;
+  const aportaciones = porFechaMov((g.movimientos || []).filter((x) => x.tipo === 'viaje')).reverse();
+  const ahorrado = redondear(m.ahorrado + aportaciones.reduce((acc, x) => acc + x.cantidad, 0));
+  const falta = redondear(Math.max(0, m.cantidad - ahorrado));
+  const mesHoy = hoy.slice(0, 7);
+  const p = m.plan || null;
+  const meses = [];
+  if (p) {
+    const n = mesesEntre(p.desde, p.hasta) + 1;
+    for (let i = 0; i < n; i += 1) {
+      const am = sumarMeses(p.desde, i);
+      const acumulado = redondear(Math.min(m.cantidad, p.mensual * (i + 1)));
+      const hecho = ahorrado >= acumulado;
+      meses.push({ am, nombre: nombreMes(am), anio: am.slice(0, 4), acumulado, hecho, actual: am === mesHoy, pasado: am < mesHoy });
+    }
+  }
+  const empezado = p ? mesHoy >= p.desde : true;
+  const siguiente = meses.find((x) => !x.hecho) || null;
+  return {
+    titulo: m.titulo,
+    cantidad: m.cantidad,
+    ahorrado,
+    falta,
+    pct: Math.min(100, Math.round((ahorrado / m.cantidad) * 100)),
+    detalle: m.detalle || '',
+    donde: m.donde || '',
+    nota: m.nota || '',
+    plan: p,
+    meses,
+    totalPlan: p ? redondear(p.mensual * meses.length) : 0,
+    empezado,
+    siguiente,
+    atrasado: meses.some((x) => x.pasado && !x.hecho),
+    aportaciones,
   };
 }
 
@@ -1162,6 +1370,9 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     // Fecha de hacer opcional: solo si es otra que la fecha límite.
     const hacer = soloFecha(campos.hacer);
     if (hacer && hacer !== soloFecha(campos.fecha)) nueva.hacer = hacer;
+    // Hora opcional (la de la fecha) y marca de recordatorio (captura rápida).
+    if (horaTarea(campos.hora)) nueva.hora = horaTarea(campos.hora);
+    if (campos.recordatorio === true || campos.recordatorio === 'true') nueva.recordatorio = true;
     if (s === 'instituto') {
       nueva.asignatura = campos.asignatura;
       nueva.tipo = campos.tipo;
@@ -1173,6 +1384,56 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     recalcular();
     alEditar();
     return { ok: true, tarea };
+  }
+
+  /**
+   * Apunta un gasto, un ingreso o un ahorro del viaje (tipo «gasto», «ingreso» o «viaje»). Se guarda en este
+   * dispositivo, se sincroniza con los demás y el total se recalcula solo.
+   */
+  function anadirMovimiento(campos = {}) {
+    const tipo = TIPOS_MOVIMIENTO.includes(campos.tipo) ? campos.tipo : 'gasto';
+    const nombre = texto(campos.nombre).trim() || (tipo === 'viaje' ? 'Ahorro para el viaje' : '');
+    if (!nombre) return { ok: false, error: tipo === 'ingreso' ? 'Escribe de dónde viene el ingreso.' : 'Escribe en qué ha sido el gasto.' };
+    // Admite «4,50», «4.50», «4,50 €» o «−4,50» (el signo lo pone el tipo, no el número).
+    const bruto = typeof campos.cantidad === 'string' ? campos.cantidad.replace(/[€\s+]/g, '').replace(/^[-−]/, '') : campos.cantidad;
+    const cantidad = importe(bruto);
+    if (cantidad === null || !(cantidad > 0)) return { ok: false, error: 'Escribe el importe en euros (por ejemplo 4,50).' };
+    const fecha = soloFecha(campos.fecha) || hoyISO();
+    const id = `locm-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const usados = new Set(idsConCambios(est.cambios));
+    const mov = normalizarMovimiento(
+      { id, fecha, nombre, cantidad, tipo, categoria: tipo === 'gasto' ? texto(campos.categoria).trim() : '', nota: texto(campos.nota).trim() },
+      0,
+      [],
+      usados,
+    );
+    if (!mov) return { ok: false, error: 'No se ha podido apuntar.' };
+    est.cambios.movimientos.push(mov);
+    tocar(mov.id);
+    persistir();
+    recalcular();
+    alEditar();
+    return { ok: true, movimiento: mov };
+  }
+
+  /** Borra un movimiento (apuntado aquí o de los datos). Se puede deshacer con deshacerBorrado(). */
+  function borrarMovimiento(id) {
+    const mov = (est.vista.gastos.movimientos || []).find((m) => m.id === id);
+    if (!mov) return null;
+    const lista = est.cambios.movimientos;
+    const pos = lista.findIndex((m) => m.id === id);
+    if (pos >= 0) {
+      ultimoBorrado = { tipo: 'movimiento', mov: lista[pos], pos };
+      lista.splice(pos, 1);
+    } else {
+      ultimoBorrado = { tipo: 'base', id };
+      est.cambios.borradas.push(id);
+    }
+    tocar(id);
+    persistir();
+    recalcular();
+    alEditar();
+    return mov;
   }
 
   /** Fecha de hacer de una tarea en los datos, sin lo pospuesto en los dispositivos. */
@@ -1244,6 +1505,14 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     const u = ultimoBorrado;
     if (!u) return false;
     ultimoBorrado = null;
+    if (u.tipo === 'movimiento') {
+      est.cambios.movimientos.splice(u.pos, 0, u.mov);
+      tocar(u.mov.id);
+      persistir();
+      recalcular();
+      alEditar();
+      return true;
+    }
     if (u.tipo === 'anadida') {
       est.cambios.anadidas[u.s].splice(u.pos, 0, u.tarea);
       if (u.hecho !== undefined) est.cambios.hechos[u.tarea.id] = u.hecho;
@@ -1289,6 +1558,7 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
       anadidas: SECCIONES_TAREAS.reduce((n, s) => n + est.cambios.anadidas[s].length, 0),
       borradas: est.cambios.borradas.length,
       pospuestas: Object.keys(est.cambios.hacer).length,
+      movimientos: est.cambios.movimientos.length,
     };
   }
 
@@ -1361,6 +1631,8 @@ export function crearAlmacen(alCambiar = () => {}, alEditar = () => {}) {
     descargar,
     alternar,
     anadir,
+    anadirMovimiento,
+    borrarMovimiento,
     borrar,
     deshacerBorrado,
     posponer,
