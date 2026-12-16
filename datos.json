@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-15T07:41:46",
+  "actualizado": "2026-12-16T07:38:07",
   "ejemplo": false,
   "gastos": {
     "categorias": [
@@ -241,7 +241,7 @@
         "hecho": false,
         "hora": "00:00",
         "id": "ins-9",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Atrasada, aún admite agregar entrega. En el correo de EducaMadrid consta «Entrega registrada - Contacto empresa» el viernes 11 de diciembre a las 09:21, pero el Aula Virtual la sigue mostrando atrasada/pendiente.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Vencida, sin entregar. En el correo de EducaMadrid consta «Entrega registrada - Contacto empresa» el viernes 11 de diciembre a las 09:21, pero el Aula Virtual la sigue mostrando sin entregar.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Contacto empresa"
@@ -258,12 +258,23 @@
         "titulo": "Actividad 1"
       },
       {
+        "asignatura": "Ampliación de GEFE",
+        "fecha": "2026-12-14",
+        "hecho": true,
+        "hora": "23:59",
+        "id": "ins-1",
+        "notas": "Classroom · AMPLIACIÓN DE GEFE. Entregada. Las presentaciones empiezan el viernes 18 de diciembre, por orden de lista. Ojo: ese día sales hacia Torrelavega.",
+        "prioridad": "alta",
+        "tipo": "deberes",
+        "titulo": "ENTREGA PRESENTACIONES"
+      },
+      {
         "asignatura": "Tutoría 1CI",
         "fecha": "2026-12-22",
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. En plazo (próxima). Ojo: ese día vuelves de Cantabria por la tarde.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sin entregar; es la entrega importante más próxima. Ojo: ese día vuelves de Cantabria por la tarde.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -446,7 +457,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy martes: dentista a las 16:20, que se solapa con tu clase de Embajadores (16:00-17:00), y férulas por la noche. Mañana toca avisar de las clases del 21 y 22, y el jueves 17 tienen que quedar listas las evaluaciones del curro: el viernes 18 viajas a Torrelavega.",
+  "mensaje_del_dia": "Hoy miércoles toca avisar de las clases del 21 y 22 por Cantabria. Mañana jueves tienen que quedar listas las evaluaciones del curro. Ojo: el viernes 18 empiezan las presentaciones de GEFE por orden de lista y ese día sales hacia Torrelavega.",
   "personal": {
     "tareas": [
       {
@@ -621,7 +632,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-corbata",
-        "notas": "Entrega estimada: del 16 al 21 de diciembre de 2026.",
+        "notas": "Corbata clásica burdeos. Entrega estimada: del 16 al 21 de diciembre de 2026.",
         "prioridad": "media",
         "titulo": "Vinted: entrega de «corbata clásica lisa – Elegante»"
       },
@@ -633,6 +644,24 @@
         "notas": "Entrega estimada: del 23 al 30 de diciembre de 2026.",
         "prioridad": "media",
         "titulo": "Vinted: entrega de la camisa blanca Zara"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-uniqlo-camiseta",
+        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. Enviado el 15 de diciembre de 2026 al punto de recogida. Sin fecha de recogida conocida.",
+        "prioridad": "media",
+        "titulo": "Recoger pedido Uniqlo en el punto de recogida"
+      },
+      {
+        "fecha": "2027-01-13",
+        "hecho": false,
+        "hora": "18:30",
+        "id": "per-dentista-13ene",
+        "notas": "Clínica Dental Adeslas Móstoles. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
+        "prioridad": "alta",
+        "titulo": "Dentista + retenedores"
       }
     ]
   },
