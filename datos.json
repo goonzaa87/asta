@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-17T07:41:58",
+  "actualizado": "2026-12-18T07:45:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -178,7 +178,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sin entregar; es la entrega importante más próxima. Ojo: ese día vuelves de Cantabria por la tarde.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sigue sin entregar (confirmado el 18 de diciembre en su ficha). Hoy viajas a Torrelavega y vuelves la tarde del 22: tiene que quedar entregada antes o ese mismo día, antes de las 21:00.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -201,7 +201,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · GEFE 1CI (LAURA). En plazo (próxima).",
+        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Pendiente, sin entregar.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -361,17 +361,17 @@
       }
     ]
   },
-  "mensaje_del_dia": "En el instituto solo quedan dos entregas: «Entrega 1 proyecto intermodular» (martes 22, 21:00) y el «PROYECTO 1ºGS» (30 de abril). Mañana viernes 18 empiezan las presentaciones de GEFE por orden de lista y ese día sales hacia Torrelavega.",
+  "mensaje_del_dia": "Hoy viajas a Torrelavega y vuelves la tarde del martes 22. La «Entrega 1 proyecto intermodular» sigue sin entregar y cierra el 22 a las 21:00: entrégala antes o ese mismo día. Hoy llegan el pedido de Uniqlo y los pantalones de Lefties al punto de recogida de Móstoles.",
   "personal": {
     "tareas": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "",
         "hecho": false,
         "hora": null,
         "id": "per-1",
-        "notas": "Enviado el 11 de diciembre. Entrega estimada: del 22 al 29 de diciembre. Comprador cavi11.",
+        "notas": "Enviado el 11 de diciembre. Aviso del 17 de diciembre a las 11:30: el paquete está esperando a que el comprador cavi11 lo recoja. Sin fecha límite conocida.",
         "prioridad": "alta",
-        "titulo": "Vinted: «Polo Largo Zara» enviado"
+        "titulo": "Vinted: esperando que cavi11 recoja «Polo Largo Zara»"
       },
       {
         "fecha": "2026-12-22",
@@ -405,7 +405,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-3",
-        "notas": "Pedido 40330354285, pantalón balloon gris talla M. Pablo Iglesias 23, Fuenlabrada.",
+        "notas": "Pedido 40330354285, pantalón balloon gris talla M. Pablo Iglesias 23, Fuenlabrada. Recoger antes del 24 de diciembre; entra en el recordatorio de recogidas de la mañana del 23.",
         "prioridad": "media",
         "titulo": "Recoger pedido Bershka Loranca"
       },
@@ -541,11 +541,11 @@
         "titulo": "Vinted: entrega de la camisa blanca Zara"
       },
       {
-        "fecha": "",
+        "fecha": "2026-12-18",
         "hecho": false,
         "hora": null,
         "id": "per-uniqlo-camiseta",
-        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. Enviado el 15 de diciembre de 2026 al punto de recogida. Sin fecha de recogida conocida.",
+        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. Enviado el 15 de diciembre de 2026 al punto de recogida. Email del 18 de diciembre a las 07:00: «Tu pedido te llegará en breve», entrega prevista hoy. Estás de viaje a Torrelavega.",
         "prioridad": "media",
         "titulo": "Recoger pedido Uniqlo en el punto de recogida"
       },
@@ -575,6 +575,15 @@
         "notas": "Entrega estimada: del 18 al 23 de diciembre de 2026.",
         "prioridad": "media",
         "titulo": "Vinted: entrega de «classroom primeros tomos»"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-lefties-pantalones",
+        "notas": "Pedido 90100152452. Enviados el 17 de diciembre; llegada estimada el 18 de diciembre al punto de recogida de Calle Pintor Murillo 18, Móstoles. Ibas a decirles a tus padres que los recogieran. Entra en el recordatorio de recogidas de la mañana del 23 de diciembre.",
+        "prioridad": "media",
+        "titulo": "Recoger pantalones Lefties en el punto de recogida"
       }
     ]
   },
