@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-18T07:45:00",
+  "actualizado": "2026-12-19T07:37:24",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -178,7 +178,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sigue sin entregar (confirmado el 18 de diciembre en su ficha). Hoy viajas a Torrelavega y vuelves la tarde del 22: tiene que quedar entregada antes o ese mismo día, antes de las 21:00.",
+        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sin entregar; es la entrega más próxima e importante. Hoy compites en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -205,6 +205,28 @@
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-12-18",
+        "hecho": false,
+        "hora": "12:30",
+        "id": "ins-18",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre a las 12:30, sin entregar. «No se aceptan trabajos».",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicios pólizas clase"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2027-01-10",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-19",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Asignada, sin entregar, en plazo. Classroom no muestra hora límite.",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicio pólizas"
       }
     ]
   },
@@ -361,7 +383,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy viajas a Torrelavega y vuelves la tarde del martes 22. La «Entrega 1 proyecto intermodular» sigue sin entregar y cierra el 22 a las 21:00: entrégala antes o ese mismo día. Hoy llegan el pedido de Uniqlo y los pantalones de Lefties al punto de recogida de Móstoles.",
+  "mensaje_del_dia": "Hoy compites en Torrelavega. Antes de volver hay que cerrar online las evaluaciones del curro (vencen el lunes 21) y la «Entrega 1 proyecto intermodular» (martes 22, 21:00). Las recogidas de Uniqlo y Bershka, antes del jueves 24.",
   "personal": {
     "tareas": [
       {
@@ -523,13 +545,13 @@
         "titulo": "Vinted: entrega de «pull à zip camionneur S H&M noir»"
       },
       {
-        "fecha": "2026-12-21",
-        "hecho": false,
-        "hora": null,
+        "fecha": "2026-12-20",
+        "hecho": true,
+        "hora": "10:45",
         "id": "per-vinted-corbata",
-        "notas": "Corbata clásica burdeos. Entrega estimada: del 16 al 21 de diciembre de 2026.",
+        "notas": "Corbata clásica burdeos. Marcada como entregada; la recogiste y la revisaste el 18 de diciembre y está bien. Plazo para notificar un problema: hasta el 20 de diciembre de 2026 a las 10:45.",
         "prioridad": "media",
-        "titulo": "Vinted: entrega de «corbata clásica lisa – Elegante»"
+        "titulo": "Vinted: «corbata clásica lisa – Elegante» recibida"
       },
       {
         "fecha": "2026-12-30",
@@ -541,13 +563,13 @@
         "titulo": "Vinted: entrega de la camisa blanca Zara"
       },
       {
-        "fecha": "2026-12-18",
+        "fecha": "2026-12-24",
         "hecho": false,
         "hora": null,
         "id": "per-uniqlo-camiseta",
-        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. Enviado el 15 de diciembre de 2026 al punto de recogida. Email del 18 de diciembre a las 07:00: «Tu pedido te llegará en breve», entrega prevista hoy. Estás de viaje a Torrelavega.",
+        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. SEUR Pickup CABLEA2, Pintor Murillo 9, Móstoles. Pedido listo según los emails de SEUR y Uniqlo del 18 de diciembre. Recoger antes del jueves 24 de diciembre.",
         "prioridad": "media",
-        "titulo": "Recoger pedido Uniqlo en el punto de recogida"
+        "titulo": "Recoger pedido Uniqlo en SEUR Pickup CABLEA2 (Móstoles)"
       },
       {
         "fecha": "2027-01-13",
