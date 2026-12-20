@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-19T07:37:24",
+  "actualizado": "2026-12-20T07:35:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -178,7 +178,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · 26-27 TUTORÍA 1CI YOLANDA MARTÍNEZ. Sin entregar; es la entrega más próxima e importante. Hoy compites en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00.",
+        "notas": "Aula Virtual · TUTORIA 1 CI. Sin entregar; es la entrega más próxima e importante. Estás en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -204,7 +204,7 @@
         "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Pendiente, sin entregar.",
         "prioridad": "baja",
         "tipo": "trabajo",
-        "titulo": "PROYECTO 1ºGS"
+        "titulo": "Proyecto intermodular"
       },
       {
         "asignatura": "Transporte de Mercancías",
@@ -212,7 +212,7 @@
         "hecho": false,
         "hora": "12:30",
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre a las 12:30, sin entregar. «No se aceptan trabajos».",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre, sin entregar. «No se aceptan trabajos».",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -383,7 +383,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy compites en Torrelavega. Antes de volver hay que cerrar online las evaluaciones del curro (vencen el lunes 21) y la «Entrega 1 proyecto intermodular» (martes 22, 21:00). Las recogidas de Uniqlo y Bershka, antes del jueves 24.",
+  "mensaje_del_dia": "Domingo en el training camp de Torrelavega; vuelves el martes 22 por la tarde. Antes hay que cerrar online las evaluaciones del curro (vencen el lunes 21) y la «Entrega 1 proyecto intermodular» (martes 22, 21:00). Recogidas de Bershka, Uniqlo y el quarter-zip H&M de Vinted, antes del jueves 24.",
   "personal": {
     "tareas": [
       {
@@ -509,10 +509,10 @@
       {
         "fecha": "2026-12-21",
         "hacer": "2026-12-16",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "per-avisar-clases-cantabria",
-        "notas": "Fuenlabrada, confirmado: el lunes 21 es el último día de entrenamiento, así que sí hay clase (16:30-18:00) y faltarás porque estarás en Cantabria; las vacaciones son desde el 23. Embajadores, confirmado: el martes 22 hay clase (16:00-17:00) y faltarás porque vuelves de Cantabria por la tarde. Hay que avisar de las dos o buscar sustituto.",
+        "notas": "Avisadas las dos escuelas: Fuenlabrada (lunes 21) y Embajadores (martes 22), porque estás en Cantabria.",
         "prioridad": "alta",
         "titulo": "Avisar de las clases del 21 y 22 por Cantabria"
       },
@@ -536,13 +536,13 @@
         "titulo": "Vinted: compra «Pantalones traje» pendiente de envío"
       },
       {
-        "fecha": "2026-12-22",
+        "fecha": "2026-12-24",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-pull-hm",
-        "notas": "Quarter-zip negro H&M, talla S. Pagado el 13 de diciembre de 2026. Vendedor lorrypro, 20,44 €. Entrega estimada: del 18 al 22 de diciembre de 2026.",
+        "notas": "Llegó el 19 de diciembre al locker de Calle Pintor Murillo 18, Móstoles. InPost lo guarda 5 días naturales: recoger antes del 24 de diciembre. Entra en el recordatorio de recogidas de la mañana del 23.",
         "prioridad": "media",
-        "titulo": "Vinted: entrega de «pull à zip camionneur S H&M noir»"
+        "titulo": "Recoger quarter-zip H&M de Vinted en el locker InPost"
       },
       {
         "fecha": "2026-12-20",
@@ -606,6 +606,15 @@
         "notas": "Pedido 90100152452. Enviados el 17 de diciembre; llegada estimada el 18 de diciembre al punto de recogida de Calle Pintor Murillo 18, Móstoles. Ibas a decirles a tus padres que los recogieran. Entra en el recordatorio de recogidas de la mañana del 23 de diciembre.",
         "prioridad": "media",
         "titulo": "Recoger pantalones Lefties en el punto de recogida"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-coleteros",
+        "notas": "lidia8511 aceptó tu oferta de 5,90 € el 19 de diciembre. Compra aún sin confirmar.",
+        "prioridad": "media",
+        "titulo": "Vinted: comprar el Pack 5 coleteros Under Armour (oferta aceptada)"
       }
     ]
   },
