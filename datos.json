@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-20T07:35:00",
+  "actualizado": "2026-12-21T07:35:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -178,7 +178,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORIA 1 CI. Sin entregar; es la entrega más próxima e importante. Estás en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00.",
+        "notas": "Aula Virtual · TUTORÍA 1CI YOLANDA. Sin entregar; es la más próxima. Estás en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00. Aviso de Aula Virtual el 20 dic 22:34.",
         "prioridad": "alta",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -204,7 +204,7 @@
         "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Pendiente, sin entregar.",
         "prioridad": "baja",
         "tipo": "trabajo",
-        "titulo": "Proyecto intermodular"
+        "titulo": "PROYECTO 1ºGS"
       },
       {
         "asignatura": "Transporte de Mercancías",
@@ -212,7 +212,7 @@
         "hecho": false,
         "hora": "12:30",
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre, sin entregar. «No se aceptan trabajos».",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre, sin entregar. No se aceptan trabajos.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -383,7 +383,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Domingo en el training camp de Torrelavega; vuelves el martes 22 por la tarde. Antes hay que cerrar online las evaluaciones del curro (vencen el lunes 21) y la «Entrega 1 proyecto intermodular» (martes 22, 21:00). Recogidas de Bershka, Uniqlo y el quarter-zip H&M de Vinted, antes del jueves 24.",
+  "mensaje_del_dia": "Lunes en el training camp de Torrelavega; vuelves mañana martes 22 por la tarde. Hoy vencen las evaluaciones trimestrales del curro: ciérralas online. Mañana 22 a las 21:00 vence la Entrega 1 proyecto intermodular, aún sin entregar. Recogidas de Bershka, Uniqlo (SEUR CABLEA2) y el quarter-zip H&M de Vinted (locker Pintor Murillo 18), antes del jueves 24.",
   "personal": {
     "tareas": [
       {
@@ -482,8 +482,8 @@
         "hecho": false,
         "hora": null,
         "id": "per-eval-curro",
-        "notas": "Hacerlas desde la intranet. Tienen que estar listas el día 21. Todas tienen sus ítems correctamente. Vencen el 21 de diciembre de 2026 y ese día aún estarás en Cantabria, así que tienen que quedar hechas antes de viajar el 18 de diciembre; idealmente el 17 de diciembre como muy tarde.",
-        "prioridad": "media",
+        "notas": "Vencen hoy lunes 21 y estás en Cantabria: ciérralas online.",
+        "prioridad": "alta",
         "titulo": "Evaluaciones trimestrales del curro"
       },
       {
@@ -615,6 +615,24 @@
         "notas": "lidia8511 aceptó tu oferta de 5,90 € el 19 de diciembre. Compra aún sin confirmar.",
         "prioridad": "media",
         "titulo": "Vinted: comprar el Pack 5 coleteros Under Armour (oferta aceptada)"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-reloj-negro",
+        "notas": "Oferta aceptada el 20 de diciembre; compra aún sin confirmar.",
+        "prioridad": "media",
+        "titulo": "Vinted: comprar el reloj negro minimalista de samuel58_10 (oferta aceptada 9,00 €)"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-vaqueros-zara",
+        "notas": "Oferta aceptada el 21 de diciembre a las 00:31; compra aún sin confirmar.",
+        "prioridad": "media",
+        "titulo": "Vinted: comprar los vaqueros Zara de saramachado.96 (oferta aceptada 6,80 €)"
       }
     ]
   },
