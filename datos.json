@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-21T07:35:00",
+  "actualizado": "2026-12-22T07:46:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -173,46 +173,12 @@
   "instituto": {
     "tareas": [
       {
-        "asignatura": "Tutoría 1CI",
-        "fecha": "2026-12-22",
-        "hecho": false,
-        "hora": "21:00",
-        "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1CI YOLANDA. Sin entregar; es la más próxima. Estás en Torrelavega y vuelves el 22 por la tarde: ciérrala online antes de las 21:00. Aviso de Aula Virtual el 20 dic 22:34.",
-        "prioridad": "alta",
-        "tipo": "trabajo",
-        "titulo": "Entrega 1 proyecto intermodular"
-      },
-      {
-        "asignatura": "IPE I",
-        "fecha": "2026-12-14",
-        "hacer": "2026-12-13",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-11",
-        "notas": "Tema en la página 77 aprox. del libro. Mirarlo también en el BOE.",
-        "prioridad": "alta",
-        "tipo": "trabajo",
-        "titulo": "Explicar en clase como el profe: relaciones laborales especiales, incluido autónomos"
-      },
-      {
-        "asignatura": "GEFE 1CI",
-        "fecha": "2027-04-30",
-        "hecho": false,
-        "hora": "23:00",
-        "id": "ins-12",
-        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Pendiente, sin entregar.",
-        "prioridad": "baja",
-        "tipo": "trabajo",
-        "titulo": "PROYECTO 1ºGS"
-      },
-      {
         "asignatura": "Transporte de Mercancías",
         "fecha": "2026-12-18",
         "hecho": false,
-        "hora": "12:30",
+        "hora": null,
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Vencida el 18 de diciembre, sin entregar. No se aceptan trabajos.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan entregas tardías.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -223,10 +189,54 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Asignada, sin entregar, en plazo. Classroom no muestra hora límite.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo. Classroom no muestra hora límite.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
+      },
+      {
+        "asignatura": "GACI 1CI",
+        "fecha": "2026-11-25",
+        "hecho": false,
+        "hora": "23:55",
+        "id": "ins-17",
+        "notas": "Aula Virtual · GACI 1CI. Venció el miércoles 25 de noviembre a las 23:55; sin entrega, atrasada.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "diapositiva 19"
+      },
+      {
+        "asignatura": "IPE I",
+        "fecha": "2026-11-30",
+        "hecho": false,
+        "hora": "12:00",
+        "id": "ins-8",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el lunes 30 de noviembre a las 12:00; sin entrega, atrasada.",
+        "prioridad": "media",
+        "tipo": "deberes",
+        "titulo": "Estatuto de los trabajadores"
+      },
+      {
+        "asignatura": "Tutoría 1CI",
+        "fecha": "2026-12-22",
+        "hecho": false,
+        "hora": "21:00",
+        "id": "ins-7",
+        "notas": "Aula Virtual · TUTORÍA 1CI YOLANDA. Cierra hoy a las 21:00 y sigue sin entregar. El trabajo está hecho (SurLogística S.L.; Word y PDF entregados el 21 de diciembre): falta poner los nombres del grupo en la portada y subirlo.",
+        "prioridad": "alta",
+        "tipo": "trabajo",
+        "titulo": "Entrega 1 proyecto intermodular"
+      },
+      {
+        "asignatura": "GEFE 1CI",
+        "fecha": "2027-04-30",
+        "hecho": false,
+        "hora": "23:00",
+        "id": "ins-12",
+        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Sin entrega, en plazo.",
+        "prioridad": "baja",
+        "tipo": "trabajo",
+        "titulo": "PROYECTO 1ºGS"
       }
     ]
   },
@@ -383,17 +393,17 @@
       }
     ]
   },
-  "mensaje_del_dia": "Lunes en el training camp de Torrelavega; vuelves mañana martes 22 por la tarde. Hoy vencen las evaluaciones trimestrales del curro: ciérralas online. Mañana 22 a las 21:00 vence la Entrega 1 proyecto intermodular, aún sin entregar. Recogidas de Bershka, Uniqlo (SEUR CABLEA2) y el quarter-zip H&M de Vinted (locker Pintor Murillo 18), antes del jueves 24.",
+  "mensaje_del_dia": "Hoy vuelves de Torrelavega por la tarde. La «Entrega 1 proyecto intermodular» cierra hoy a las 21:00: el trabajo está hecho, falta poner los nombres del grupo en la portada y subirlo. Las evaluaciones del curro siguen sin confirmar. Mañana 23, antes de las 13:31, confirma en Vinted el reloj blanco. Recogidas: Uniqlo en SEUR CABLEA2 (hasta el jueves 24), y el quarter-zip H&M y «classroom primeros tomos» en el locker InPost de Pintor Murillo 18.",
   "personal": {
     "tareas": [
       {
-        "fecha": "",
+        "fecha": "2026-12-23",
         "hecho": false,
-        "hora": null,
+        "hora": "15:56",
         "id": "per-1",
-        "notas": "Enviado el 11 de diciembre. Aviso del 17 de diciembre a las 11:30: el paquete está esperando a que el comprador cavi11 lo recoja. Sin fecha límite conocida.",
+        "notas": "El comprador cavi11 lo ha recibido. Pago automático a más tardar el 23 de diciembre de 2026 a las 15:56 si no informa de ningún problema.",
         "prioridad": "alta",
-        "titulo": "Vinted: esperando que cavi11 recoja «Polo Largo Zara»"
+        "titulo": "Vinted: cavi11 recibió «Polo Largo Zara» (pago automático)"
       },
       {
         "fecha": "2026-12-22",
@@ -482,7 +492,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-eval-curro",
-        "notas": "Vencen hoy lunes 21 y estás en Cantabria: ciérralas online.",
+        "notas": "Vencían el lunes 21 de diciembre y siguen pendientes, sin confirmación de subida.",
         "prioridad": "alta",
         "titulo": "Evaluaciones trimestrales del curro"
       },
@@ -567,7 +577,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-uniqlo-camiseta",
-        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. SEUR Pickup CABLEA2, Pintor Murillo 9, Móstoles. Pedido listo según los emails de SEUR y Uniqlo del 18 de diciembre. Recoger antes del jueves 24 de diciembre.",
+        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. SEUR Pickup CABLEA2, Pintor Murillo 9, Móstoles. Pedido listo según los emails de SEUR y Uniqlo del 18 de diciembre. Disponible hasta el jueves 24 de diciembre.",
         "prioridad": "media",
         "titulo": "Recoger pedido Uniqlo en SEUR Pickup CABLEA2 (Móstoles)"
       },
@@ -581,22 +591,22 @@
         "titulo": "Dentista + retenedores"
       },
       {
-        "fecha": "2026-12-21",
+        "fecha": "2026-12-23",
         "hecho": false,
-        "hora": null,
+        "hora": "13:31",
         "id": "per-vinted-reloj-blanco",
-        "notas": "Entrega estimada: del 18 al 21 de diciembre de 2026.",
+        "notas": "Marcado como entregado el 21 de diciembre. Confírmalo antes del 23 de diciembre de 2026 a las 13:31.",
         "prioridad": "media",
-        "titulo": "Vinted: entrega del reloj blanco minimalista"
+        "titulo": "Vinted: confirmar «Reloj blanco minimalista»"
       },
       {
-        "fecha": "2026-12-23",
+        "fecha": "",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-classroom-tomos",
-        "notas": "Entrega estimada: del 18 al 23 de diciembre de 2026.",
+        "notas": "Llegó el 21 de diciembre al locker InPost de Calle Pintor Murillo 18, Móstoles.",
         "prioridad": "media",
-        "titulo": "Vinted: entrega de «classroom primeros tomos»"
+        "titulo": "Recoger «classroom primeros tomos» de Vinted en el locker InPost"
       },
       {
         "fecha": "",
