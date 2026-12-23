@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-22T07:46:00",
+  "actualizado": "2026-12-23T07:45:01",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -173,34 +173,12 @@
   "instituto": {
     "tareas": [
       {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-12-18",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan entregas tardías.",
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Ejercicios pólizas clase"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2027-01-10",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo. Classroom no muestra hora límite.",
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Ejercicio pólizas"
-      },
-      {
         "asignatura": "GACI 1CI",
         "fecha": "2026-11-25",
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · GACI 1CI. Venció el miércoles 25 de noviembre a las 23:55; sin entrega, atrasada.",
+        "notas": "Aula Virtual · GACI 1CI. Venció el 25 de noviembre a las 23:55; no entregado, atrasada.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -209,12 +187,23 @@
         "asignatura": "IPE I",
         "fecha": "2026-11-30",
         "hecho": false,
-        "hora": "12:00",
+        "hora": "00:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el lunes 30 de noviembre a las 12:00; sin entrega, atrasada.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 00:00; no entregado, atrasada.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2026-12-18",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-18",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. Consta «No se aceptan trabajos».",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicios pólizas clase"
       },
       {
         "asignatura": "Tutoría 1CI",
@@ -222,10 +211,21 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1CI YOLANDA. Cierra hoy a las 21:00 y sigue sin entregar. El trabajo está hecho (SurLogística S.L.; Word y PDF entregados el 21 de diciembre): falta poner los nombres del grupo en la portada y subirlo.",
-        "prioridad": "alta",
+        "notas": "Aula Virtual · TUTORÍA 1CI. Cerró el 22 de diciembre a las 21:00: sin envíos, atrasada. Cerrada sin entregar por decisión de Gonzalo.",
+        "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
+      },
+      {
+        "asignatura": "Transporte de Mercancías",
+        "fecha": "2027-01-10",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-19",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega. Classroom no muestra hora límite.",
+        "prioridad": "baja",
+        "tipo": "deberes",
+        "titulo": "Ejercicio pólizas"
       },
       {
         "asignatura": "GEFE 1CI",
@@ -233,7 +233,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). Sin entrega, en plazo.",
+        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). No entregado, en plazo.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -393,7 +393,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy vuelves de Torrelavega por la tarde. La «Entrega 1 proyecto intermodular» cierra hoy a las 21:00: el trabajo está hecho, falta poner los nombres del grupo en la portada y subirlo. Las evaluaciones del curro siguen sin confirmar. Mañana 23, antes de las 13:31, confirma en Vinted el reloj blanco. Recogidas: Uniqlo en SEUR CABLEA2 (hasta el jueves 24), y el quarter-zip H&M y «classroom primeros tomos» en el locker InPost de Pintor Murillo 18.",
+  "mensaje_del_dia": "Hoy, antes de las 13:31, confirma en Vinted el reloj blanco o avisa si hay algún problema; a las 15:56 te llega el pago del Polo Largo Zara si cavi11 no avisa de nada. Mañana 24: recoge el pantalón de Bershka Loranca y, hasta las 17:05, avisa si hay algún problema con «classroom primeros tomos» o el quarter-zip. La camisa blanca de Zara, antes del 28 en Tribanda (Calle Montero 16). Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
   "personal": {
     "tareas": [
       {
@@ -437,9 +437,9 @@
         "hecho": false,
         "hora": null,
         "id": "per-3",
-        "notas": "Pedido 40330354285, pantalón balloon gris talla M. Pablo Iglesias 23, Fuenlabrada. Recoger antes del 24 de diciembre; entra en el recordatorio de recogidas de la mañana del 23.",
+        "notas": "Pedido 40330354285, pantalón globo (balloon) gris talla M. Pablo Iglesias 23, Fuenlabrada. Recoger el 24 de diciembre.",
         "prioridad": "media",
-        "titulo": "Recoger pedido Bershka Loranca"
+        "titulo": "Recoger pantalón globo gris Bershka Loranca"
       },
       {
         "fecha": "2026-12-11",
@@ -546,15 +546,6 @@
         "titulo": "Vinted: compra «Pantalones traje» pendiente de envío"
       },
       {
-        "fecha": "2026-12-24",
-        "hecho": false,
-        "hora": null,
-        "id": "per-vinted-pull-hm",
-        "notas": "Llegó el 19 de diciembre al locker de Calle Pintor Murillo 18, Móstoles. InPost lo guarda 5 días naturales: recoger antes del 24 de diciembre. Entra en el recordatorio de recogidas de la mañana del 23.",
-        "prioridad": "media",
-        "titulo": "Recoger quarter-zip H&M de Vinted en el locker InPost"
-      },
-      {
         "fecha": "2026-12-20",
         "hecho": true,
         "hora": "10:45",
@@ -564,22 +555,13 @@
         "titulo": "Vinted: «corbata clásica lisa – Elegante» recibida"
       },
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-28",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Entrega estimada: del 23 al 30 de diciembre de 2026.",
+        "notas": "Camisa blanca Zara. Recoger antes del 28 de diciembre de 2026 en Tribanda Comunicaciones M, Calle Montero 16, Móstoles. El código de recogida no está en Asta.",
         "prioridad": "media",
-        "titulo": "Vinted: entrega de la camisa blanca Zara"
-      },
-      {
-        "fecha": "2026-12-24",
-        "hecho": false,
-        "hora": null,
-        "id": "per-uniqlo-camiseta",
-        "notas": "Camiseta negra cuello botón, talla S, 28,85 €. SEUR Pickup CABLEA2, Pintor Murillo 9, Móstoles. Pedido listo según los emails de SEUR y Uniqlo del 18 de diciembre. Disponible hasta el jueves 24 de diciembre.",
-        "prioridad": "media",
-        "titulo": "Recoger pedido Uniqlo en SEUR Pickup CABLEA2 (Móstoles)"
+        "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
       {
         "fecha": "2027-01-13",
@@ -595,18 +577,9 @@
         "hecho": false,
         "hora": "13:31",
         "id": "per-vinted-reloj-blanco",
-        "notas": "Marcado como entregado el 21 de diciembre. Confírmalo antes del 23 de diciembre de 2026 a las 13:31.",
+        "notas": "Marcado como entregado el 21 de diciembre. Último momento para confirmar que todo está bien o notificar un problema: 23 de diciembre de 2026 a las 13:31.",
         "prioridad": "media",
-        "titulo": "Vinted: confirmar «Reloj blanco minimalista»"
-      },
-      {
-        "fecha": "",
-        "hecho": false,
-        "hora": null,
-        "id": "per-vinted-classroom-tomos",
-        "notas": "Llegó el 21 de diciembre al locker InPost de Calle Pintor Murillo 18, Móstoles.",
-        "prioridad": "media",
-        "titulo": "Recoger «classroom primeros tomos» de Vinted en el locker InPost"
+        "titulo": "Vinted: confirmar o notificar problema con «Reloj blanco minimalista»"
       },
       {
         "fecha": "",
@@ -643,6 +616,24 @@
         "notas": "Oferta aceptada el 21 de diciembre a las 00:31; compra aún sin confirmar.",
         "prioridad": "media",
         "titulo": "Vinted: comprar los vaqueros Zara de saramachado.96 (oferta aceptada 6,80 €)"
+      },
+      {
+        "fecha": "2026-12-24",
+        "hecho": false,
+        "hora": "17:05",
+        "id": "per-vinted-revisar-tomos-hm",
+        "notas": "Los dos ya están recogidos. Último momento para notificar un problema con cualquiera de ellos: 24 de diciembre de 2026 a las 17:05.",
+        "prioridad": "media",
+        "titulo": "Vinted: notificar problema con «classroom primeros tomos» y el quarter-zip H&M (último momento)"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-humidificador",
+        "notas": "El vendedor tiene 7 días desde el 22 de diciembre de 2026 para enviarlo. Sin fecha de entrega conocida.",
+        "prioridad": "media",
+        "titulo": "Vinted: envío del humidificador efecto llama negro"
       }
     ]
   },
