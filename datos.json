@@ -142,6 +142,15 @@
         "nombre": "Reloj blanco (Vinted)",
         "nota": "Los otros 0,51 € salieron del saldo de Vinted, que va aparte y no cuenta en el total.",
         "tipo": "gasto"
+      },
+      {
+        "cantidad": 8.98,
+        "categoria": "Compras",
+        "fecha": "2026-12-24",
+        "id": "mov-2026-12-24-decathlon",
+        "nombre": "Gorro Kiprun negro sin costuras (Decathlon)",
+        "nota": "Pedido ES64K65REWN4. Entrega estimada desde el 28 de diciembre.",
+        "tipo": "gasto"
       }
     ],
     "objetivo_ahorro": 0,
