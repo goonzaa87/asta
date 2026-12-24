@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-23T07:45:01",
+  "actualizado": "2026-12-24T07:38:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -178,7 +178,7 @@
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · GACI 1CI. Venció el 25 de noviembre a las 23:55; no entregado, atrasada.",
+        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; no entregado, atrasada (comprobado hoy dentro del curso).",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -189,7 +189,7 @@
         "hecho": false,
         "hora": "00:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 00:00; no entregado, atrasada.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 00:00; no entregado, atrasada (comprobado hoy dentro del curso).",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -211,7 +211,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1CI. Cerró el 22 de diciembre a las 21:00: sin envíos, atrasada. Cerrada sin entregar por decisión de Gonzalo.",
+        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: sin envíos, atrasada. Cerrada sin entregar por decisión de Gonzalo.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -222,7 +222,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega. Classroom no muestra hora límite.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega del instituto. Classroom no muestra hora límite.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
@@ -233,7 +233,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · 26-27 GEFE 1CI (LAURA). No entregado, en plazo.",
+        "notas": "Aula Virtual · AMPLIACIÓN DE GEFE (1º G.S.). No entregado, en plazo.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -393,15 +393,15 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, antes de las 13:31, confirma en Vinted el reloj blanco o avisa si hay algún problema; a las 15:56 te llega el pago del Polo Largo Zara si cavi11 no avisa de nada. Mañana 24: recoge el pantalón de Bershka Loranca y, hasta las 17:05, avisa si hay algún problema con «classroom primeros tomos» o el quarter-zip. La camisa blanca de Zara, antes del 28 en Tribanda (Calle Montero 16). Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
+  "mensaje_del_dia": "Hoy, jueves 24: recoge el pantalón globo gris de Bershka Loranca y, hasta las 17:05, avisa en Vinted si hay algún problema con «classroom primeros tomos» o el quarter-zip H&M. La camisa blanca de Zara («Chemise blanche Zara») te espera en Tribanda Comunicaciones M, Calle Montero 16, Móstoles: recógela antes del 28 de diciembre. Próxima entrega del instituto: «Ejercicio pólizas» (Transporte), el 10 de enero. Sin clases de judo por Navidad.",
   "personal": {
     "tareas": [
       {
         "fecha": "2026-12-23",
-        "hecho": false,
+        "hecho": true,
         "hora": "15:56",
         "id": "per-1",
-        "notas": "El comprador cavi11 lo ha recibido. Pago automático a más tardar el 23 de diciembre de 2026 a las 15:56 si no informa de ningún problema.",
+        "notas": "Transacción completada el 23 de diciembre de 2026 a las 14:56; Vinted transfirió el pago a tu saldo ese día. Ya no es un plazo pendiente.",
         "prioridad": "alta",
         "titulo": "Vinted: cavi11 recibió «Polo Largo Zara» (pago automático)"
       },
@@ -559,7 +559,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara. Recoger antes del 28 de diciembre de 2026 en Tribanda Comunicaciones M, Calle Montero 16, Móstoles. El código de recogida no está en Asta.",
+        "notas": "Camisa blanca Zara. Te espera en Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles (aviso de Vinted del 23 de diciembre). Recoger antes del 28 de diciembre de 2026. El código de recogida no está en Asta.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -573,13 +573,13 @@
         "titulo": "Dentista + retenedores"
       },
       {
-        "fecha": "2026-12-23",
+        "fecha": "",
         "hecho": false,
-        "hora": "13:31",
+        "hora": null,
         "id": "per-vinted-reloj-blanco",
-        "notas": "Marcado como entregado el 21 de diciembre. Último momento para confirmar que todo está bien o notificar un problema: 23 de diciembre de 2026 a las 13:31.",
+        "notas": "Compra cerrada el 23 de diciembre; Vinted te pide dejar valoración al vendedor. Sin fecha límite conocida.",
         "prioridad": "media",
-        "titulo": "Vinted: confirmar o notificar problema con «Reloj blanco minimalista»"
+        "titulo": "Vinted: valorar al vendedor alejandromadne por «Reloj blanco minimalista»"
       },
       {
         "fecha": "",
@@ -622,7 +622,7 @@
         "hecho": false,
         "hora": "17:05",
         "id": "per-vinted-revisar-tomos-hm",
-        "notas": "Los dos ya están recogidos. Último momento para notificar un problema con cualquiera de ellos: 24 de diciembre de 2026 a las 17:05.",
+        "notas": "Vinted te escribió el 23 de diciembre a las 17:07 que te quedan 24 horas para confirmar que todo está bien con «classroom primeros tomos». Último momento para notificar un problema con ese pedido o el quarter-zip H&M: hoy 24 de diciembre a las 17:05.",
         "prioridad": "media",
         "titulo": "Vinted: notificar problema con «classroom primeros tomos» y el quarter-zip H&M (último momento)"
       },
