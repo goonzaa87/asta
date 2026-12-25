@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-24T07:38:00",
+  "actualizado": "2026-12-25T07:45:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -196,9 +196,9 @@
         "asignatura": "IPE I",
         "fecha": "2026-11-30",
         "hecho": false,
-        "hora": "00:00",
+        "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 00:00; no entregado, atrasada (comprobado hoy dentro del curso).",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -220,10 +220,36 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: sin envíos, atrasada. Cerrada sin entregar por decisión de Gonzalo.",
+        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: cerrada sin entregar por decisión de Gonzalo. Sigue constando atrasada en el Aula Virtual.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
+      },
+      {
+        "asignatura": "TD1 Judo",
+        "fecha": "2026-12-31",
+        "hacer": "2026-12-29",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-20",
+        "notas": "Test de arbitraje TD1. No consta hecho. Judo · TD1. No aparece en la cuenta EducaMadrid de Classroom; constaba en el calendario de Classroom revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "prioridad": "media",
+        "recordatorio": true,
+        "tipo": "deberes",
+        "titulo": "Arbitraje"
+      },
+      {
+        "asignatura": "TD1 Judo",
+        "fecha": "2026-12-31",
+        "hacer": "2026-12-29",
+        "hecho": false,
+        "hora": null,
+        "id": "ins-21",
+        "notas": "Formulario de prácticas TD1; si las prácticas son en un club externo a la FMJYDA, hace falta el documento de colaboración firmado. No consta hecho. Judo · TD1. No aparece en la cuenta EducaMadrid de Classroom; constaba en el calendario de Classroom revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "prioridad": "media",
+        "recordatorio": true,
+        "tipo": "trabajo",
+        "titulo": "COMIENZO DE PRACTICAS"
       },
       {
         "asignatura": "Transporte de Mercancías",
@@ -402,7 +428,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, jueves 24: recoge el pantalón globo gris de Bershka Loranca y, hasta las 17:05, avisa en Vinted si hay algún problema con «classroom primeros tomos» o el quarter-zip H&M. La camisa blanca de Zara («Chemise blanche Zara») te espera en Tribanda Comunicaciones M, Calle Montero 16, Móstoles: recógela antes del 28 de diciembre. Próxima entrega del instituto: «Ejercicio pólizas» (Transporte), el 10 de enero. Sin clases de judo por Navidad.",
+  "mensaje_del_dia": "Hoy, viernes 25, sin plazos. Mañana sábado 26 por la mañana recoge la camisa blanca de Zara en Tribanda (Calle Montero 16, de 10:00 a 13:45; el domingo cierra). El gorro de Decathlon llega a partir del 28. El 29 toca cerrar el test de Arbitraje y el formulario de COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
   "personal": {
     "tareas": [
       {
@@ -565,10 +591,11 @@
       },
       {
         "fecha": "2026-12-28",
+        "hacer": "2026-12-26",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara. Te espera en Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles (aviso de Vinted del 23 de diciembre). Recoger antes del 28 de diciembre de 2026. El código de recogida no está en Asta.",
+        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. Recoger antes del 28 de diciembre de 2026. Plan: el sábado 26 por la mañana (sábado de 10:00 a 13:45; domingo cerrada). El código de recogida no está en Asta.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -627,22 +654,42 @@
         "titulo": "Vinted: comprar los vaqueros Zara de saramachado.96 (oferta aceptada 6,80 €)"
       },
       {
-        "fecha": "2026-12-24",
+        "fecha": "",
         "hecho": false,
-        "hora": "17:05",
+        "hora": null,
         "id": "per-vinted-revisar-tomos-hm",
-        "notas": "Vinted te escribió el 23 de diciembre a las 17:07 que te quedan 24 horas para confirmar que todo está bien con «classroom primeros tomos». Último momento para notificar un problema con ese pedido o el quarter-zip H&M: hoy 24 de diciembre a las 17:05.",
+        "notas": "El plazo para notificar problemas con «classroom primeros tomos» y el quarter-zip H&M ya pasó (24 de diciembre, 17:05). Vinted solo pide valorar al vendedor floressgl. Sin fecha límite.",
         "prioridad": "media",
-        "titulo": "Vinted: notificar problema con «classroom primeros tomos» y el quarter-zip H&M (último momento)"
+        "titulo": "Vinted: valorar al vendedor floressgl"
       },
       {
         "fecha": "",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-humidificador",
-        "notas": "El vendedor tiene 7 días desde el 22 de diciembre de 2026 para enviarlo. Sin fecha de entrega conocida.",
+        "notas": "Comprado el 22 de diciembre de 2026 con saldo de Vinted. El vendedor tiene 7 días desde ese día para enviarlo. Envío pendiente, sin fecha de entrega conocida.",
         "prioridad": "media",
         "titulo": "Vinted: envío del humidificador efecto llama negro"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-decathlon-gorro",
+        "notas": "Entrega estimada a partir del 28 de diciembre de 2026.",
+        "prioridad": "baja",
+        "titulo": "Decathlon: entrega del gorro Kiprun negro"
+      },
+      {
+        "fecha": "2027-01-16",
+        "hacer": "2027-01-14",
+        "hecho": false,
+        "hora": null,
+        "id": "per-netflix",
+        "notas": "Aviso el 14 de enero por la tarde. Próximo cargo sobre el 16 de enero de 2027 (8,99 €/mes).",
+        "prioridad": "media",
+        "recordatorio": true,
+        "titulo": "Netflix: decidir si cancelar o mantener"
       }
     ]
   },
