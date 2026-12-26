@@ -1,12 +1,12 @@
 {
-  "actualizado": "2026-12-25T07:45:00",
+  "actualizado": "2026-12-26T08:15:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
       {
-        "cantidad": null,
+        "cantidad": 28.24,
         "nombre": "Saldo de Vinted",
-        "nota": "Va aparte: ni se suma ni se resta del total. De aquí salieron los 0,51 € que faltaban del reloj blanco (16 de diciembre)."
+        "nota": "Solo para Vinted. Va aparte: ni se suma ni se resta del total. De aquí salieron los 0,51 € que faltaban del reloj blanco (16 de diciembre)."
       }
     ],
     "categorias": [
@@ -187,7 +187,7 @@
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; no entregado, atrasada (comprobado hoy dentro del curso).",
+        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. Admite entrega tardía.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -198,7 +198,7 @@
         "hecho": false,
         "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. Admite entrega tardía.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -428,7 +428,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, viernes 25, sin plazos. Mañana sábado 26 por la mañana recoge la camisa blanca de Zara en Tribanda (Calle Montero 16, de 10:00 a 13:45; el domingo cierra). El gorro de Decathlon llega a partir del 28. El 29 toca cerrar el test de Arbitraje y el formulario de COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
+  "mensaje_del_dia": "Hoy, sábado 26, por la mañana recoge la camisa blanca de Zara en Tribanda (Calle Montero 16, abierta de 10:00 a 13:45; mañana domingo cierra). En Vinted tienes un mensaje nuevo de alejandromadne sobre el reloj blanco. El gorro de Decathlon llega a partir del 28. El 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
   "personal": {
     "tareas": [
       {
@@ -595,7 +595,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. Recoger antes del 28 de diciembre de 2026. Plan: el sábado 26 por la mañana (sábado de 10:00 a 13:45; domingo cerrada). El código de recogida no está en Asta.",
+        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. Recoger antes del 28 de diciembre de 2026. Plan: hoy sábado 26 por la mañana (abierta de 10:00 a 13:45; el domingo cierra). El código de recogida no está en Asta.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -658,9 +658,9 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-revisar-tomos-hm",
-        "notas": "El plazo para notificar problemas con «classroom primeros tomos» y el quarter-zip H&M ya pasó (24 de diciembre, 17:05). Vinted solo pide valorar al vendedor floressgl. Sin fecha límite.",
+        "notas": "Vinted pide valorar al vendedor floressgl. Sin fecha límite conocida.",
         "prioridad": "media",
-        "titulo": "Vinted: valorar al vendedor floressgl"
+        "titulo": "Vinted: valorar al vendedor floressgl por «classroom primeros tomos»"
       },
       {
         "fecha": "",
@@ -678,7 +678,7 @@
         "id": "per-decathlon-gorro",
         "notas": "Entrega estimada a partir del 28 de diciembre de 2026.",
         "prioridad": "baja",
-        "titulo": "Decathlon: entrega del gorro Kiprun negro"
+        "titulo": "Decathlon: entrega del gorro Kiprun seamless negro"
       },
       {
         "fecha": "2027-01-16",
@@ -686,10 +686,19 @@
         "hecho": false,
         "hora": null,
         "id": "per-netflix",
-        "notas": "Aviso el 14 de enero por la tarde. Próximo cargo sobre el 16 de enero de 2027 (8,99 €/mes).",
+        "notas": "Netflix Standard con anuncios, 8,99 €/mes. Recordatorio el 14 de enero por la tarde para decidir si cancelar. Próximo cargo sobre el 16 de enero de 2027.",
         "prioridad": "media",
         "recordatorio": true,
         "titulo": "Netflix: decidir si cancelar o mantener"
+      },
+      {
+        "fecha": "",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-mensaje-reloj",
+        "notas": "Mensaje nuevo del 26 de diciembre de 2026 a las 04:06, pendiente de leer o responder.",
+        "prioridad": "media",
+        "titulo": "Vinted: leer y responder el mensaje de alejandromadne sobre «Reloj blanco minimalista»"
       }
     ]
   },
