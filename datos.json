@@ -1,12 +1,12 @@
 {
-  "actualizado": "2026-12-26T08:15:00",
+  "actualizado": "2026-12-27T07:38:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
       {
-        "cantidad": 28.24,
+        "cantidad": 0,
         "nombre": "Saldo de Vinted",
-        "nota": "Solo para Vinted. Va aparte: ni se suma ni se resta del total. De aquí salieron los 0,51 € que faltaban del reloj blanco (16 de diciembre)."
+        "nota": "Solo para Vinted. Va aparte: ni se suma ni se resta del total. Se gastó entero el 26 de diciembre en «Clavier avec souris»."
       }
     ],
     "categorias": [
@@ -151,6 +151,15 @@
         "nombre": "Gorro Kiprun negro sin costuras (Decathlon)",
         "nota": "Pedido ES64K65REWN4. Entrega estimada desde el 28 de diciembre.",
         "tipo": "gasto"
+      },
+      {
+        "cantidad": 8.36,
+        "categoria": "Compras",
+        "fecha": "2026-12-26",
+        "id": "mov-2026-12-26-clavier",
+        "nombre": "Clavier avec souris (Vinted, parte Apple Pay)",
+        "nota": "Los otros 28,24 € salieron del saldo de Vinted, que va aparte y no cuenta en el total.",
+        "tipo": "gasto"
       }
     ],
     "objetivo_ahorro": 0,
@@ -187,7 +196,7 @@
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. Admite entrega tardía.",
+        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. Admite entrega tardía (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión, pendiente de reverificar).",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -198,7 +207,7 @@
         "hecho": false,
         "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. Admite entrega tardía.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. Admite entrega tardía (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión, pendiente de reverificar).",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -209,7 +218,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. Consta «No se aceptan trabajos».",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. Consta «No se aceptan trabajos tardíos». Verificado hoy 27 de diciembre.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -220,7 +229,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: cerrada sin entregar por decisión de Gonzalo. Sigue constando atrasada en el Aula Virtual.",
+        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: cerrada sin entregar por decisión de Gonzalo. Sigue constando atrasada en el Aula Virtual (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión).",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -232,7 +241,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-20",
-        "notas": "Test de arbitraje TD1. No consta hecho. Judo · TD1. No aparece en la cuenta EducaMadrid de Classroom; constaba en el calendario de Classroom revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "notas": "Test de arbitraje TD1. No consta hecho. No aparece en la cuenta EducaMadrid de Classroom: comprobado hoy 27 de diciembre en «Asignado»/«Sin entregar» y en el calendario 28 dic–3 ene, vacío incluido el 31; constaba en el calendario revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
         "prioridad": "media",
         "recordatorio": true,
         "tipo": "deberes",
@@ -245,7 +254,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-21",
-        "notas": "Formulario de prácticas TD1; si las prácticas son en un club externo a la FMJYDA, hace falta el documento de colaboración firmado. No consta hecho. Judo · TD1. No aparece en la cuenta EducaMadrid de Classroom; constaba en el calendario de Classroom revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "notas": "Formulario de prácticas TD1; si las prácticas son en un club externo a la FMJYDA, hace falta el documento de colaboración firmado. No consta hecho. No aparece en la cuenta EducaMadrid de Classroom: comprobado hoy 27 de diciembre en «Asignado»/«Sin entregar» y en el calendario 28 dic–3 ene, vacío incluido el 31; constaba en el calendario revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
         "prioridad": "media",
         "recordatorio": true,
         "tipo": "trabajo",
@@ -257,7 +266,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega del instituto. Classroom no muestra hora límite.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega del instituto. Classroom no muestra hora límite. Verificado hoy 27 de diciembre. Ampliación de GEFE no tiene nada pendiente en Classroom.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
@@ -268,7 +277,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · AMPLIACIÓN DE GEFE (1º G.S.). No entregado, en plazo.",
+        "notas": "Aula Virtual · AMPLIACIÓN DE GEFE (1º G.S.). No entregado, en plazo (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión).",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -428,7 +437,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, sábado 26, por la mañana recoge la camisa blanca de Zara en Tribanda (Calle Montero 16, abierta de 10:00 a 13:45; mañana domingo cierra). En Vinted tienes un mensaje nuevo de alejandromadne sobre el reloj blanco. El gorro de Decathlon llega a partir del 28. El 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
+  "mensaje_del_dia": "Hoy, domingo 27, randori federativo mañana 11:30–13:30 y tarde 18:30–20:30 (control de documentación 30 minutos antes). La camisa de Tribanda no se recogió el sábado y hoy cierra: mañana lunes 28 a las 10:00, último día. El gorro de Decathlon llega a partir de mañana 28. El teclado «Clavier avec souris» viene de camino, entrega estimada del 31 de diciembre al 5 de enero. El 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31 y siguen sin aparecer en Classroom. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero. Hoy no se pudo entrar al Aula Virtual ni al correo EducaMadrid por bloqueo de sesión: sus entregas quedan como se verificaron el 26.",
   "personal": {
     "tareas": [
       {
@@ -591,11 +600,10 @@
       },
       {
         "fecha": "2026-12-28",
-        "hacer": "2026-12-26",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. Recoger antes del 28 de diciembre de 2026. Plan: hoy sábado 26 por la mañana (abierta de 10:00 a 13:45; el domingo cierra). El código de recogida no está en Asta.",
+        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. No recogida el sábado 26 (Gonzalo llamó a las 13:57, ya cerrado) y el domingo 27 cierra. Plan: lunes 28 a las 10:00 en punto, antes del randori de las 11:30; es el último día de plazo. El código de recogida no está en Asta.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -699,6 +707,15 @@
         "notas": "Mensaje nuevo del 26 de diciembre de 2026 a las 04:06, pendiente de leer o responder.",
         "prioridad": "media",
         "titulo": "Vinted: leer y responder el mensaje de alejandromadne sobre «Reloj blanco minimalista»"
+      },
+      {
+        "fecha": "2027-01-05",
+        "hecho": false,
+        "hora": null,
+        "id": "per-vinted-clavier-souris",
+        "notas": "Comprado el 26 de diciembre por 36,60 € en total (28,24 € de saldo de Vinted + 8,36 € por Apple Pay) y enviado el mismo día. Entrega estimada entre el 31 de diciembre y el 5 de enero.",
+        "prioridad": "media",
+        "titulo": "Vinted: entrega de «Clavier avec souris»"
       }
     ]
   },
