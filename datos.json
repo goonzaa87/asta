@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-27T07:38:00",
+  "actualizado": "2026-12-28T07:45:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -149,7 +149,7 @@
         "fecha": "2026-12-24",
         "id": "mov-2026-12-24-decathlon",
         "nombre": "Gorro Kiprun negro sin costuras (Decathlon)",
-        "nota": "Pedido ES64K65REWN4. Entrega estimada desde el 28 de diciembre.",
+        "nota": "Entrega estimada desde el 28 de diciembre.",
         "tipo": "gasto"
       },
       {
@@ -196,7 +196,7 @@
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. Admite entrega tardía (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión, pendiente de reverificar).",
+        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. La entrega tardía aún es posible.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -207,7 +207,7 @@
         "hecho": false,
         "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. Admite entrega tardía (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión, pendiente de reverificar).",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. La entrega tardía aún es posible.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -218,7 +218,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. Consta «No se aceptan trabajos tardíos». Verificado hoy 27 de diciembre.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan más entregas.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -229,7 +229,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1ºGS. Cerró el 22 de diciembre a las 21:00: cerrada sin entregar por decisión de Gonzalo. Sigue constando atrasada en el Aula Virtual (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión).",
+        "notas": "Aula Virtual · TUTORÍA 1ºGS. Venció el 22 de diciembre a las 21:00: atrasada, sin entregar (Gonzalo decidió no entregarla).",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -266,7 +266,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar, en plazo: es la próxima entrega del instituto. Classroom no muestra hora límite. Verificado hoy 27 de diciembre. Ampliación de GEFE no tiene nada pendiente en Classroom.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Asignada, sin entregar: es la próxima en plazo. Classroom no muestra hora límite. Ampliación de GEFE no tiene nada pendiente.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
@@ -277,7 +277,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · AMPLIACIÓN DE GEFE (1º G.S.). No entregado, en plazo (verificado el 26 de diciembre; hoy 27 no se pudo entrar al Aula Virtual por bloqueo de sesión).",
+        "notas": "Aula Virtual · GEFE 1CI. Pendiente, en plazo.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -437,7 +437,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, domingo 27, randori federativo mañana 11:30–13:30 y tarde 18:30–20:30 (control de documentación 30 minutos antes). La camisa de Tribanda no se recogió el sábado y hoy cierra: mañana lunes 28 a las 10:00, último día. El gorro de Decathlon llega a partir de mañana 28. El teclado «Clavier avec souris» viene de camino, entrega estimada del 31 de diciembre al 5 de enero. El 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31 y siguen sin aparecer en Classroom. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero. Hoy no se pudo entrar al Aula Virtual ni al correo EducaMadrid por bloqueo de sesión: sus entregas quedan como se verificaron el 26.",
+  "mensaje_del_dia": "Hoy, lunes 28: último día para recoger la camisa blanca de Zara en Tribanda (plan: a las 10:00, antes del randori de las 11:30). Hoy también se espera el gorro de Decathlon. El teclado «Clavier avec souris» llega entre el 31 de diciembre y el 5 de enero. Mañana 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
   "personal": {
     "tareas": [
       {
@@ -481,7 +481,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-3",
-        "notas": "Pedido 40330354285, pantalón globo (balloon) gris talla M. Pablo Iglesias 23, Fuenlabrada. Recoger el 24 de diciembre.",
+        "notas": "Pantalón globo (balloon) gris talla M, en Bershka Loranca (Fuenlabrada). Recoger el 24 de diciembre.",
         "prioridad": "media",
         "titulo": "Recoger pantalón globo gris Bershka Loranca"
       },
@@ -603,7 +603,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara. Tribanda Comunicaciones M, Calle Montero 16, 28934 Móstoles. No recogida el sábado 26 (Gonzalo llamó a las 13:57, ya cerrado) y el domingo 27 cierra. Plan: lunes 28 a las 10:00 en punto, antes del randori de las 11:30; es el último día de plazo. El código de recogida no está en Asta.",
+        "notas": "Camisa blanca Zara, en Tribanda Comunicaciones (Móstoles). Hoy lunes 28 es el último día de recogida: plan a las 10:00, antes del randori de las 11:30.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -612,7 +612,7 @@
         "hecho": false,
         "hora": "18:30",
         "id": "per-dentista-13ene",
-        "notas": "De 18:30 a 19:30. Clínica Dental Adeslas Móstoles, Calle San Antonio 2. Cita movida el 14 de diciembre desde la del 15 de diciembre. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
+        "notas": "De 18:30 a 19:30. Clínica Dental Adeslas Móstoles. Cita movida el 14 de diciembre desde la del 15 de diciembre. Ese día tienes clase en Fuenlabrada hasta las 18:00: vas justo.",
         "prioridad": "alta",
         "titulo": "Dentista + retenedores"
       },
@@ -630,7 +630,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-lefties-pantalones",
-        "notas": "Pedido 90100152452. Enviados el 17 de diciembre; llegada estimada el 18 de diciembre al punto de recogida de Calle Pintor Murillo 18, Móstoles. Ibas a decirles a tus padres que los recogieran. Entra en el recordatorio de recogidas de la mañana del 23 de diciembre.",
+        "notas": "Enviados el 17 de diciembre; llegada estimada el 18 de diciembre al punto de recogida (Móstoles). Ibas a decirles a tus padres que los recogieran. Entra en el recordatorio de recogidas de la mañana del 23 de diciembre.",
         "prioridad": "media",
         "titulo": "Recoger pantalones Lefties en el punto de recogida"
       },
@@ -680,11 +680,11 @@
         "titulo": "Vinted: envío del humidificador efecto llama negro"
       },
       {
-        "fecha": "",
+        "fecha": "2026-12-28",
         "hecho": false,
         "hora": null,
         "id": "per-decathlon-gorro",
-        "notas": "Entrega estimada a partir del 28 de diciembre de 2026.",
+        "notas": "Entrega estimada hoy, 28 de diciembre de 2026.",
         "prioridad": "baja",
         "titulo": "Decathlon: entrega del gorro Kiprun seamless negro"
       },
