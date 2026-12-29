@@ -226,10 +226,10 @@
       {
         "asignatura": "Tutoría 1CI",
         "fecha": "2026-12-22",
-        "hecho": false,
+        "hecho": true,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1ºGS. Venció el 22 de diciembre a las 21:00: atrasada, sin entregar (Gonzalo decidió no entregarla). Aula Virtual no se pudo verificar el 29 de diciembre (contraseña caducada): queda como se verificó el 28.",
+        "notas": "Cerrada sin entregar: cerró el 22 de diciembre a las 21:00 y Gonzalo decidió no entregarla.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -238,12 +238,11 @@
         "asignatura": "TD1 Judo",
         "fecha": "2026-12-31",
         "hacer": "2026-12-29",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "ins-20",
-        "notas": "Test de arbitraje TD1. No consta hecho. No aparece en la cuenta EducaMadrid de Classroom: comprobado hoy 27 de diciembre en «Asignado»/«Sin entregar» y en el calendario 28 dic–3 ene, vacío incluido el 31; constaba en el calendario revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "notas": "Test de arbitraje TD1. Entregado: consta completado en Classroom (curso TD1 JUD9), comprobado la madrugada del 29 de diciembre.",
         "prioridad": "media",
-        "recordatorio": true,
         "tipo": "deberes",
         "titulo": "Arbitraje"
       },
@@ -251,12 +250,11 @@
         "asignatura": "TD1 Judo",
         "fecha": "2026-12-31",
         "hacer": "2026-12-29",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "ins-21",
-        "notas": "Formulario de prácticas TD1; si las prácticas son en un club externo a la FMJYDA, hace falta el documento de colaboración firmado. No consta hecho. No aparece en la cuenta EducaMadrid de Classroom: comprobado hoy 27 de diciembre en «Asignado»/«Sin entregar» y en el calendario 28 dic–3 ene, vacío incluido el 31; constaba en el calendario revisado el 24 de diciembre. Recordatorio el 29 de diciembre para cerrarlo.",
+        "notas": "Formulario de prácticas TD1. Entregado: consta completado en Classroom (curso TD1 JUD9) con el convenio de prácticas adjunto, sin nota todavía. Comprobado la madrugada del 29 de diciembre.",
         "prioridad": "media",
-        "recordatorio": true,
         "tipo": "trabajo",
         "titulo": "COMIENZO DE PRACTICAS"
       },
@@ -437,7 +435,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, martes 29, toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. En camino por Vinted: el humidificador (31 de diciembre–1 de enero) y el teclado «Clavier avec souris» (31 de diciembre–5 de enero). Próxima entrega del instituto: «Ejercicio pólizas», el domingo 10 de enero. Hoy no se pudo entrar al Aula Virtual (contraseña caducada): sus entregas quedan como se verificaron el 28.",
+  "mensaje_del_dia": "Hoy, martes 29: el Arbitraje y el COMIENZO DE PRACTICAS del TD1 ya constan entregados en Classroom. En camino por Vinted: el humidificador (31 de diciembre–1 de enero) y el teclado «Clavier avec souris» (31 de diciembre–5 de enero). Próxima entrega del instituto: «Ejercicio pólizas», el domingo 10 de enero. Hoy no se pudo entrar al Aula Virtual (contraseña caducada): sus entregas quedan como se verificaron el 28.",
   "personal": {
     "tareas": [
       {
@@ -600,10 +598,10 @@
       },
       {
         "fecha": "2026-12-28",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "Camisa blanca Zara, en Tribanda Comunicaciones (Móstoles). Hoy lunes 28 es el último día de recogida: plan a las 10:00, antes del randori de las 11:30.",
+        "notas": "No se recoge: el 28 de diciembre Gonzalo decidió quedarse con el reembolso de Vinted.",
         "prioridad": "media",
         "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
       },
@@ -681,10 +679,10 @@
       },
       {
         "fecha": "2026-12-28",
-        "hecho": false,
+        "hecho": true,
         "hora": null,
         "id": "per-decathlon-gorro",
-        "notas": "Entrega estimada hoy, 28 de diciembre de 2026.",
+        "notas": "Recogido: Gonzalo lo confirmó la madrugada del 29 de diciembre.",
         "prioridad": "baja",
         "titulo": "Decathlon: entrega del gorro Kiprun seamless negro"
       },
