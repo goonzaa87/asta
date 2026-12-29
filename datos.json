@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-28T07:45:00",
+  "actualizado": "2026-12-29T07:40:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -196,7 +196,7 @@
         "hecho": false,
         "hora": "23:55",
         "id": "ins-17",
-        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. La entrega tardía aún es posible.",
+        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. La entrega tardía aún es posible. Aula Virtual no se pudo verificar el 29 de diciembre (contraseña caducada): queda como se verificó el 28.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "diapositiva 19"
@@ -207,7 +207,7 @@
         "hecho": false,
         "hora": "12:00",
         "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. La entrega tardía aún es posible.",
+        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. La entrega tardía aún es posible. Aula Virtual no se pudo verificar el 29 de diciembre (contraseña caducada): queda como se verificó el 28.",
         "prioridad": "media",
         "tipo": "deberes",
         "titulo": "Estatuto de los trabajadores"
@@ -218,7 +218,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan más entregas.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el viernes 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan entregas. Verificado el 29 de diciembre.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicios pólizas clase"
@@ -229,7 +229,7 @@
         "hecho": false,
         "hora": "21:00",
         "id": "ins-7",
-        "notas": "Aula Virtual · TUTORÍA 1ºGS. Venció el 22 de diciembre a las 21:00: atrasada, sin entregar (Gonzalo decidió no entregarla).",
+        "notas": "Aula Virtual · TUTORÍA 1ºGS. Venció el 22 de diciembre a las 21:00: atrasada, sin entregar (Gonzalo decidió no entregarla). Aula Virtual no se pudo verificar el 29 de diciembre (contraseña caducada): queda como se verificó el 28.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "Entrega 1 proyecto intermodular"
@@ -266,7 +266,7 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Asignada, sin entregar: es la próxima en plazo. Classroom no muestra hora límite. Ampliación de GEFE no tiene nada pendiente.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar; entrega el domingo 10 de enero de 2027, sin hora límite indicada. Es la próxima en plazo. Verificado el 29 de diciembre; Ampliación de GEFE no tiene nada pendiente.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
@@ -277,7 +277,7 @@
         "hecho": false,
         "hora": "23:00",
         "id": "ins-12",
-        "notas": "Aula Virtual · GEFE 1CI. Pendiente, en plazo.",
+        "notas": "Aula Virtual · GEFE 1CI. Pendiente, en plazo. Aula Virtual no se pudo verificar el 29 de diciembre (contraseña caducada): queda como se verificó el 28.",
         "prioridad": "baja",
         "tipo": "trabajo",
         "titulo": "PROYECTO 1ºGS"
@@ -437,7 +437,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, lunes 28: último día para recoger la camisa blanca de Zara en Tribanda (plan: a las 10:00, antes del randori de las 11:30). Hoy también se espera el gorro de Decathlon. El teclado «Clavier avec souris» llega entre el 31 de diciembre y el 5 de enero. Mañana 29 toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. Próxima entrega del instituto: «Ejercicio pólizas», el 10 de enero.",
+  "mensaje_del_dia": "Hoy, martes 29, toca cerrar el Arbitraje y el COMIENZO DE PRACTICAS del TD1, que vencen el 31. En camino por Vinted: el humidificador (31 de diciembre–1 de enero) y el teclado «Clavier avec souris» (31 de diciembre–5 de enero). Próxima entrega del instituto: «Ejercicio pólizas», el domingo 10 de enero. Hoy no se pudo entrar al Aula Virtual (contraseña caducada): sus entregas quedan como se verificaron el 28.",
   "personal": {
     "tareas": [
       {
@@ -671,13 +671,13 @@
         "titulo": "Vinted: valorar al vendedor floressgl por «classroom primeros tomos»"
       },
       {
-        "fecha": "",
+        "fecha": "2027-01-01",
         "hecho": false,
         "hora": null,
         "id": "per-vinted-humidificador",
-        "notas": "Comprado el 22 de diciembre de 2026 con saldo de Vinted. El vendedor tiene 7 días desde ese día para enviarlo. Envío pendiente, sin fecha de entrega conocida.",
+        "notas": "Comprado el 22 de diciembre de 2026 con saldo de Vinted. Enviado; entrega estimada entre el 31 de diciembre de 2026 y el 1 de enero de 2027.",
         "prioridad": "media",
-        "titulo": "Vinted: envío del humidificador efecto llama negro"
+        "titulo": "Vinted: entrega del «Humidificador difusor de aromas efecto llama negro»"
       },
       {
         "fecha": "2026-12-28",
@@ -713,7 +713,7 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-clavier-souris",
-        "notas": "Comprado el 26 de diciembre por 36,60 € en total (28,24 € de saldo de Vinted + 8,36 € por Apple Pay) y enviado el mismo día. Entrega estimada entre el 31 de diciembre y el 5 de enero.",
+        "notas": "Comprado el 26 de diciembre por 36,60 € en total (28,24 € de saldo de Vinted + 8,36 € por Apple Pay). Enviado; entrega estimada entre el 31 de diciembre de 2026 y el 5 de enero de 2027.",
         "prioridad": "media",
         "titulo": "Vinted: entrega de «Clavier avec souris»"
       }
