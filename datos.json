@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-30T07:46:00",
+  "actualizado": "2026-12-31T07:35:00",
   "ejemplo": false,
   "gastos": {
     "aparte": [
@@ -191,50 +191,6 @@
   "instituto": {
     "tareas": [
       {
-        "asignatura": "GACI 1CI",
-        "fecha": "2026-11-25",
-        "hecho": false,
-        "hora": "23:55",
-        "id": "ins-17",
-        "notas": "Aula Virtual · 26-27 GACI 1CI. Venció el 25 de noviembre a las 23:55; sin entregar, atrasada. La entrega tardía aún es posible (sigue el botón «Añadir entrega»). Verificado el 30 de diciembre.",
-        "prioridad": "media",
-        "tipo": "deberes",
-        "titulo": "diapositiva 19"
-      },
-      {
-        "asignatura": "IPE I",
-        "fecha": "2026-11-30",
-        "hecho": false,
-        "hora": "12:00",
-        "id": "ins-8",
-        "notas": "Aula Virtual · Itinerario Personal para la Empleabilidad I (IPE I). Venció el 30 de noviembre a las 12:00; sin entregar, atrasada. La entrega tardía aún es posible (sigue el botón «Añadir entrega»). Verificado el 30 de diciembre.",
-        "prioridad": "media",
-        "tipo": "deberes",
-        "titulo": "Estatuto de los trabajadores"
-      },
-      {
-        "asignatura": "Transporte de Mercancías",
-        "fecha": "2026-12-18",
-        "hecho": false,
-        "hora": null,
-        "id": "ins-18",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Venció el viernes 18 de diciembre (Classroom no muestra hora), sin entregar. No se aceptan entregas. Verificado el 30 de diciembre.",
-        "prioridad": "baja",
-        "tipo": "deberes",
-        "titulo": "Ejercicios pólizas clase"
-      },
-      {
-        "asignatura": "Tutoría 1CI",
-        "fecha": "2026-12-22",
-        "hecho": true,
-        "hora": "21:00",
-        "id": "ins-7",
-        "notas": "Cerrada sin entregar por decisión de Gonzalo: venció el 22 de diciembre a las 21:00 y sigue sin envíos en el Aula Virtual (verificado el 30 de diciembre; el botón «Añadir entrega» aún aparece, pero Gonzalo decidió no entregarla).",
-        "prioridad": "baja",
-        "tipo": "trabajo",
-        "titulo": "Entrega 1 proyecto intermodular"
-      },
-      {
         "asignatura": "TD1 Judo",
         "fecha": "2026-12-31",
         "hacer": "2026-12-29",
@@ -253,7 +209,7 @@
         "hecho": true,
         "hora": null,
         "id": "ins-21",
-        "notas": "Formulario de prácticas TD1. Entregado en Classroom (curso TD1 JUD9) con el convenio de prácticas adjunto, sin nota todavía (30 de diciembre).",
+        "notas": "Formulario de prácticas TD1. Entregado en Classroom (curso TD1 JUD9) con el convenio de prácticas adjunto, sin nota todavía. El aviso de Classroom del 31 de diciembre no cambia nada: ya consta entregado.",
         "prioridad": "media",
         "tipo": "trabajo",
         "titulo": "COMIENZO DE PRACTICAS"
@@ -264,21 +220,10 @@
         "hecho": false,
         "hora": null,
         "id": "ins-19",
-        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Sin entregar; entrega el domingo 10 de enero de 2027, sin hora límite indicada. Es la próxima en plazo. Verificado el 30 de diciembre; Ampliación de GEFE no tiene nada pendiente.",
+        "notas": "Classroom · TRANSPORTE MERCANCÍAS. Asignado, sin entregar; fecha límite el domingo 10 de enero de 2027, sin hora mostrada. Es la próxima en plazo. Verificado el 31 de diciembre.",
         "prioridad": "baja",
         "tipo": "deberes",
         "titulo": "Ejercicio pólizas"
-      },
-      {
-        "asignatura": "GEFE 1CI",
-        "fecha": "2027-04-30",
-        "hecho": false,
-        "hora": "23:00",
-        "id": "ins-12",
-        "notas": "Aula Virtual · GEFE 1CI. Pendiente, en plazo, sin envíos todavía. Verificado el 30 de diciembre.",
-        "prioridad": "baja",
-        "tipo": "trabajo",
-        "titulo": "PROYECTO 1ºGS"
       }
     ]
   },
@@ -435,7 +380,7 @@
       }
     ]
   },
-  "mensaje_del_dia": "Hoy, miércoles 30: Aula Virtual verificada hoy, sin «Contraseña caducada». Próxima entrega en plazo: «Ejercicio pólizas» (Transporte), el domingo 10 de enero. Atrasadas con entrega tardía posible: «diapositiva 19» (GACI) y «Estatuto de los trabajadores» (IPE). El «Arbitraje» del TD1, calificado con 10/10. En Vinted: oferta de 21,00 € por tu «Pantalón Mertra» pendiente de responder, humidificador entregado (falta valorar a jorgecmurillo) y «Clavier avec souris» en camino, entrega estimada del 31 de diciembre al 5 de enero.",
+  "mensaje_del_dia": "Hoy, jueves 31: única entrega próxima del instituto, «Ejercicio pólizas» (Transporte), el domingo 10 de enero. El TD1 está al día: «Arbitraje» con 10/10 y «COMIENZO DE PRACTICAS» entregado. En Vinted: decide la oferta de 24,00 € por tu «Pantalón Mertra», el reembolso de la camisa Zara llegará cuando el vendedor reciba la devolución y el «Clavier avec souris» llega entre hoy y el 5 de enero.",
   "personal": {
     "tareas": [
       {
@@ -597,13 +542,13 @@
         "titulo": "Vinted: «corbata clásica lisa – Elegante» recibida"
       },
       {
-        "fecha": "2026-12-28",
-        "hecho": true,
+        "fecha": "",
+        "hecho": false,
         "hora": null,
         "id": "per-vinted-camisa-zara",
-        "notas": "No se recoge: el 28 de diciembre Gonzalo decidió quedarse con el reembolso de Vinted.",
+        "notas": "No se recogió (decisión del 28 de diciembre). El paquete se devuelve al vendedor por no poder entregarse; el reembolso llegará cuando el vendedor lo reciba.",
         "prioridad": "media",
-        "titulo": "Recoger «Chemise blanche Zara» de Vinted en Tribanda Comunicaciones (Móstoles)"
+        "titulo": "Vinted: reembolso de «Chemise blanche Zara»"
       },
       {
         "fecha": "2027-01-13",
@@ -720,9 +665,9 @@
         "hecho": false,
         "hora": null,
         "id": "per-vinted-oferta-mertra",
-        "notas": "cicciobelloooooooooo te ofrece 21,00 € por tu «Pantalón Mertra» (lo tienes a 35,00 €). Oferta recibida el 29 de diciembre a las 22:44; pendiente de responder.",
+        "notas": "cicciobelloooooooooo sube su oferta a 24,00 € (antes 21,00 €) por tu «Pantalón Mertra», que tienes a 35,00 €, y te ha escrito varios mensajes sobre el artículo. Decisión pendiente (31 de diciembre).",
         "prioridad": "media",
-        "titulo": "Vinted: responder a la oferta de 21,00 € por «Pantalón Mertra»"
+        "titulo": "Vinted: decidir la oferta de 24,00 € por «Pantalón Mertra»"
       },
       {
         "fecha": "",
